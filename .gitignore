@@ -14,6 +14,7 @@ frontend/dist/
 uploads/
 backend/uploads/
 *.pdf
+backend/sample_resumes/
 *.log
 .DS_Store
 .coverage

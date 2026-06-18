@@ -96,3 +96,16 @@ All timestamps are the human's local date (build ran 2026-06-19, overnight).
 **Self-verify:** `pytest tests/test_graph.py` → **4 passed**; full new-talent suite → **31 passed**. Graph E2E on sample résumé text: extracts skills → Backend Engineer → Senior/Staff next roles + adjacency + learning + fairness; all 9 nodes fire; FeedbackAgent falls back to rule-based without a key.
 
 **Commit:** `refactor(agents): orchestrate engines via LangGraph state graph`
+
+---
+
+## 2026-06-19 — Phase 6: Workforce Intelligence (batch) ✅
+
+**Done**
+- `services/workforce_service.py` — builds an interpretable per-person profile (current role + ranked next roles), then `aggregate()`: skill distribution, top present skills, top skill gaps vs target roles, **internal-mobility candidates per target role with evidence** (each candidate links to a person + their readiness + present/missing core), promotion-ready count, and "potential X" role-potential counts.
+- 20 **synthetic** personas committed (`ontology/sample_profiles.json`, clearly labelled, no real PII; 92% of skills resolve to the ontology). `scripts/gen_sample_resumes.py` renders them to PDFs (git-ignored) so the human can demo the real upload path.
+- Endpoints (auth + DB): `POST /workforce/demo` (instant synthetic aggregate, no upload), `POST /workforce/batch` (multipart ≤50 PDFs → extract skills via the deterministic agents → aggregate), `GET /workforce/batch/{id}`.
+
+**Self-verify:** `pytest tests/test_workforce.py` → **4 passed**; full talent+workforce suite → **35 passed**. Real numbers from the synthetic set: 20 people; top skills Python(14)/Docker(13); mobility e.g. DevOps Engineer ready=4 (Blair, Parker, Drew…), Senior Data Scientist ready=3; promotion-ready=7. Counts verified consistent; real PDF upload path tested end-to-end.
+
+**Commit:** `feat(workforce): batch talent-intelligence aggregation`

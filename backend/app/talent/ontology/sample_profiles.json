@@ -1,0 +1,26 @@
+{
+  "provenance": "SYNTHETIC, illustrative résumé profiles generated for the Workforce Intelligence demo. These are NOT real people and contain NO real personal data.",
+  "version": "1.0",
+  "profiles": [
+    {"name": "Avery Backend",        "recent_title": "Backend Engineer",        "skills": ["Python", "FastAPI", "PostgreSQL", "Docker", "Git", "REST", "SQL", "Linux", "Redis"]},
+    {"name": "Blair Platform",       "recent_title": "Senior Backend Engineer",  "skills": ["Python", "Go", "Docker", "Kubernetes", "Terraform", "AWS", "PostgreSQL", "CI/CD", "Linux", "Prometheus"]},
+    {"name": "Casey DevOps",         "recent_title": "DevOps Engineer",          "skills": ["Docker", "Kubernetes", "Terraform", "Ansible", "AWS", "Jenkins", "CI/CD", "Linux", "Bash", "Prometheus", "Grafana"]},
+    {"name": "Drew SRE",             "recent_title": "Site Reliability Engineer", "skills": ["Linux", "Kubernetes", "Prometheus", "Grafana", "Go", "Terraform", "AWS", "Bash", "Docker", "Incident Management"]},
+    {"name": "Emery Frontend",       "recent_title": "Frontend Engineer",        "skills": ["JavaScript", "TypeScript", "React", "HTML", "CSS", "Redux", "Git", "Webpack", "Jest"]},
+    {"name": "Finley FullStack",     "recent_title": "Full Stack Engineer",      "skills": ["JavaScript", "TypeScript", "React", "Node.js", "Express.js", "PostgreSQL", "Docker", "Git", "REST", "Python"]},
+    {"name": "Gray DataAnalyst",     "recent_title": "Data Analyst",             "skills": ["SQL", "Python", "Pandas", "Tableau", "Excel", "Data Visualization", "Statistics"]},
+    {"name": "Harper DataSci",       "recent_title": "Data Scientist",           "skills": ["Python", "Pandas", "NumPy", "scikit-learn", "Machine Learning", "SQL", "Statistics", "Matplotlib", "Jupyter"]},
+    {"name": "Indigo MLEng",         "recent_title": "Machine Learning Engineer", "skills": ["Python", "PyTorch", "TensorFlow", "scikit-learn", "Machine Learning", "Deep Learning", "Docker", "MLflow", "NumPy", "Pandas"]},
+    {"name": "Jordan DataEng",       "recent_title": "Data Engineer",            "skills": ["Python", "SQL", "Apache Spark", "Apache Airflow", "Apache Kafka", "PostgreSQL", "AWS", "Docker", "ETL"]},
+    {"name": "Kai CloudArch",        "recent_title": "Cloud Architect",          "skills": ["AWS", "Terraform", "Kubernetes", "Docker", "Microservices", "CloudFormation", "Networking", "Linux", "Python"]},
+    {"name": "Logan Mobile",         "recent_title": "Mobile Engineer",          "skills": ["Swift", "Kotlin", "iOS", "Android", "REST", "Git", "Firebase"]},
+    {"name": "Morgan Security",      "recent_title": "Security Engineer",        "skills": ["Linux", "Python", "Network Security", "Penetration Testing", "Cryptography", "SIEM", "Bash", "Docker"]},
+    {"name": "Nico QA",             "recent_title": "QA Engineer",              "skills": ["Selenium", "Python", "Test Automation", "CI/CD", "Jest", "API Testing", "Git"]},
+    {"name": "Onyx JuniorBackend",  "recent_title": "Junior Software Engineer",  "skills": ["Python", "Flask", "SQL", "Git", "REST", "Docker"]},
+    {"name": "Parker AlmostPlatform","recent_title": "Backend Engineer",        "skills": ["Python", "Docker", "Kubernetes", "AWS", "PostgreSQL", "CI/CD", "Git", "Linux", "Bash"]},
+    {"name": "Quinn AlmostMLE",     "recent_title": "Data Scientist",           "skills": ["Python", "scikit-learn", "Machine Learning", "Pandas", "NumPy", "Docker", "SQL", "Deep Learning"]},
+    {"name": "Riley FrontLead",     "recent_title": "Senior Frontend Engineer",  "skills": ["JavaScript", "TypeScript", "React", "Vue.js", "Node.js", "GraphQL", "CSS", "Git", "Webpack", "Jest"]},
+    {"name": "Sage DataAnalystPlus","recent_title": "Data Analyst",             "skills": ["SQL", "Python", "Pandas", "scikit-learn", "Statistics", "Tableau", "Machine Learning"]},
+    {"name": "Tatum DevOpsToSRE",   "recent_title": "DevOps Engineer",          "skills": ["Kubernetes", "Terraform", "AWS", "Prometheus", "Grafana", "Go", "Linux", "Docker", "CI/CD", "Bash"]}
+  ]
+}
