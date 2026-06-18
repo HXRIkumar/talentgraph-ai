@@ -4,6 +4,8 @@ import Layout from './components/Layout/Layout.jsx'
 import Login from './pages/Login.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import TalentGraph from './pages/TalentGraph.jsx'
+import CareerTrajectory from './pages/CareerTrajectory.jsx'
+import WorkforceDashboard from './pages/WorkforceDashboard.jsx'
 import AILab from './pages/AILab.jsx'
 import Analysis from './pages/Analysis.jsx'
 import AdminDashboard from './pages/AdminDashboard.jsx'
@@ -27,6 +29,8 @@ function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
             <Route path="/talent-graph" element={<ProtectedRoute><TalentGraph /></ProtectedRoute>} />
+            <Route path="/career" element={<ProtectedRoute><CareerTrajectory /></ProtectedRoute>} />
+            <Route path="/workforce" element={<ProtectedRoute><WorkforceDashboard /></ProtectedRoute>} />
             <Route path="/lab" element={<ProtectedRoute><AILab /></ProtectedRoute>} />
             <Route path="/analysis/:id" element={<ProtectedRoute><Analysis /></ProtectedRoute>} />
             <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />

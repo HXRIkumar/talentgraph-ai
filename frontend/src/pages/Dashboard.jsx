@@ -15,12 +15,18 @@
 
 import { useEffect, useCallback, useState } from 'react';
 import { useDropzone } from 'react-dropzone';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useAnalysisStore } from '../store/analysisStore';
 import ScoreBreakdownChart from '../components/Charts/ScoreBreakdownChart';
 import SkillsGapChart from '../components/Charts/SkillsGapChart';
-import { Upload, FileText, AlertCircle, Loader2, BookOpen, TrendingUp } from 'lucide-react';
+import { Upload, AlertCircle, Loader2, BookOpen, TrendingUp, Network, Users, ArrowRight } from 'lucide-react';
+
+const TALENT_LINKS = [
+    { to: '/talent-graph', icon: Network, title: 'Talent Graph', desc: 'Adjacent skills you’re positioned to learn, with the grounded why.' },
+    { to: '/career', icon: TrendingUp, title: 'Career Trajectory', desc: 'Ranked next roles with interpretable readiness & horizon.' },
+    { to: '/workforce', icon: Users, title: 'Workforce Intelligence', desc: 'Org-level coverage, gaps & internal-mobility candidates.' },
+];
 
 /** Skeleton loading block */
 function Skeleton({ className = '' }) {
@@ -143,6 +149,24 @@ export default function Dashboard() {
                 </div>
             )}
 
+            {/* ── Talent Intelligence (the lead) ── */}
+            <div>
+                <h2 className="text-lg font-semibold font-display mb-3">Talent intelligence</h2>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {TALENT_LINKS.map(({ to, icon: Icon, title, desc }) => (
+                        <Link key={to} to={to}
+                            className="glass-card p-5 group hover:border-primary-500/40 transition-all duration-200">
+                            <div className="flex items-center justify-between">
+                                <Icon className="w-6 h-6 text-primary-400" />
+                                <ArrowRight className="w-4 h-4 text-dark-500 group-hover:text-primary-400 transition-colors" />
+                            </div>
+                            <p className="mt-3 font-semibold group-hover:text-primary-400 transition-colors">{title}</p>
+                            <p className="text-sm text-dark-400 mt-1">{desc}</p>
+                        </Link>
+                    ))}
+                </div>
+            </div>
+
             {/* Loading Skeletons */}
             {isLoading && !isAnalyzing && (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -162,14 +186,19 @@ export default function Dashboard() {
                 </div>
             )}
 
-            {/* Score Breakdown + Skills Gap (only if data) */}
+            {/* Score Breakdown + Skills Gap — secondary (legacy ATS view) */}
             {latest && (
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <ScoreBreakdownChart scores={scoreBreakdown} />
-                    <SkillsGapChart
-                        presentSkills={presentSkills}
-                        missingSkills={missingSkills}
-                    />
+                <div>
+                    <h2 className="text-sm font-semibold text-dark-400 uppercase tracking-wide mb-3">
+                        Résumé quality (ATS) — secondary
+                    </h2>
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <ScoreBreakdownChart scores={scoreBreakdown} />
+                        <SkillsGapChart
+                            presentSkills={presentSkills}
+                            missingSkills={missingSkills}
+                        />
+                    </div>
                 </div>
             )}
 

@@ -123,3 +123,18 @@ All timestamps are the human's local date (build ran 2026-06-19, overnight).
 **Self-verify:** `npm run build` → **success** (2495 modules, no errors; only a benign chunk-size warning from the reactflow bundle). Visual confirmation is the human's to do in-browser.
 
 **Commit:** `feat(ui): TalentGraph rebrand + interactive skill-graph view`
+
+---
+
+## 2026-06-19 — Phase 8: Frontend trajectory + WhyPanel + workforce ✅
+
+**Done**
+- `pages/CareerTrajectory.jsx` — best-fit current role + next-role cards (readiness bar, horizon badge, present/missing core chips, expandable **"Why this recommendation?"** → WhyPanel).
+- `pages/WorkforceDashboard.jsx` — load the synthetic batch (or upload PDFs) → headcount/promotion-ready/skill stats, top-skills Recharts bar, skill-gap chips, and **internal-mobility tables that drill into per-candidate evidence** (name, current role, readiness, what they'd need).
+- `<WhyPanel/>` reused across the skill graph, trajectory cards (and ready to drop anywhere a score appears).
+- Demoted the ATS score on the Dashboard: the page now **leads** with a Talent-Intelligence hero (3 cards → graph/career/workforce); the ATS breakdown is relabelled "secondary".
+- `api/workforce.js`; wired `/career` + `/workforce` routes.
+
+**Self-verify:** `npm run build` → **success** (no errors). Visual confirmation pending the human in-browser (Docker/live not run here).
+
+**Commit:** `feat(ui): trajectory, universal why-panel, workforce dashboard`
