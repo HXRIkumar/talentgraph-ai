@@ -146,6 +146,14 @@ def role_readiness(held: list[str], role: dict, adj: dict[str, float] | None = N
     )
 
 
+_JUNIOR_MARKERS = ("junior", "intern", "graduate", "trainee", "associate", "entry")
+
+
+def _is_junior(title: str) -> bool:
+    t = title.lower()
+    return any(m in t for m in _JUNIOR_MARKERS)
+
+
 def _title_similarity(recent_title: str, role_title: str) -> float:
     a = set(recent_title.lower().split())
     b = set(role_title.lower().split())
@@ -186,10 +194,14 @@ def next_roles(held: list[str], recent_title: str | None = None, top_n: int = 5)
     typical_next = set(current_role_def.get("typical_next_roles", []))
     # don't recommend stepping backwards into the current role's prior roles
     prior_roles = set(current_role_def.get("typical_prior_roles", []))
+    current_is_junior = _is_junior(current.role)
 
     candidates: dict[str, RoleReadiness] = {}
     for title, role in roles_by_title.items():
         if title == current.role or title in prior_roles:
+            continue
+        # don't recommend a junior/entry role unless the person is currently junior
+        if _is_junior(title) and not current_is_junior and title not in typical_next:
             continue
         rr = role_readiness(held, role, adj)
         if rr.readiness >= READINESS_FLOOR or title in typical_next:

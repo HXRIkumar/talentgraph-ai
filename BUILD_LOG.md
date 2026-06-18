@@ -81,3 +81,18 @@ All timestamps are the human's local date (build ran 2026-06-19, overnight).
 **Self-verify:** `pytest` (all new talent tests) → **27 passed**. Includes: name/university do NOT change readiness; allowlist flags `university`; guard rejects invented "Kubernetes"; persisted score round-trips through `/talent/explain/{id}` (real SQLite via aiosqlite test fixture).
 
 **Commit:** `feat(talent): uniform explainability + fairness allowlist`
+
+---
+
+## 2026-06-19 — Phase 5: LangGraph multi-agent refactor ✅
+
+**Done**
+- `agents/graph.py` — `TalentState` (TypedDict, add-reducer on the audit log) + compiled `StateGraph`: Resume Intelligence → Skill Intelligence → {Career Trajectory ∥ Transparency} → Learning → Aggregator. The original deterministic agents (parser, skill analyzer, ATS, career, feedback) are KEPT and called as **tools** inside nodes — refactor, not rewrite.
+- `talent/learning.py` — illustrative course/project/cert recommendations to close gaps.
+- `agents/pipeline.py` is now a **thin adapter**: `AgentPipeline.run()` invokes the graph and maps the final state to the legacy `PipelineResult`, so `analysis_service` + routes are unchanged. Every run now also produces adjacency + trajectory + explainability, carried inside `career_predictions['talent_intelligence']` (zero DB-schema change).
+- `LLM_PROVIDER` switch already wired (Phase 4 `llm.py`). LangSmith tracing is OFF unless the human sets `LANGCHAIN_TRACING_V2`/`LANGCHAIN_API_KEY` (no account needed).
+- Quality fix found during integration: trajectory now excludes junior/entry roles as "next" steps (unless you're currently junior).
+
+**Self-verify:** `pytest tests/test_graph.py` → **4 passed**; full new-talent suite → **31 passed**. Graph E2E on sample résumé text: extracts skills → Backend Engineer → Senior/Staff next roles + adjacency + learning + fairness; all 9 nodes fire; FeedbackAgent falls back to rule-based without a key.
+
+**Commit:** `refactor(agents): orchestrate engines via LangGraph state graph`
