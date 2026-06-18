@@ -154,3 +154,21 @@ All timestamps are the human's local date (build ran 2026-06-19, overnight).
 **Self-verify:** `pytest -q` → **47 passed**. `seed_data` imports clean. README links resolve.
 
 **Commit:** `docs+test: TalentGraph README, methodology, full test pass, deploy guide`
+
+---
+
+## 2026-06-19 — Phase 10: Résumé / interview kit ✅
+
+**Done**
+- `INTERVIEW_KIT.md`: the honest one-line résumé bullet, a 60-second demo script (graph → trajectory → workforce), 10 likely Eightfold questions each mapped to the exact file that answers it, and the "what's real vs. simulated and why that's the responsible choice" paragraph to say out loud.
+
+**Commit:** `docs: interview + demo kit`
+
+---
+
+## ✅ Build complete — all 11 phases (0–10) done
+
+- 14 clean per-phase commits, nothing pushed (human pushes).
+- Backend suite: **47 passed** (baseline 0/13). Frontend: `npm run build` green.
+- Definition of done met **except** a full `docker compose up --build` boot (Docker daemon was down in the build env — verified locally instead; see `answer-this.md` BLOCKER #4).
+- Everything the human needs is in `answer-this.md`; deploy steps in `DEPLOY.md`.
