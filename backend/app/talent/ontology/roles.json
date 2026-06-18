@@ -1,0 +1,1811 @@
+{
+  "provenance": "LLM-curated illustrative role ontology (v1). Career adjacencies are typical industry transitions, illustrative not statistical.",
+  "version": "1.0",
+  "roles": [
+    {
+      "title": "Backend Engineer",
+      "family": "Software Engineering",
+      "core_skills": [
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "REST",
+        "Docker",
+        "Git",
+        "SQL"
+      ],
+      "typical_prior_roles": [
+        "Junior Software Engineer",
+        "Software Engineer"
+      ],
+      "typical_next_roles": [
+        "Senior Backend Engineer",
+        "Platform Engineer",
+        "Engineering Manager"
+      ]
+    },
+    {
+      "title": "Frontend Engineer",
+      "family": "Software Engineering",
+      "core_skills": [
+        "JavaScript",
+        "TypeScript",
+        "React",
+        "HTML",
+        "CSS",
+        "Webpack",
+        "Git"
+      ],
+      "typical_prior_roles": [
+        "Junior Frontend Engineer",
+        "Web Developer"
+      ],
+      "typical_next_roles": [
+        "Senior Frontend Engineer",
+        "Full Stack Engineer",
+        "Frontend Architect"
+      ]
+    },
+    {
+      "title": "Full Stack Engineer",
+      "family": "Software Engineering",
+      "core_skills": [
+        "TypeScript",
+        "React",
+        "Node.js",
+        "Express.js",
+        "PostgreSQL",
+        "REST",
+        "Docker",
+        "Git"
+      ],
+      "typical_prior_roles": [
+        "Frontend Engineer",
+        "Backend Engineer"
+      ],
+      "typical_next_roles": [
+        "Senior Full Stack Engineer",
+        "Tech Lead",
+        "Engineering Manager"
+      ]
+    },
+    {
+      "title": "Junior Software Engineer",
+      "family": "Software Engineering",
+      "core_skills": [
+        "Python",
+        "JavaScript",
+        "Git",
+        "SQL",
+        "REST",
+        "Unit Testing"
+      ],
+      "typical_prior_roles": [
+        "Intern Software Engineer",
+        "Computer Science Graduate"
+      ],
+      "typical_next_roles": [
+        "Software Engineer",
+        "Backend Engineer",
+        "Frontend Engineer"
+      ]
+    },
+    {
+      "title": "Software Engineer",
+      "family": "Software Engineering",
+      "core_skills": [
+        "Python",
+        "JavaScript",
+        "Git",
+        "REST",
+        "PostgreSQL",
+        "Docker",
+        "Unit Testing"
+      ],
+      "typical_prior_roles": [
+        "Junior Software Engineer",
+        "Web Developer"
+      ],
+      "typical_next_roles": [
+        "Senior Software Engineer",
+        "Backend Engineer",
+        "Full Stack Engineer"
+      ]
+    },
+    {
+      "title": "Senior Software Engineer",
+      "family": "Software Engineering",
+      "core_skills": [
+        "Python",
+        "TypeScript",
+        "Microservices",
+        "PostgreSQL",
+        "Docker",
+        "Kubernetes",
+        "REST",
+        "Git"
+      ],
+      "typical_prior_roles": [
+        "Software Engineer",
+        "Backend Engineer"
+      ],
+      "typical_next_roles": [
+        "Staff Software Engineer",
+        "Tech Lead",
+        "Engineering Manager"
+      ]
+    },
+    {
+      "title": "Staff Software Engineer",
+      "family": "Software Engineering",
+      "core_skills": [
+        "Distributed Systems",
+        "Microservices",
+        "Kubernetes",
+        "PostgreSQL",
+        "Apache Kafka",
+        "System Calls",
+        "Python",
+        "Algorithms"
+      ],
+      "typical_prior_roles": [
+        "Senior Software Engineer",
+        "Tech Lead"
+      ],
+      "typical_next_roles": [
+        "Principal Software Engineer",
+        "Software Architect"
+      ]
+    },
+    {
+      "title": "Tech Lead",
+      "family": "Software Engineering",
+      "core_skills": [
+        "Python",
+        "Microservices",
+        "REST",
+        "Code Review",
+        "Agile",
+        "Docker",
+        "PostgreSQL"
+      ],
+      "typical_prior_roles": [
+        "Senior Software Engineer",
+        "Senior Backend Engineer"
+      ],
+      "typical_next_roles": [
+        "Engineering Manager",
+        "Staff Software Engineer",
+        "Software Architect"
+      ]
+    },
+    {
+      "title": "Software Architect",
+      "family": "Software Engineering",
+      "core_skills": [
+        "Microservices",
+        "Distributed Systems",
+        "API Design",
+        "Kubernetes",
+        "Apache Kafka",
+        "PostgreSQL",
+        "Cloud Migration",
+        "Algorithms"
+      ],
+      "typical_prior_roles": [
+        "Staff Software Engineer",
+        "Senior Backend Engineer"
+      ],
+      "typical_next_roles": [
+        "Principal Software Engineer",
+        "Solutions Architect",
+        "Cloud Architect"
+      ]
+    },
+    {
+      "title": "API Engineer",
+      "family": "Software Engineering",
+      "core_skills": [
+        "REST",
+        "GraphQL",
+        "gRPC",
+        "OpenAPI",
+        "FastAPI",
+        "API Design",
+        "API Gateway",
+        "Git"
+      ],
+      "typical_prior_roles": [
+        "Backend Engineer",
+        "Software Engineer"
+      ],
+      "typical_next_roles": [
+        "Senior Backend Engineer",
+        "Platform Engineer"
+      ]
+    },
+    {
+      "title": "Backend Engineer (Java)",
+      "family": "Software Engineering",
+      "core_skills": [
+        "Java",
+        "Spring Boot",
+        "Hibernate",
+        "MySQL",
+        "REST",
+        "Apache Kafka",
+        "Docker",
+        "Git"
+      ],
+      "typical_prior_roles": [
+        "Junior Software Engineer",
+        "Software Engineer"
+      ],
+      "typical_next_roles": [
+        "Senior Backend Engineer",
+        "Software Architect"
+      ]
+    },
+    {
+      "title": "Backend Engineer (Go)",
+      "family": "Software Engineering",
+      "core_skills": [
+        "Go",
+        "gRPC",
+        "PostgreSQL",
+        "Docker",
+        "Kubernetes",
+        "Microservices",
+        "REST",
+        "Git"
+      ],
+      "typical_prior_roles": [
+        "Software Engineer",
+        "Backend Engineer"
+      ],
+      "typical_next_roles": [
+        "Senior Backend Engineer",
+        "Platform Engineer"
+      ]
+    },
+    {
+      "title": "Senior Backend Engineer",
+      "family": "Software Engineering",
+      "core_skills": [
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "Microservices",
+        "Apache Kafka",
+        "Docker",
+        "Kubernetes",
+        "REST"
+      ],
+      "typical_prior_roles": [
+        "Backend Engineer",
+        "Software Engineer"
+      ],
+      "typical_next_roles": [
+        "Staff Software Engineer",
+        "Platform Engineer",
+        "Engineering Manager"
+      ]
+    },
+    {
+      "title": "Senior Frontend Engineer",
+      "family": "Software Engineering",
+      "core_skills": [
+        "TypeScript",
+        "React",
+        "Next.js",
+        "Redux",
+        "CSS",
+        "Web Accessibility",
+        "Vite",
+        "Git"
+      ],
+      "typical_prior_roles": [
+        "Frontend Engineer",
+        "Web Developer"
+      ],
+      "typical_next_roles": [
+        "Frontend Architect",
+        "Staff Software Engineer",
+        "Engineering Manager"
+      ]
+    },
+    {
+      "title": "Web Developer",
+      "family": "Software Engineering",
+      "core_skills": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "PHP",
+        "MySQL",
+        "Git",
+        "Responsive Design"
+      ],
+      "typical_prior_roles": [
+        "Junior Frontend Engineer",
+        "Junior Software Engineer"
+      ],
+      "typical_next_roles": [
+        "Frontend Engineer",
+        "Full Stack Engineer"
+      ]
+    },
+    {
+      "title": "Mobile Engineer",
+      "family": "Software Engineering",
+      "core_skills": [
+        "Swift",
+        "Kotlin",
+        "iOS Development",
+        "Android Development",
+        "REST",
+        "Git",
+        "Mobile Testing"
+      ],
+      "typical_prior_roles": [
+        "Junior Software Engineer",
+        "Software Engineer"
+      ],
+      "typical_next_roles": [
+        "Senior Mobile Engineer",
+        "Mobile Architect",
+        "Engineering Manager"
+      ]
+    },
+    {
+      "title": "iOS Engineer",
+      "family": "Software Engineering",
+      "core_skills": [
+        "Swift",
+        "SwiftUI",
+        "UIKit",
+        "iOS Development",
+        "Core Data",
+        "REST",
+        "Git"
+      ],
+      "typical_prior_roles": [
+        "Mobile Engineer",
+        "Junior Software Engineer"
+      ],
+      "typical_next_roles": [
+        "Senior Mobile Engineer",
+        "Mobile Architect"
+      ]
+    },
+    {
+      "title": "Android Engineer",
+      "family": "Software Engineering",
+      "core_skills": [
+        "Kotlin",
+        "Jetpack Compose",
+        "Android Development",
+        "Room Database",
+        "REST",
+        "Git",
+        "Mobile Testing"
+      ],
+      "typical_prior_roles": [
+        "Mobile Engineer",
+        "Junior Software Engineer"
+      ],
+      "typical_next_roles": [
+        "Senior Mobile Engineer",
+        "Mobile Architect"
+      ]
+    },
+    {
+      "title": "Cross-Platform Mobile Engineer",
+      "family": "Software Engineering",
+      "core_skills": [
+        "Flutter",
+        "Dart",
+        "React Native",
+        "TypeScript",
+        "REST",
+        "Git",
+        "Push Notifications"
+      ],
+      "typical_prior_roles": [
+        "Mobile Engineer",
+        "Frontend Engineer"
+      ],
+      "typical_next_roles": [
+        "Senior Mobile Engineer",
+        "Mobile Architect"
+      ]
+    },
+    {
+      "title": "Senior Mobile Engineer",
+      "family": "Software Engineering",
+      "core_skills": [
+        "Swift",
+        "Kotlin",
+        "Mobile App Architecture",
+        "iOS Development",
+        "Android Development",
+        "Mobile Performance Optimization",
+        "REST",
+        "Git"
+      ],
+      "typical_prior_roles": [
+        "Mobile Engineer",
+        "iOS Engineer",
+        "Android Engineer"
+      ],
+      "typical_next_roles": [
+        "Mobile Architect",
+        "Engineering Manager"
+      ]
+    },
+    {
+      "title": "DevOps Engineer",
+      "family": "Infrastructure & DevOps",
+      "core_skills": [
+        "Docker",
+        "Kubernetes",
+        "Terraform",
+        "Ansible",
+        "CI/CD",
+        "Jenkins",
+        "Linux",
+        "AWS"
+      ],
+      "typical_prior_roles": [
+        "Systems Administrator",
+        "Software Engineer"
+      ],
+      "typical_next_roles": [
+        "Site Reliability Engineer",
+        "Platform Engineer",
+        "Cloud Architect"
+      ]
+    },
+    {
+      "title": "Site Reliability Engineer",
+      "family": "Infrastructure & DevOps",
+      "core_skills": [
+        "Kubernetes",
+        "Prometheus",
+        "Grafana",
+        "Terraform",
+        "Linux",
+        "Site Reliability Engineering",
+        "Go",
+        "Observability"
+      ],
+      "typical_prior_roles": [
+        "DevOps Engineer",
+        "Software Engineer"
+      ],
+      "typical_next_roles": [
+        "Senior Site Reliability Engineer",
+        "Platform Engineer",
+        "Cloud Architect"
+      ]
+    },
+    {
+      "title": "Senior Site Reliability Engineer",
+      "family": "Infrastructure & DevOps",
+      "core_skills": [
+        "Kubernetes",
+        "Prometheus",
+        "Grafana",
+        "Terraform",
+        "Distributed Systems",
+        "Incident Response",
+        "Observability",
+        "Go"
+      ],
+      "typical_prior_roles": [
+        "Site Reliability Engineer",
+        "DevOps Engineer"
+      ],
+      "typical_next_roles": [
+        "Principal SRE",
+        "Platform Engineer",
+        "Engineering Manager"
+      ]
+    },
+    {
+      "title": "Platform Engineer",
+      "family": "Infrastructure & DevOps",
+      "core_skills": [
+        "Kubernetes",
+        "Terraform",
+        "Helm",
+        "ArgoCD",
+        "Docker",
+        "CI/CD",
+        "Go",
+        "AWS"
+      ],
+      "typical_prior_roles": [
+        "DevOps Engineer",
+        "Backend Engineer",
+        "Site Reliability Engineer"
+      ],
+      "typical_next_roles": [
+        "Senior Platform Engineer",
+        "Cloud Architect",
+        "Engineering Manager"
+      ]
+    },
+    {
+      "title": "Senior Platform Engineer",
+      "family": "Infrastructure & DevOps",
+      "core_skills": [
+        "Kubernetes",
+        "Terraform",
+        "Helm",
+        "Istio",
+        "ArgoCD",
+        "Infrastructure as Code",
+        "Go",
+        "AWS"
+      ],
+      "typical_prior_roles": [
+        "Platform Engineer",
+        "Senior Site Reliability Engineer"
+      ],
+      "typical_next_roles": [
+        "Cloud Architect",
+        "Principal Software Engineer",
+        "Engineering Manager"
+      ]
+    },
+    {
+      "title": "Cloud Engineer",
+      "family": "Infrastructure & DevOps",
+      "core_skills": [
+        "AWS",
+        "Terraform",
+        "Docker",
+        "Kubernetes",
+        "Linux",
+        "CI/CD",
+        "CloudFormation",
+        "Cloud Networking"
+      ],
+      "typical_prior_roles": [
+        "Systems Administrator",
+        "DevOps Engineer"
+      ],
+      "typical_next_roles": [
+        "Cloud Architect",
+        "Site Reliability Engineer",
+        "Platform Engineer"
+      ]
+    },
+    {
+      "title": "Cloud Architect",
+      "family": "Infrastructure & DevOps",
+      "core_skills": [
+        "AWS",
+        "Microsoft Azure",
+        "Google Cloud Platform",
+        "Terraform",
+        "Kubernetes",
+        "Multi-Cloud Architecture",
+        "Cloud Migration",
+        "Cloud Security"
+      ],
+      "typical_prior_roles": [
+        "Cloud Engineer",
+        "DevOps Engineer",
+        "Solutions Architect"
+      ],
+      "typical_next_roles": [
+        "Principal Cloud Architect",
+        "Chief Architect"
+      ]
+    },
+    {
+      "title": "Systems Administrator",
+      "family": "Infrastructure & DevOps",
+      "core_skills": [
+        "Linux",
+        "Bash Scripting",
+        "Network Protocols",
+        "DNS",
+        "SSH",
+        "Systemd",
+        "Cron Jobs"
+      ],
+      "typical_prior_roles": [
+        "IT Support Specialist",
+        "Help Desk Technician"
+      ],
+      "typical_next_roles": [
+        "DevOps Engineer",
+        "Cloud Engineer",
+        "Site Reliability Engineer"
+      ]
+    },
+    {
+      "title": "Infrastructure Engineer",
+      "family": "Infrastructure & DevOps",
+      "core_skills": [
+        "Terraform",
+        "Ansible",
+        "Linux",
+        "Kubernetes",
+        "AWS",
+        "Cloud Networking",
+        "Infrastructure as Code",
+        "Docker"
+      ],
+      "typical_prior_roles": [
+        "Systems Administrator",
+        "DevOps Engineer"
+      ],
+      "typical_next_roles": [
+        "Platform Engineer",
+        "Cloud Architect",
+        "Site Reliability Engineer"
+      ]
+    },
+    {
+      "title": "Release Engineer",
+      "family": "Infrastructure & DevOps",
+      "core_skills": [
+        "CI/CD",
+        "Jenkins",
+        "GitHub Actions",
+        "Docker",
+        "Git Workflows",
+        "Bash Scripting",
+        "Kubernetes"
+      ],
+      "typical_prior_roles": [
+        "DevOps Engineer",
+        "Software Engineer"
+      ],
+      "typical_next_roles": [
+        "Senior DevOps Engineer",
+        "Platform Engineer"
+      ]
+    },
+    {
+      "title": "Build Engineer",
+      "family": "Infrastructure & DevOps",
+      "core_skills": [
+        "CI/CD",
+        "Make",
+        "Groovy",
+        "Jenkins",
+        "Docker",
+        "Bash Scripting",
+        "Git"
+      ],
+      "typical_prior_roles": [
+        "Software Engineer",
+        "DevOps Engineer"
+      ],
+      "typical_next_roles": [
+        "Release Engineer",
+        "Platform Engineer"
+      ]
+    },
+    {
+      "title": "Data Engineer",
+      "family": "Data",
+      "core_skills": [
+        "Python",
+        "SQL",
+        "Apache Spark",
+        "Apache Airflow",
+        "Apache Kafka",
+        "ETL",
+        "Snowflake",
+        "Docker"
+      ],
+      "typical_prior_roles": [
+        "Data Analyst",
+        "Software Engineer"
+      ],
+      "typical_next_roles": [
+        "Senior Data Engineer",
+        "Data Architect",
+        "Analytics Engineer"
+      ]
+    },
+    {
+      "title": "Senior Data Engineer",
+      "family": "Data",
+      "core_skills": [
+        "Python",
+        "SQL",
+        "Apache Spark",
+        "Apache Airflow",
+        "dbt",
+        "Delta Lake",
+        "Snowflake",
+        "Data Pipelines"
+      ],
+      "typical_prior_roles": [
+        "Data Engineer",
+        "Analytics Engineer"
+      ],
+      "typical_next_roles": [
+        "Staff Data Engineer",
+        "Data Architect",
+        "Engineering Manager"
+      ]
+    },
+    {
+      "title": "Analytics Engineer",
+      "family": "Data",
+      "core_skills": [
+        "SQL",
+        "dbt",
+        "Snowflake",
+        "BigQuery",
+        "Data Modeling",
+        "Python",
+        "ETL",
+        "Data Warehousing"
+      ],
+      "typical_prior_roles": [
+        "Data Analyst",
+        "Data Engineer"
+      ],
+      "typical_next_roles": [
+        "Senior Data Engineer",
+        "Data Architect"
+      ]
+    },
+    {
+      "title": "Data Analyst",
+      "family": "Data",
+      "core_skills": [
+        "SQL",
+        "Excel",
+        "Tableau",
+        "Python",
+        "Pandas",
+        "Data Visualization",
+        "Statistical Analysis"
+      ],
+      "typical_prior_roles": [
+        "Business Analyst",
+        "Junior Data Analyst"
+      ],
+      "typical_next_roles": [
+        "Senior Data Analyst",
+        "Data Scientist",
+        "Data Engineer"
+      ]
+    },
+    {
+      "title": "Senior Data Analyst",
+      "family": "Data",
+      "core_skills": [
+        "SQL",
+        "Tableau",
+        "Power BI",
+        "Python",
+        "Pandas",
+        "Statistical Analysis",
+        "Data Storytelling",
+        "Experimentation"
+      ],
+      "typical_prior_roles": [
+        "Data Analyst",
+        "Business Intelligence Analyst"
+      ],
+      "typical_next_roles": [
+        "Analytics Manager",
+        "Data Scientist",
+        "Product Analyst"
+      ]
+    },
+    {
+      "title": "Business Intelligence Analyst",
+      "family": "Data",
+      "core_skills": [
+        "SQL",
+        "Power BI",
+        "Tableau",
+        "Data Warehousing",
+        "Business Intelligence",
+        "Excel",
+        "KPI Dashboards"
+      ],
+      "typical_prior_roles": [
+        "Data Analyst",
+        "Business Analyst"
+      ],
+      "typical_next_roles": [
+        "Analytics Engineer",
+        "BI Developer",
+        "Data Scientist"
+      ]
+    },
+    {
+      "title": "BI Developer",
+      "family": "Data",
+      "core_skills": [
+        "SQL",
+        "Power BI",
+        "Tableau",
+        "Looker",
+        "Data Modeling",
+        "Data Warehousing",
+        "ETL"
+      ],
+      "typical_prior_roles": [
+        "Business Intelligence Analyst",
+        "Data Analyst"
+      ],
+      "typical_next_roles": [
+        "Analytics Engineer",
+        "Data Engineer"
+      ]
+    },
+    {
+      "title": "Data Scientist",
+      "family": "Data",
+      "core_skills": [
+        "Python",
+        "Pandas",
+        "NumPy",
+        "scikit-learn",
+        "SQL",
+        "Machine Learning",
+        "Statistical Analysis",
+        "Data Visualization"
+      ],
+      "typical_prior_roles": [
+        "Data Analyst",
+        "Senior Data Analyst"
+      ],
+      "typical_next_roles": [
+        "Senior Data Scientist",
+        "Machine Learning Engineer",
+        "Data Science Manager"
+      ]
+    },
+    {
+      "title": "Senior Data Scientist",
+      "family": "Data",
+      "core_skills": [
+        "Python",
+        "scikit-learn",
+        "PyTorch",
+        "Machine Learning",
+        "Statistical Analysis",
+        "Feature Engineering",
+        "Model Evaluation",
+        "SQL"
+      ],
+      "typical_prior_roles": [
+        "Data Scientist",
+        "Senior Data Analyst"
+      ],
+      "typical_next_roles": [
+        "Lead Data Scientist",
+        "Machine Learning Engineer",
+        "Data Science Manager"
+      ]
+    },
+    {
+      "title": "Data Architect",
+      "family": "Data",
+      "core_skills": [
+        "Data Modeling",
+        "SQL",
+        "Snowflake",
+        "Apache Spark",
+        "Data Governance",
+        "Data Warehousing",
+        "ETL",
+        "Data Lakehouse"
+      ],
+      "typical_prior_roles": [
+        "Senior Data Engineer",
+        "Data Engineer"
+      ],
+      "typical_next_roles": [
+        "Principal Data Architect",
+        "Chief Architect"
+      ]
+    },
+    {
+      "title": "Product Analyst",
+      "family": "Data",
+      "core_skills": [
+        "SQL",
+        "Product Analytics",
+        "Funnel Analysis",
+        "Cohort Analysis",
+        "Experimentation",
+        "Data Visualization",
+        "Statistical Analysis"
+      ],
+      "typical_prior_roles": [
+        "Data Analyst",
+        "Business Intelligence Analyst"
+      ],
+      "typical_next_roles": [
+        "Senior Data Analyst",
+        "Product Manager",
+        "Data Scientist"
+      ]
+    },
+    {
+      "title": "Streaming Data Engineer",
+      "family": "Data",
+      "core_skills": [
+        "Apache Kafka",
+        "Apache Flink",
+        "Kafka Streams",
+        "Stream Processing",
+        "Java",
+        "Apache Spark",
+        "Change Data Capture"
+      ],
+      "typical_prior_roles": [
+        "Data Engineer",
+        "Backend Engineer"
+      ],
+      "typical_next_roles": [
+        "Senior Data Engineer",
+        "Data Architect"
+      ]
+    },
+    {
+      "title": "Machine Learning Engineer",
+      "family": "Machine Learning & AI",
+      "core_skills": [
+        "Python",
+        "PyTorch",
+        "TensorFlow",
+        "scikit-learn",
+        "Machine Learning",
+        "MLflow",
+        "Docker",
+        "Model Deployment"
+      ],
+      "typical_prior_roles": [
+        "Data Scientist",
+        "Software Engineer"
+      ],
+      "typical_next_roles": [
+        "Senior Machine Learning Engineer",
+        "MLOps Engineer",
+        "ML Architect"
+      ]
+    },
+    {
+      "title": "Senior Machine Learning Engineer",
+      "family": "Machine Learning & AI",
+      "core_skills": [
+        "Python",
+        "PyTorch",
+        "Deep Learning",
+        "Machine Learning",
+        "Model Deployment",
+        "Model Serving",
+        "Kubernetes",
+        "MLflow"
+      ],
+      "typical_prior_roles": [
+        "Machine Learning Engineer",
+        "Senior Data Scientist"
+      ],
+      "typical_next_roles": [
+        "Staff Machine Learning Engineer",
+        "ML Architect",
+        "MLOps Engineer"
+      ]
+    },
+    {
+      "title": "MLOps Engineer",
+      "family": "Machine Learning & AI",
+      "core_skills": [
+        "Python",
+        "MLflow",
+        "Kubeflow",
+        "Docker",
+        "Kubernetes",
+        "Model Deployment",
+        "Model Monitoring",
+        "CI/CD"
+      ],
+      "typical_prior_roles": [
+        "Machine Learning Engineer",
+        "DevOps Engineer"
+      ],
+      "typical_next_roles": [
+        "Senior MLOps Engineer",
+        "ML Platform Engineer",
+        "ML Architect"
+      ]
+    },
+    {
+      "title": "Senior MLOps Engineer",
+      "family": "Machine Learning & AI",
+      "core_skills": [
+        "MLflow",
+        "Kubeflow",
+        "Kubernetes",
+        "Model Serving",
+        "Model Monitoring",
+        "Feature Store",
+        "Continuous Training",
+        "Terraform"
+      ],
+      "typical_prior_roles": [
+        "MLOps Engineer",
+        "Machine Learning Engineer"
+      ],
+      "typical_next_roles": [
+        "ML Platform Engineer",
+        "ML Architect",
+        "Engineering Manager"
+      ]
+    },
+    {
+      "title": "ML Platform Engineer",
+      "family": "Machine Learning & AI",
+      "core_skills": [
+        "Kubernetes",
+        "Kubeflow",
+        "MLflow",
+        "Feature Store",
+        "Model Registry",
+        "Python",
+        "Terraform",
+        "GPU Scheduling"
+      ],
+      "typical_prior_roles": [
+        "MLOps Engineer",
+        "Platform Engineer"
+      ],
+      "typical_next_roles": [
+        "ML Architect",
+        "Principal Software Engineer"
+      ]
+    },
+    {
+      "title": "NLP Engineer",
+      "family": "Machine Learning & AI",
+      "core_skills": [
+        "Python",
+        "Natural Language Processing",
+        "Hugging Face Transformers",
+        "PyTorch",
+        "spaCy",
+        "Transformers",
+        "Machine Learning"
+      ],
+      "typical_prior_roles": [
+        "Machine Learning Engineer",
+        "Data Scientist"
+      ],
+      "typical_next_roles": [
+        "Senior Machine Learning Engineer",
+        "ML Architect"
+      ]
+    },
+    {
+      "title": "Computer Vision Engineer",
+      "family": "Machine Learning & AI",
+      "core_skills": [
+        "Python",
+        "Computer Vision",
+        "OpenCV",
+        "PyTorch",
+        "Convolutional Neural Networks",
+        "Object Detection",
+        "Deep Learning"
+      ],
+      "typical_prior_roles": [
+        "Machine Learning Engineer",
+        "Data Scientist"
+      ],
+      "typical_next_roles": [
+        "Senior Machine Learning Engineer",
+        "ML Architect"
+      ]
+    },
+    {
+      "title": "Applied Scientist",
+      "family": "Machine Learning & AI",
+      "core_skills": [
+        "Python",
+        "Deep Learning",
+        "Machine Learning",
+        "PyTorch",
+        "Statistical Analysis",
+        "Model Evaluation",
+        "Reinforcement Learning"
+      ],
+      "typical_prior_roles": [
+        "Data Scientist",
+        "Machine Learning Engineer"
+      ],
+      "typical_next_roles": [
+        "Senior Applied Scientist",
+        "Research Scientist"
+      ]
+    },
+    {
+      "title": "Research Scientist",
+      "family": "Machine Learning & AI",
+      "core_skills": [
+        "Deep Learning",
+        "PyTorch",
+        "Transformers",
+        "Reinforcement Learning",
+        "Machine Learning",
+        "Python",
+        "Model Evaluation"
+      ],
+      "typical_prior_roles": [
+        "Applied Scientist",
+        "Senior Data Scientist"
+      ],
+      "typical_next_roles": [
+        "Senior Research Scientist",
+        "ML Architect"
+      ]
+    },
+    {
+      "title": "Generative AI Engineer",
+      "family": "Machine Learning & AI",
+      "core_skills": [
+        "Python",
+        "Large Language Models",
+        "LangChain",
+        "Retrieval-Augmented Generation",
+        "Prompt Engineering",
+        "Vector Databases",
+        "Hugging Face Transformers"
+      ],
+      "typical_prior_roles": [
+        "Machine Learning Engineer",
+        "NLP Engineer"
+      ],
+      "typical_next_roles": [
+        "Senior Machine Learning Engineer",
+        "ML Architect"
+      ]
+    },
+    {
+      "title": "ML Architect",
+      "family": "Machine Learning & AI",
+      "core_skills": [
+        "Machine Learning",
+        "Deep Learning",
+        "Model Serving",
+        "Kubernetes",
+        "Distributed Systems",
+        "MLflow",
+        "Inference Optimization",
+        "Python"
+      ],
+      "typical_prior_roles": [
+        "Senior Machine Learning Engineer",
+        "Senior MLOps Engineer"
+      ],
+      "typical_next_roles": [
+        "Principal Software Engineer",
+        "Chief Architect"
+      ]
+    },
+    {
+      "title": "Security Engineer",
+      "family": "Security",
+      "core_skills": [
+        "Application Security",
+        "Penetration Testing",
+        "Cryptography",
+        "TLS/SSL",
+        "Secure Coding",
+        "OWASP Top 10",
+        "Linux",
+        "Python"
+      ],
+      "typical_prior_roles": [
+        "Software Engineer",
+        "Systems Administrator"
+      ],
+      "typical_next_roles": [
+        "Senior Security Engineer",
+        "Security Architect",
+        "DevSecOps Engineer"
+      ]
+    },
+    {
+      "title": "Senior Security Engineer",
+      "family": "Security",
+      "core_skills": [
+        "Application Security",
+        "Threat Modeling",
+        "Penetration Testing",
+        "Incident Response",
+        "Cloud Security",
+        "Cryptography",
+        "SAST",
+        "DevSecOps"
+      ],
+      "typical_prior_roles": [
+        "Security Engineer",
+        "Application Security Engineer"
+      ],
+      "typical_next_roles": [
+        "Security Architect",
+        "Security Manager"
+      ]
+    },
+    {
+      "title": "Application Security Engineer",
+      "family": "Security",
+      "core_skills": [
+        "Application Security",
+        "SAST",
+        "DAST",
+        "Secure Coding",
+        "OWASP Top 10",
+        "Threat Modeling",
+        "Python",
+        "Code Review"
+      ],
+      "typical_prior_roles": [
+        "Software Engineer",
+        "Security Engineer"
+      ],
+      "typical_next_roles": [
+        "Senior Security Engineer",
+        "Security Architect"
+      ]
+    },
+    {
+      "title": "DevSecOps Engineer",
+      "family": "Security",
+      "core_skills": [
+        "DevSecOps",
+        "CI/CD",
+        "Container Security",
+        "Kubernetes",
+        "Secrets Management",
+        "Cloud Security",
+        "SAST",
+        "Terraform"
+      ],
+      "typical_prior_roles": [
+        "DevOps Engineer",
+        "Security Engineer"
+      ],
+      "typical_next_roles": [
+        "Senior Security Engineer",
+        "Security Architect"
+      ]
+    },
+    {
+      "title": "Cloud Security Engineer",
+      "family": "Security",
+      "core_skills": [
+        "Cloud Security",
+        "AWS",
+        "AWS IAM",
+        "Identity and Access Management",
+        "Zero Trust Architecture",
+        "Terraform",
+        "Container Security",
+        "Network Security"
+      ],
+      "typical_prior_roles": [
+        "Security Engineer",
+        "Cloud Engineer"
+      ],
+      "typical_next_roles": [
+        "Senior Security Engineer",
+        "Security Architect"
+      ]
+    },
+    {
+      "title": "Security Architect",
+      "family": "Security",
+      "core_skills": [
+        "Threat Modeling",
+        "Zero Trust Architecture",
+        "Identity and Access Management",
+        "Cryptography",
+        "Cloud Security",
+        "Public Key Infrastructure",
+        "Network Security",
+        "Security Compliance"
+      ],
+      "typical_prior_roles": [
+        "Senior Security Engineer",
+        "Cloud Security Engineer"
+      ],
+      "typical_next_roles": [
+        "Principal Security Architect",
+        "Chief Information Security Officer"
+      ]
+    },
+    {
+      "title": "Penetration Tester",
+      "family": "Security",
+      "core_skills": [
+        "Penetration Testing",
+        "Vulnerability Assessment",
+        "OWASP Top 10",
+        "Reverse Engineering",
+        "Network Security",
+        "Python",
+        "Web Application Firewall"
+      ],
+      "typical_prior_roles": [
+        "Security Engineer",
+        "QA Engineer"
+      ],
+      "typical_next_roles": [
+        "Senior Security Engineer",
+        "Security Architect"
+      ]
+    },
+    {
+      "title": "QA Engineer",
+      "family": "QA & Reliability",
+      "core_skills": [
+        "Test Automation",
+        "Selenium",
+        "PyTest",
+        "Unit Testing",
+        "Integration Testing",
+        "Bug Tracking",
+        "API Testing"
+      ],
+      "typical_prior_roles": [
+        "QA Analyst",
+        "Software Engineer"
+      ],
+      "typical_next_roles": [
+        "Senior QA Engineer",
+        "QA Automation Engineer",
+        "QA Lead"
+      ]
+    },
+    {
+      "title": "QA Automation Engineer",
+      "family": "QA & Reliability",
+      "core_skills": [
+        "Test Automation",
+        "Selenium",
+        "Cypress",
+        "Playwright",
+        "PyTest",
+        "CI/CD",
+        "End-to-End Testing",
+        "API Testing"
+      ],
+      "typical_prior_roles": [
+        "QA Engineer",
+        "QA Analyst"
+      ],
+      "typical_next_roles": [
+        "Senior QA Engineer",
+        "SDET",
+        "QA Lead"
+      ]
+    },
+    {
+      "title": "SDET",
+      "family": "QA & Reliability",
+      "core_skills": [
+        "Test Automation",
+        "Java",
+        "Selenium",
+        "JUnit",
+        "API Testing",
+        "Performance Testing",
+        "CI/CD",
+        "End-to-End Testing"
+      ],
+      "typical_prior_roles": [
+        "QA Automation Engineer",
+        "Software Engineer"
+      ],
+      "typical_next_roles": [
+        "Senior QA Engineer",
+        "QA Lead"
+      ]
+    },
+    {
+      "title": "Senior QA Engineer",
+      "family": "QA & Reliability",
+      "core_skills": [
+        "Test Automation",
+        "Playwright",
+        "Performance Testing",
+        "Test Case Design",
+        "CI/CD",
+        "API Testing",
+        "Contract Testing",
+        "Test Coverage"
+      ],
+      "typical_prior_roles": [
+        "QA Engineer",
+        "QA Automation Engineer"
+      ],
+      "typical_next_roles": [
+        "QA Lead",
+        "Engineering Manager"
+      ]
+    },
+    {
+      "title": "Performance Engineer",
+      "family": "QA & Reliability",
+      "core_skills": [
+        "Performance Testing",
+        "Load Testing Tools",
+        "Stress Testing",
+        "Performance Profiling",
+        "Observability",
+        "Grafana",
+        "Linux"
+      ],
+      "typical_prior_roles": [
+        "QA Engineer",
+        "Site Reliability Engineer"
+      ],
+      "typical_next_roles": [
+        "Senior Site Reliability Engineer",
+        "Performance Architect"
+      ]
+    },
+    {
+      "title": "Product Manager",
+      "family": "Product & Design",
+      "core_skills": [
+        "Product Strategy",
+        "Product Roadmapping",
+        "Agile",
+        "User Stories",
+        "Stakeholder Management",
+        "Product Metrics",
+        "Market Research"
+      ],
+      "typical_prior_roles": [
+        "Associate Product Manager",
+        "Business Analysis"
+      ],
+      "typical_next_roles": [
+        "Senior Product Manager",
+        "Group Product Manager",
+        "Director of Product"
+      ]
+    },
+    {
+      "title": "Senior Product Manager",
+      "family": "Product & Design",
+      "core_skills": [
+        "Product Strategy",
+        "Roadmap Prioritization",
+        "Go-to-Market Strategy",
+        "Product Discovery",
+        "OKRs",
+        "Stakeholder Management",
+        "Product Metrics",
+        "Experimentation"
+      ],
+      "typical_prior_roles": [
+        "Product Manager",
+        "Technical Product Manager"
+      ],
+      "typical_next_roles": [
+        "Group Product Manager",
+        "Director of Product"
+      ]
+    },
+    {
+      "title": "Technical Product Manager",
+      "family": "Product & Design",
+      "core_skills": [
+        "Product Roadmapping",
+        "API Design",
+        "Agile",
+        "User Stories",
+        "Stakeholder Management",
+        "Requirements Gathering",
+        "Product Metrics",
+        "REST"
+      ],
+      "typical_prior_roles": [
+        "Product Manager",
+        "Software Engineer"
+      ],
+      "typical_next_roles": [
+        "Senior Product Manager",
+        "Director of Product"
+      ]
+    },
+    {
+      "title": "Product Owner",
+      "family": "Product & Design",
+      "core_skills": [
+        "Agile",
+        "Scrum",
+        "Backlog Management",
+        "User Stories",
+        "Sprint Planning",
+        "Requirements Gathering",
+        "Stakeholder Management"
+      ],
+      "typical_prior_roles": [
+        "Business Analysis",
+        "Project Coordinator"
+      ],
+      "typical_next_roles": [
+        "Product Manager",
+        "Scrum Master"
+      ]
+    },
+    {
+      "title": "UX Designer",
+      "family": "Product & Design",
+      "core_skills": [
+        "UX Design",
+        "User Research",
+        "Wireframing",
+        "Prototyping",
+        "Figma",
+        "Usability Testing",
+        "Interaction Design"
+      ],
+      "typical_prior_roles": [
+        "Junior UX Designer",
+        "Visual Designer"
+      ],
+      "typical_next_roles": [
+        "Senior UX Designer",
+        "Product Designer",
+        "Design Lead"
+      ]
+    },
+    {
+      "title": "Product Designer",
+      "family": "Product & Design",
+      "core_skills": [
+        "UX Design",
+        "UI Design",
+        "Figma",
+        "Design Systems",
+        "Prototyping",
+        "User Research",
+        "Interaction Design",
+        "Wireframing"
+      ],
+      "typical_prior_roles": [
+        "UX Designer",
+        "UI Designer"
+      ],
+      "typical_next_roles": [
+        "Senior Product Designer",
+        "Design Lead"
+      ]
+    },
+    {
+      "title": "UI Designer",
+      "family": "Product & Design",
+      "core_skills": [
+        "UI Design",
+        "Visual Design",
+        "Figma",
+        "Typography",
+        "Color Theory",
+        "Design Systems",
+        "Responsive UI Design"
+      ],
+      "typical_prior_roles": [
+        "Junior UI Designer",
+        "Visual Designer"
+      ],
+      "typical_next_roles": [
+        "Product Designer",
+        "Senior UX Designer"
+      ]
+    },
+    {
+      "title": "UX Researcher",
+      "family": "Product & Design",
+      "core_skills": [
+        "User Research",
+        "Usability Testing",
+        "User Personas",
+        "User Flows",
+        "Survey Analysis",
+        "Interaction Design"
+      ],
+      "typical_prior_roles": [
+        "UX Designer",
+        "Product Analyst"
+      ],
+      "typical_next_roles": [
+        "Senior UX Researcher",
+        "Design Lead"
+      ]
+    },
+    {
+      "title": "Engineering Manager",
+      "family": "Management & Leadership",
+      "core_skills": [
+        "Leadership",
+        "Agile",
+        "Scrum",
+        "Stakeholder Management",
+        "Code Review",
+        "Mentoring",
+        "Project Planning"
+      ],
+      "typical_prior_roles": [
+        "Tech Lead",
+        "Senior Software Engineer"
+      ],
+      "typical_next_roles": [
+        "Senior Engineering Manager",
+        "Director of Engineering"
+      ]
+    },
+    {
+      "title": "Senior Engineering Manager",
+      "family": "Management & Leadership",
+      "core_skills": [
+        "Leadership",
+        "Stakeholder Management",
+        "Resource Allocation",
+        "OKRs",
+        "Risk Management",
+        "Mentoring",
+        "Project Planning"
+      ],
+      "typical_prior_roles": [
+        "Engineering Manager",
+        "Tech Lead"
+      ],
+      "typical_next_roles": [
+        "Director of Engineering",
+        "VP of Engineering"
+      ]
+    },
+    {
+      "title": "Director of Engineering",
+      "family": "Management & Leadership",
+      "core_skills": [
+        "Leadership",
+        "Product Strategy",
+        "OKRs",
+        "Stakeholder Management",
+        "Resource Allocation",
+        "Risk Management",
+        "Cross-Functional Collaboration"
+      ],
+      "typical_prior_roles": [
+        "Senior Engineering Manager",
+        "Program Manager"
+      ],
+      "typical_next_roles": [
+        "VP of Engineering",
+        "Chief Technology Officer"
+      ]
+    },
+    {
+      "title": "Scrum Master",
+      "family": "Management & Leadership",
+      "core_skills": [
+        "Scrum",
+        "Agile",
+        "Kanban",
+        "Sprint Planning",
+        "Backlog Management",
+        "Conflict Resolution",
+        "Stakeholder Management"
+      ],
+      "typical_prior_roles": [
+        "Product Owner",
+        "Project Coordinator"
+      ],
+      "typical_next_roles": [
+        "Agile Coach",
+        "Engineering Manager"
+      ]
+    },
+    {
+      "title": "Project Manager",
+      "family": "Management & Leadership",
+      "core_skills": [
+        "Project Planning",
+        "Risk Management",
+        "Gantt Charts",
+        "Stakeholder Management",
+        "Resource Allocation",
+        "Agile",
+        "Jira"
+      ],
+      "typical_prior_roles": [
+        "Project Coordinator",
+        "Business Analysis"
+      ],
+      "typical_next_roles": [
+        "Senior Project Manager",
+        "Program Manager"
+      ]
+    },
+    {
+      "title": "Program Manager",
+      "family": "Management & Leadership",
+      "core_skills": [
+        "Project Planning",
+        "Stakeholder Management",
+        "Risk Management",
+        "Cross-Functional Collaboration",
+        "OKRs",
+        "Resource Allocation",
+        "Agile"
+      ],
+      "typical_prior_roles": [
+        "Project Manager",
+        "Senior Product Manager"
+      ],
+      "typical_next_roles": [
+        "Director of Program Management",
+        "Director of Product"
+      ]
+    },
+    {
+      "title": "Solutions Architect",
+      "family": "Infrastructure & DevOps",
+      "core_skills": [
+        "AWS",
+        "Microsoft Azure",
+        "Cloud Migration",
+        "Microservices",
+        "REST",
+        "API Design",
+        "Cloud Networking",
+        "Kubernetes"
+      ],
+      "typical_prior_roles": [
+        "Senior Software Engineer",
+        "Cloud Engineer"
+      ],
+      "typical_next_roles": [
+        "Cloud Architect",
+        "Principal Solutions Architect",
+        "Chief Architect"
+      ]
+    },
+    {
+      "title": "Database Administrator",
+      "family": "Data",
+      "core_skills": [
+        "PostgreSQL",
+        "MySQL",
+        "SQL",
+        "Query Optimization",
+        "Database Indexing",
+        "Database Replication",
+        "Database Sharding",
+        "Transactions"
+      ],
+      "typical_prior_roles": [
+        "Systems Administrator",
+        "Data Analyst"
+      ],
+      "typical_next_roles": [
+        "Senior Database Administrator",
+        "Data Architect"
+      ]
+    }
+  ]
+}

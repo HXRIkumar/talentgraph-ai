@@ -44,8 +44,15 @@ test: ## Run backend tests with coverage
 test-local: ## Run backend tests locally (no Docker)
 	cd backend && pytest -v --cov=app --cov-report=term-missing
 
+# ─── Talent ontology / skill graph ───────────────────────────
+graph: ## Build skill embeddings + similarity graph from the ontology (in container)
+	docker-compose exec backend python scripts/build_skill_graph.py
+
+graph-local: ## Build skill graph locally (needs backend venv with sentence-transformers)
+	cd backend && python scripts/build_skill_graph.py
+
 # ─── Seed Data ───────────────────────────────────────────────
-seed: ## Seed database with sample data
+seed: ## Seed: build skill graph + synthetic résumés + sample DB users
 	docker-compose exec backend python scripts/seed_data.py
 
 # ─── Logs ─────────────────────────────────────────────────────

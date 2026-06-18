@@ -1,0 +1,5131 @@
+{
+  "provenance": "LLM-curated illustrative skill ontology (v1). Structure inspired by public ESCO / O*NET taxonomies; NOT trained on or copied from proprietary data. For demonstration of interpretable talent intelligence.",
+  "version": "1.0",
+  "embedding_model": "all-MiniLM-L6-v2",
+  "skills": [
+    {
+      "name": "Python",
+      "category": "Programming Languages",
+      "aliases": [
+        "py",
+        "CPython"
+      ],
+      "short_description": "General-purpose dynamic language popular for scripting, web backends, data science, and automation."
+    },
+    {
+      "name": "JavaScript",
+      "category": "Programming Languages",
+      "aliases": [
+        "JS",
+        "ECMAScript"
+      ],
+      "short_description": "Dynamic scripting language powering interactive web pages and Node.js server-side runtimes."
+    },
+    {
+      "name": "TypeScript",
+      "category": "Programming Languages",
+      "aliases": [
+        "TS"
+      ],
+      "short_description": "Typed superset of JavaScript adding static types and compile-time checks for large codebases."
+    },
+    {
+      "name": "Java",
+      "category": "Programming Languages",
+      "aliases": [
+        "JDK"
+      ],
+      "short_description": "Object-oriented, JVM-based language widely used for enterprise backends and Android apps."
+    },
+    {
+      "name": "Go",
+      "category": "Programming Languages",
+      "aliases": [
+        "Golang"
+      ],
+      "short_description": "Compiled, statically typed language from Google emphasizing concurrency and simple cloud-native services."
+    },
+    {
+      "name": "Rust",
+      "category": "Programming Languages",
+      "aliases": [],
+      "short_description": "Systems language guaranteeing memory safety without garbage collection through its ownership model."
+    },
+    {
+      "name": "C++",
+      "category": "Programming Languages",
+      "aliases": [
+        "CPP",
+        "Cpp"
+      ],
+      "short_description": "High-performance systems language extending C with classes, templates, and manual memory control."
+    },
+    {
+      "name": "C",
+      "category": "Programming Languages",
+      "aliases": [
+        "ANSI C"
+      ],
+      "short_description": "Low-level procedural language underpinning operating systems, embedded firmware, and performance-critical code."
+    },
+    {
+      "name": "C#",
+      "category": "Programming Languages",
+      "aliases": [
+        "CSharp",
+        "C Sharp"
+      ],
+      "short_description": "Object-oriented .NET language for Windows apps, game development, and enterprise web services."
+    },
+    {
+      "name": "Ruby",
+      "category": "Programming Languages",
+      "aliases": [],
+      "short_description": "Dynamic, expressive scripting language famous for the Rails web framework and developer happiness."
+    },
+    {
+      "name": "PHP",
+      "category": "Programming Languages",
+      "aliases": [],
+      "short_description": "Server-side scripting language driving WordPress and a large share of dynamic websites."
+    },
+    {
+      "name": "Swift",
+      "category": "Programming Languages",
+      "aliases": [],
+      "short_description": "Apple's modern compiled language for building iOS, macOS, and other Apple-platform apps."
+    },
+    {
+      "name": "Kotlin",
+      "category": "Programming Languages",
+      "aliases": [],
+      "short_description": "Concise JVM language interoperable with Java and Google's preferred choice for Android development."
+    },
+    {
+      "name": "Scala",
+      "category": "Programming Languages",
+      "aliases": [],
+      "short_description": "JVM language fusing object-oriented and functional paradigms, common in big-data Spark pipelines."
+    },
+    {
+      "name": "R",
+      "category": "Programming Languages",
+      "aliases": [
+        "R language"
+      ],
+      "short_description": "Statistical computing language with rich packages for analysis, modeling, and data visualization."
+    },
+    {
+      "name": "MATLAB",
+      "category": "Programming Languages",
+      "aliases": [],
+      "short_description": "Numerical computing environment and language for engineering, simulation, and matrix mathematics."
+    },
+    {
+      "name": "Perl",
+      "category": "Programming Languages",
+      "aliases": [],
+      "short_description": "Text-processing scripting language strong at regular expressions and legacy system administration."
+    },
+    {
+      "name": "Objective-C",
+      "category": "Programming Languages",
+      "aliases": [
+        "ObjC"
+      ],
+      "short_description": "Older C-based language used for legacy iOS and macOS application development before Swift."
+    },
+    {
+      "name": "Dart",
+      "category": "Programming Languages",
+      "aliases": [],
+      "short_description": "Client-optimized language from Google used to build Flutter cross-platform mobile and web apps."
+    },
+    {
+      "name": "Elixir",
+      "category": "Programming Languages",
+      "aliases": [],
+      "short_description": "Functional, concurrent language on the Erlang VM for scalable, fault-tolerant distributed systems."
+    },
+    {
+      "name": "Erlang",
+      "category": "Programming Languages",
+      "aliases": [],
+      "short_description": "Functional language built for massively concurrent, fault-tolerant telecom and messaging systems."
+    },
+    {
+      "name": "Haskell",
+      "category": "Programming Languages",
+      "aliases": [],
+      "short_description": "Purely functional language with lazy evaluation and a strong static type system."
+    },
+    {
+      "name": "Clojure",
+      "category": "Programming Languages",
+      "aliases": [],
+      "short_description": "Functional Lisp dialect on the JVM emphasizing immutability and concurrency-friendly data structures."
+    },
+    {
+      "name": "F#",
+      "category": "Programming Languages",
+      "aliases": [
+        "FSharp"
+      ],
+      "short_description": "Functional-first .NET language for concise, type-safe data processing and analytics."
+    },
+    {
+      "name": "Lua",
+      "category": "Programming Languages",
+      "aliases": [],
+      "short_description": "Lightweight embeddable scripting language popular in game engines and configuration systems."
+    },
+    {
+      "name": "Julia",
+      "category": "Programming Languages",
+      "aliases": [],
+      "short_description": "High-performance language for numerical and scientific computing rivaling C and Fortran speeds."
+    },
+    {
+      "name": "Groovy",
+      "category": "Programming Languages",
+      "aliases": [],
+      "short_description": "Dynamic JVM language used for scripting, Gradle builds, and Jenkins pipeline definitions."
+    },
+    {
+      "name": "Visual Basic",
+      "category": "Programming Languages",
+      "aliases": [
+        "VB",
+        "VB.NET"
+      ],
+      "short_description": "Microsoft language for rapid Windows application development and Office macro automation."
+    },
+    {
+      "name": "Assembly",
+      "category": "Programming Languages",
+      "aliases": [
+        "asm",
+        "x86 assembly"
+      ],
+      "short_description": "Low-level language mapping directly to processor instructions for ultimate hardware control."
+    },
+    {
+      "name": "COBOL",
+      "category": "Programming Languages",
+      "aliases": [],
+      "short_description": "Legacy business language still running mainframe banking, insurance, and payroll systems."
+    },
+    {
+      "name": "Fortran",
+      "category": "Programming Languages",
+      "aliases": [],
+      "short_description": "Early numerical language enduring in scientific simulation and high-performance computing codebases."
+    },
+    {
+      "name": "Solidity",
+      "category": "Programming Languages",
+      "aliases": [],
+      "short_description": "Contract-oriented language for writing Ethereum smart contracts on the blockchain."
+    },
+    {
+      "name": "Bash",
+      "category": "Programming Languages",
+      "aliases": [
+        "shell scripting",
+        "sh"
+      ],
+      "short_description": "Unix shell and scripting language for automating command-line tasks and system glue."
+    },
+    {
+      "name": "PowerShell",
+      "category": "Programming Languages",
+      "aliases": [
+        "pwsh"
+      ],
+      "short_description": "Microsoft task-automation shell and scripting language for managing Windows and cloud systems."
+    },
+    {
+      "name": "SQL",
+      "category": "Programming Languages",
+      "aliases": [
+        "Structured Query Language"
+      ],
+      "short_description": "Declarative language for querying and manipulating data in relational database systems."
+    },
+    {
+      "name": "VHDL",
+      "category": "Programming Languages",
+      "aliases": [],
+      "short_description": "Hardware description language for designing and simulating digital logic and FPGA circuits."
+    },
+    {
+      "name": "Verilog",
+      "category": "Programming Languages",
+      "aliases": [],
+      "short_description": "Hardware description language used to model and synthesize digital electronic systems."
+    },
+    {
+      "name": "Zig",
+      "category": "Programming Languages",
+      "aliases": [],
+      "short_description": "Modern systems language emphasizing simplicity, manual memory control, and C interoperability."
+    },
+    {
+      "name": "Nim",
+      "category": "Programming Languages",
+      "aliases": [],
+      "short_description": "Statically typed compiled language with Python-like syntax targeting efficient native binaries."
+    },
+    {
+      "name": "Crystal",
+      "category": "Programming Languages",
+      "aliases": [],
+      "short_description": "Compiled language with Ruby-like syntax delivering static typing and native performance."
+    },
+    {
+      "name": "OCaml",
+      "category": "Programming Languages",
+      "aliases": [],
+      "short_description": "Functional language with powerful type inference used in compilers and financial systems."
+    },
+    {
+      "name": "Scheme",
+      "category": "Programming Languages",
+      "aliases": [],
+      "short_description": "Minimalist Lisp dialect prized in teaching and programming-language research."
+    },
+    {
+      "name": "Apex",
+      "category": "Programming Languages",
+      "aliases": [],
+      "short_description": "Salesforce's Java-like language for customizing CRM business logic and triggers."
+    },
+    {
+      "name": "ABAP",
+      "category": "Programming Languages",
+      "aliases": [],
+      "short_description": "SAP's proprietary language for building and customizing enterprise ERP business applications."
+    },
+    {
+      "name": "Delphi",
+      "category": "Programming Languages",
+      "aliases": [
+        "Object Pascal"
+      ],
+      "short_description": "Object Pascal language and RAD toolset for native Windows desktop applications."
+    },
+    {
+      "name": "Haxe",
+      "category": "Programming Languages",
+      "aliases": [],
+      "short_description": "Cross-platform language compiling to many targets for games and multi-platform tooling."
+    },
+    {
+      "name": "React",
+      "category": "Web Frontend",
+      "aliases": [
+        "React.js",
+        "ReactJS"
+      ],
+      "short_description": "Component-based JavaScript library for building declarative, stateful user interfaces."
+    },
+    {
+      "name": "Vue.js",
+      "category": "Web Frontend",
+      "aliases": [
+        "Vue",
+        "VueJS"
+      ],
+      "short_description": "Progressive JavaScript framework for building reactive single-page application interfaces."
+    },
+    {
+      "name": "Angular",
+      "category": "Web Frontend",
+      "aliases": [
+        "AngularJS"
+      ],
+      "short_description": "Full-featured TypeScript framework from Google for large-scale single-page web applications."
+    },
+    {
+      "name": "Svelte",
+      "category": "Web Frontend",
+      "aliases": [],
+      "short_description": "Compiler-based UI framework that shifts work to build time for minimal runtime overhead."
+    },
+    {
+      "name": "Next.js",
+      "category": "Web Frontend",
+      "aliases": [
+        "NextJS"
+      ],
+      "short_description": "React framework adding server-side rendering, routing, and full-stack web capabilities."
+    },
+    {
+      "name": "Nuxt.js",
+      "category": "Web Frontend",
+      "aliases": [
+        "Nuxt"
+      ],
+      "short_description": "Vue framework providing server-side rendering, routing, and structured project conventions."
+    },
+    {
+      "name": "HTML",
+      "category": "Web Frontend",
+      "aliases": [
+        "HTML5"
+      ],
+      "short_description": "Markup language defining the structure and content of web pages."
+    },
+    {
+      "name": "CSS",
+      "category": "Web Frontend",
+      "aliases": [
+        "CSS3"
+      ],
+      "short_description": "Stylesheet language controlling layout, colors, and visual presentation of web pages."
+    },
+    {
+      "name": "Sass",
+      "category": "Web Frontend",
+      "aliases": [
+        "SCSS"
+      ],
+      "short_description": "CSS preprocessor adding variables, nesting, and mixins for maintainable stylesheets."
+    },
+    {
+      "name": "Less",
+      "category": "Web Frontend",
+      "aliases": [
+        "LESS"
+      ],
+      "short_description": "CSS preprocessor extending stylesheets with variables, functions, and nesting."
+    },
+    {
+      "name": "Tailwind CSS",
+      "category": "Web Frontend",
+      "aliases": [
+        "Tailwind"
+      ],
+      "short_description": "Utility-first CSS framework composing designs directly from small atomic classes."
+    },
+    {
+      "name": "Bootstrap",
+      "category": "Web Frontend",
+      "aliases": [],
+      "short_description": "Popular CSS framework offering responsive grid layouts and prebuilt UI components."
+    },
+    {
+      "name": "Material UI",
+      "category": "Web Frontend",
+      "aliases": [
+        "MUI"
+      ],
+      "short_description": "React component library implementing Google's Material Design system."
+    },
+    {
+      "name": "Redux",
+      "category": "Web Frontend",
+      "aliases": [],
+      "short_description": "Predictable state container managing application state in React and other UI apps."
+    },
+    {
+      "name": "MobX",
+      "category": "Web Frontend",
+      "aliases": [],
+      "short_description": "Reactive state-management library tracking observable data for JavaScript applications."
+    },
+    {
+      "name": "jQuery",
+      "category": "Web Frontend",
+      "aliases": [],
+      "short_description": "Classic JavaScript library simplifying DOM manipulation, events, and AJAX requests."
+    },
+    {
+      "name": "Webpack",
+      "category": "Web Frontend",
+      "aliases": [],
+      "short_description": "Module bundler packaging JavaScript, CSS, and assets for browser delivery."
+    },
+    {
+      "name": "Vite",
+      "category": "Web Frontend",
+      "aliases": [],
+      "short_description": "Fast frontend build tool using native ES modules for instant development startup."
+    },
+    {
+      "name": "Babel",
+      "category": "Web Frontend",
+      "aliases": [],
+      "short_description": "JavaScript compiler transpiling modern syntax to widely compatible browser code."
+    },
+    {
+      "name": "ESLint",
+      "category": "Web Frontend",
+      "aliases": [],
+      "short_description": "Pluggable linter enforcing code quality and style rules in JavaScript projects."
+    },
+    {
+      "name": "Storybook",
+      "category": "Web Frontend",
+      "aliases": [],
+      "short_description": "Workshop tool for developing and documenting UI components in isolation."
+    },
+    {
+      "name": "Web Components",
+      "category": "Web Frontend",
+      "aliases": [
+        "Custom Elements"
+      ],
+      "short_description": "Browser standard for building reusable, encapsulated custom HTML elements."
+    },
+    {
+      "name": "Progressive Web Apps",
+      "category": "Web Frontend",
+      "aliases": [
+        "PWA"
+      ],
+      "short_description": "Web apps using service workers for offline use and native-like installability."
+    },
+    {
+      "name": "WebAssembly",
+      "category": "Web Frontend",
+      "aliases": [
+        "Wasm"
+      ],
+      "short_description": "Binary instruction format running near-native compiled code inside web browsers."
+    },
+    {
+      "name": "Three.js",
+      "category": "Web Frontend",
+      "aliases": [],
+      "short_description": "JavaScript library rendering interactive 3D graphics in the browser using WebGL."
+    },
+    {
+      "name": "D3.js",
+      "category": "Web Frontend",
+      "aliases": [
+        "D3"
+      ],
+      "short_description": "JavaScript library binding data to the DOM for custom interactive visualizations."
+    },
+    {
+      "name": "Chart.js",
+      "category": "Web Frontend",
+      "aliases": [],
+      "short_description": "Lightweight JavaScript library for rendering common animated charts on canvas."
+    },
+    {
+      "name": "Gatsby",
+      "category": "Web Frontend",
+      "aliases": [],
+      "short_description": "React-based static-site generator pulling data from many sources at build time."
+    },
+    {
+      "name": "Remix",
+      "category": "Web Frontend",
+      "aliases": [],
+      "short_description": "Full-stack React framework focused on web standards and nested data loading."
+    },
+    {
+      "name": "Astro",
+      "category": "Web Frontend",
+      "aliases": [],
+      "short_description": "Content-focused web framework shipping zero JavaScript by default for fast pages."
+    },
+    {
+      "name": "Ember.js",
+      "category": "Web Frontend",
+      "aliases": [
+        "Ember"
+      ],
+      "short_description": "Opinionated JavaScript framework with strong conventions for ambitious web applications."
+    },
+    {
+      "name": "Alpine.js",
+      "category": "Web Frontend",
+      "aliases": [
+        "Alpine"
+      ],
+      "short_description": "Minimal JavaScript framework adding reactive behavior directly within HTML markup."
+    },
+    {
+      "name": "Solid.js",
+      "category": "Web Frontend",
+      "aliases": [
+        "SolidJS"
+      ],
+      "short_description": "Reactive UI library using fine-grained updates without a virtual DOM."
+    },
+    {
+      "name": "Styled Components",
+      "category": "Web Frontend",
+      "aliases": [],
+      "short_description": "CSS-in-JS library scoping component styles using tagged template literals."
+    },
+    {
+      "name": "Emotion",
+      "category": "Web Frontend",
+      "aliases": [],
+      "short_description": "Performant CSS-in-JS library for styling React components with dynamic styles."
+    },
+    {
+      "name": "PostCSS",
+      "category": "Web Frontend",
+      "aliases": [],
+      "short_description": "Tool transforming CSS with JavaScript plugins like autoprefixing and nesting."
+    },
+    {
+      "name": "Responsive Design",
+      "category": "Web Frontend",
+      "aliases": [
+        "mobile-first design"
+      ],
+      "short_description": "Building layouts that adapt fluidly across phones, tablets, and desktop screens."
+    },
+    {
+      "name": "Web Accessibility",
+      "category": "Web Frontend",
+      "aliases": [
+        "a11y",
+        "WCAG"
+      ],
+      "short_description": "Designing web interfaces usable by people with disabilities and assistive technologies."
+    },
+    {
+      "name": "DOM Manipulation",
+      "category": "Web Frontend",
+      "aliases": [
+        "Document Object Model"
+      ],
+      "short_description": "Programmatically reading and updating web page structure through the browser DOM."
+    },
+    {
+      "name": "AJAX",
+      "category": "Web Frontend",
+      "aliases": [],
+      "short_description": "Technique fetching data asynchronously to update pages without full reloads."
+    },
+    {
+      "name": "Single Page Applications",
+      "category": "Web Frontend",
+      "aliases": [
+        "SPA"
+      ],
+      "short_description": "Web apps loading one page and dynamically updating content via JavaScript routing."
+    },
+    {
+      "name": "Server-Side Rendering",
+      "category": "Web Frontend",
+      "aliases": [
+        "SSR"
+      ],
+      "short_description": "Rendering web pages on the server for faster first paint and SEO."
+    },
+    {
+      "name": "Jinja2",
+      "category": "Web Frontend",
+      "aliases": [
+        "Jinja"
+      ],
+      "short_description": "Python templating engine generating HTML and text from data and templates."
+    },
+    {
+      "name": "Handlebars",
+      "category": "Web Frontend",
+      "aliases": [],
+      "short_description": "Logic-less JavaScript templating engine for generating HTML from data."
+    },
+    {
+      "name": "Figma to Code",
+      "category": "Web Frontend",
+      "aliases": [
+        "design handoff"
+      ],
+      "short_description": "Translating Figma designs into pixel-accurate, responsive frontend implementations."
+    },
+    {
+      "name": "FastAPI",
+      "category": "Web Backend & APIs",
+      "aliases": [],
+      "short_description": "Modern Python web framework building fast, type-checked APIs with automatic documentation."
+    },
+    {
+      "name": "Flask",
+      "category": "Web Backend & APIs",
+      "aliases": [],
+      "short_description": "Lightweight Python micro web framework for small services and flexible APIs."
+    },
+    {
+      "name": "Django",
+      "category": "Web Backend & APIs",
+      "aliases": [],
+      "short_description": "Batteries-included Python web framework with ORM, admin, and rapid development tools."
+    },
+    {
+      "name": "Node.js",
+      "category": "Web Backend & APIs",
+      "aliases": [
+        "Node",
+        "NodeJS"
+      ],
+      "short_description": "JavaScript runtime executing server-side code on Chrome's V8 engine."
+    },
+    {
+      "name": "Express.js",
+      "category": "Web Backend & APIs",
+      "aliases": [
+        "Express",
+        "ExpressJS"
+      ],
+      "short_description": "Minimal Node.js web framework for building HTTP APIs and middleware pipelines."
+    },
+    {
+      "name": "Spring Boot",
+      "category": "Web Backend & APIs",
+      "aliases": [
+        "Spring"
+      ],
+      "short_description": "Java framework simplifying production-ready, stand-alone Spring application development."
+    },
+    {
+      "name": "Ruby on Rails",
+      "category": "Web Backend & APIs",
+      "aliases": [
+        "Rails",
+        "RoR"
+      ],
+      "short_description": "Convention-over-configuration Ruby framework for rapid full-stack web development."
+    },
+    {
+      "name": "ASP.NET Core",
+      "category": "Web Backend & APIs",
+      "aliases": [
+        "ASP.NET",
+        "dotnet"
+      ],
+      "short_description": "Cross-platform .NET framework for building web APIs and server applications."
+    },
+    {
+      "name": "Laravel",
+      "category": "Web Backend & APIs",
+      "aliases": [],
+      "short_description": "Expressive PHP framework with elegant syntax for modern web applications."
+    },
+    {
+      "name": "NestJS",
+      "category": "Web Backend & APIs",
+      "aliases": [
+        "Nest"
+      ],
+      "short_description": "Progressive Node.js framework using TypeScript and modular dependency injection."
+    },
+    {
+      "name": "REST",
+      "category": "Web Backend & APIs",
+      "aliases": [
+        "RESTful API",
+        "REST API"
+      ],
+      "short_description": "Architectural style exposing resources over HTTP using standard verbs and URLs."
+    },
+    {
+      "name": "GraphQL",
+      "category": "Web Backend & APIs",
+      "aliases": [],
+      "short_description": "Query language letting clients request exactly the data they need from APIs."
+    },
+    {
+      "name": "gRPC",
+      "category": "Web Backend & APIs",
+      "aliases": [],
+      "short_description": "High-performance RPC framework using Protocol Buffers over HTTP/2 for service communication."
+    },
+    {
+      "name": "WebSockets",
+      "category": "Web Backend & APIs",
+      "aliases": [
+        "WebSocket"
+      ],
+      "short_description": "Protocol enabling full-duplex real-time communication between browsers and servers."
+    },
+    {
+      "name": "OpenAPI",
+      "category": "Web Backend & APIs",
+      "aliases": [
+        "Swagger"
+      ],
+      "short_description": "Specification describing REST APIs for documentation, validation, and client generation."
+    },
+    {
+      "name": "OAuth 2.0",
+      "category": "Web Backend & APIs",
+      "aliases": [
+        "OAuth"
+      ],
+      "short_description": "Authorization framework granting third-party apps scoped access to user resources."
+    },
+    {
+      "name": "JWT",
+      "category": "Web Backend & APIs",
+      "aliases": [
+        "JSON Web Token"
+      ],
+      "short_description": "Compact signed token format for stateless authentication and claims exchange."
+    },
+    {
+      "name": "Microservices",
+      "category": "Web Backend & APIs",
+      "aliases": [
+        "microservice architecture"
+      ],
+      "short_description": "Architectural style decomposing applications into small, independently deployable services."
+    },
+    {
+      "name": "API Gateway",
+      "category": "Web Backend & APIs",
+      "aliases": [],
+      "short_description": "Entry point routing, authenticating, and rate-limiting requests to backend services."
+    },
+    {
+      "name": "Message Queues",
+      "category": "Web Backend & APIs",
+      "aliases": [
+        "message broker"
+      ],
+      "short_description": "Asynchronous middleware decoupling services by buffering messages between producers and consumers."
+    },
+    {
+      "name": "RabbitMQ",
+      "category": "Web Backend & APIs",
+      "aliases": [],
+      "short_description": "Open-source message broker implementing AMQP for reliable asynchronous messaging."
+    },
+    {
+      "name": "Celery",
+      "category": "Web Backend & APIs",
+      "aliases": [],
+      "short_description": "Distributed task queue for running asynchronous and scheduled jobs in Python."
+    },
+    {
+      "name": "Serverless Functions",
+      "category": "Web Backend & APIs",
+      "aliases": [
+        "FaaS",
+        "Lambda functions"
+      ],
+      "short_description": "Event-driven code running on demand without managing underlying servers."
+    },
+    {
+      "name": "Webhooks",
+      "category": "Web Backend & APIs",
+      "aliases": [],
+      "short_description": "HTTP callbacks delivering real-time event notifications between web systems."
+    },
+    {
+      "name": "Session Management",
+      "category": "Web Backend & APIs",
+      "aliases": [],
+      "short_description": "Tracking authenticated user state securely across multiple web requests."
+    },
+    {
+      "name": "Rate Limiting",
+      "category": "Web Backend & APIs",
+      "aliases": [
+        "throttling"
+      ],
+      "short_description": "Controlling request volume to protect APIs from overload and abuse."
+    },
+    {
+      "name": "API Versioning",
+      "category": "Web Backend & APIs",
+      "aliases": [],
+      "short_description": "Managing backward-compatible evolution of API contracts across releases."
+    },
+    {
+      "name": "Caching Strategies",
+      "category": "Web Backend & APIs",
+      "aliases": [
+        "HTTP caching"
+      ],
+      "short_description": "Storing computed responses to reduce latency and backend load."
+    },
+    {
+      "name": "ORM",
+      "category": "Web Backend & APIs",
+      "aliases": [
+        "object-relational mapping"
+      ],
+      "short_description": "Mapping database tables to application objects for type-safe data access."
+    },
+    {
+      "name": "SQLAlchemy",
+      "category": "Web Backend & APIs",
+      "aliases": [],
+      "short_description": "Python SQL toolkit and ORM for flexible, expressive database access."
+    },
+    {
+      "name": "Hibernate",
+      "category": "Web Backend & APIs",
+      "aliases": [],
+      "short_description": "Java ORM framework mapping objects to relational database tables."
+    },
+    {
+      "name": "Prisma",
+      "category": "Web Backend & APIs",
+      "aliases": [],
+      "short_description": "Type-safe Node.js and TypeScript ORM with auto-generated database client."
+    },
+    {
+      "name": "Server-Sent Events",
+      "category": "Web Backend & APIs",
+      "aliases": [
+        "SSE"
+      ],
+      "short_description": "Protocol streaming server updates to browsers over a single HTTP connection."
+    },
+    {
+      "name": "Protocol Buffers",
+      "category": "Web Backend & APIs",
+      "aliases": [
+        "protobuf"
+      ],
+      "short_description": "Compact binary serialization format for efficient cross-service data exchange."
+    },
+    {
+      "name": "API Design",
+      "category": "Web Backend & APIs",
+      "aliases": [],
+      "short_description": "Crafting clear, consistent, and durable interfaces for service consumers."
+    },
+    {
+      "name": "Phoenix Framework",
+      "category": "Web Backend & APIs",
+      "aliases": [
+        "Phoenix"
+      ],
+      "short_description": "Elixir web framework delivering high-throughput, real-time applications over channels."
+    },
+    {
+      "name": "Tornado",
+      "category": "Web Backend & APIs",
+      "aliases": [],
+      "short_description": "Python asynchronous web framework handling many long-lived network connections."
+    },
+    {
+      "name": "Koa.js",
+      "category": "Web Backend & APIs",
+      "aliases": [
+        "Koa"
+      ],
+      "short_description": "Minimalist Node.js framework using async middleware from the Express creators."
+    },
+    {
+      "name": "Fastify",
+      "category": "Web Backend & APIs",
+      "aliases": [],
+      "short_description": "Low-overhead Node.js web framework optimized for high request throughput."
+    },
+    {
+      "name": "Strapi",
+      "category": "Web Backend & APIs",
+      "aliases": [],
+      "short_description": "Headless Node.js CMS exposing customizable content APIs for frontends."
+    },
+    {
+      "name": "Android Development",
+      "category": "Mobile Development",
+      "aliases": [
+        "Android SDK"
+      ],
+      "short_description": "Building native applications for Android devices using Kotlin or Java."
+    },
+    {
+      "name": "iOS Development",
+      "category": "Mobile Development",
+      "aliases": [
+        "iOS SDK"
+      ],
+      "short_description": "Building native applications for iPhone and iPad using Swift or Objective-C."
+    },
+    {
+      "name": "React Native",
+      "category": "Mobile Development",
+      "aliases": [],
+      "short_description": "Framework building cross-platform native mobile apps from a React codebase."
+    },
+    {
+      "name": "Flutter",
+      "category": "Mobile Development",
+      "aliases": [],
+      "short_description": "Google's UI toolkit building natively compiled cross-platform apps from one Dart codebase."
+    },
+    {
+      "name": "SwiftUI",
+      "category": "Mobile Development",
+      "aliases": [],
+      "short_description": "Apple's declarative framework for composing user interfaces across Apple platforms."
+    },
+    {
+      "name": "Jetpack Compose",
+      "category": "Mobile Development",
+      "aliases": [
+        "Compose"
+      ],
+      "short_description": "Android's modern declarative toolkit for building native UI in Kotlin."
+    },
+    {
+      "name": "Xamarin",
+      "category": "Mobile Development",
+      "aliases": [],
+      "short_description": "Microsoft framework building cross-platform mobile apps with C# and .NET."
+    },
+    {
+      "name": "Ionic",
+      "category": "Mobile Development",
+      "aliases": [],
+      "short_description": "Framework building hybrid mobile apps using web technologies and a webview."
+    },
+    {
+      "name": "Cordova",
+      "category": "Mobile Development",
+      "aliases": [
+        "PhoneGap"
+      ],
+      "short_description": "Platform wrapping web apps into installable hybrid mobile applications."
+    },
+    {
+      "name": "Kotlin Multiplatform",
+      "category": "Mobile Development",
+      "aliases": [
+        "KMP",
+        "KMM"
+      ],
+      "short_description": "Sharing business logic across Android, iOS, and other platforms in Kotlin."
+    },
+    {
+      "name": "UIKit",
+      "category": "Mobile Development",
+      "aliases": [],
+      "short_description": "Apple's imperative framework for constructing iOS app user interfaces."
+    },
+    {
+      "name": "Android Jetpack",
+      "category": "Mobile Development",
+      "aliases": [
+        "Jetpack"
+      ],
+      "short_description": "Suite of Android libraries easing navigation, lifecycle, and data persistence."
+    },
+    {
+      "name": "Core Data",
+      "category": "Mobile Development",
+      "aliases": [],
+      "short_description": "Apple framework for persisting and managing structured app data on devices."
+    },
+    {
+      "name": "Room Database",
+      "category": "Mobile Development",
+      "aliases": [
+        "Room"
+      ],
+      "short_description": "Android persistence library providing an abstraction layer over SQLite."
+    },
+    {
+      "name": "Mobile App Architecture",
+      "category": "Mobile Development",
+      "aliases": [
+        "MVVM",
+        "MVI"
+      ],
+      "short_description": "Structuring mobile apps with layered patterns for testability and maintainability."
+    },
+    {
+      "name": "Push Notifications",
+      "category": "Mobile Development",
+      "aliases": [
+        "FCM",
+        "APNs"
+      ],
+      "short_description": "Delivering server-initiated alerts to mobile devices through platform services."
+    },
+    {
+      "name": "App Store Deployment",
+      "category": "Mobile Development",
+      "aliases": [
+        "App Store Connect"
+      ],
+      "short_description": "Packaging, submitting, and releasing apps through Apple's App Store."
+    },
+    {
+      "name": "Google Play Deployment",
+      "category": "Mobile Development",
+      "aliases": [
+        "Play Console"
+      ],
+      "short_description": "Publishing and managing Android app releases on the Google Play Store."
+    },
+    {
+      "name": "Mobile Performance Optimization",
+      "category": "Mobile Development",
+      "aliases": [],
+      "short_description": "Reducing battery, memory, and startup cost in mobile applications."
+    },
+    {
+      "name": "Offline-First Mobile",
+      "category": "Mobile Development",
+      "aliases": [
+        "offline sync"
+      ],
+      "short_description": "Designing mobile apps that work without connectivity and sync later."
+    },
+    {
+      "name": "Mobile Testing",
+      "category": "Mobile Development",
+      "aliases": [
+        "Espresso",
+        "XCUITest"
+      ],
+      "short_description": "Automating UI and functional tests for Android and iOS applications."
+    },
+    {
+      "name": "Deep Linking",
+      "category": "Mobile Development",
+      "aliases": [
+        "universal links"
+      ],
+      "short_description": "Routing users directly to specific in-app content from external links."
+    },
+    {
+      "name": "Mobile Security",
+      "category": "Mobile Development",
+      "aliases": [],
+      "short_description": "Protecting mobile apps against data leakage, tampering, and insecure storage."
+    },
+    {
+      "name": "Capacitor",
+      "category": "Mobile Development",
+      "aliases": [],
+      "short_description": "Runtime embedding web apps into native iOS and Android shells."
+    },
+    {
+      "name": "ARKit",
+      "category": "Mobile Development",
+      "aliases": [],
+      "short_description": "Apple framework building augmented-reality experiences for iOS devices."
+    },
+    {
+      "name": "ARCore",
+      "category": "Mobile Development",
+      "aliases": [],
+      "short_description": "Google platform building augmented-reality experiences for Android devices."
+    },
+    {
+      "name": "MySQL",
+      "category": "Databases & Storage",
+      "aliases": [],
+      "short_description": "Widely used open-source relational database for web and transactional applications."
+    },
+    {
+      "name": "PostgreSQL",
+      "category": "Databases & Storage",
+      "aliases": [
+        "Postgres"
+      ],
+      "short_description": "Advanced open-source relational database known for extensibility and SQL compliance."
+    },
+    {
+      "name": "MongoDB",
+      "category": "Databases & Storage",
+      "aliases": [
+        "Mongo"
+      ],
+      "short_description": "Document-oriented NoSQL database storing flexible JSON-like records for modern applications."
+    },
+    {
+      "name": "Redis",
+      "category": "Databases & Storage",
+      "aliases": [],
+      "short_description": "In-memory key-value data store used for caching, queues, and real-time data."
+    },
+    {
+      "name": "SQLite",
+      "category": "Databases & Storage",
+      "aliases": [],
+      "short_description": "Lightweight embedded relational database stored in a single file."
+    },
+    {
+      "name": "Microsoft SQL Server",
+      "category": "Databases & Storage",
+      "aliases": [
+        "SQL Server",
+        "MSSQL"
+      ],
+      "short_description": "Microsoft's enterprise relational database with strong tooling and analytics."
+    },
+    {
+      "name": "Oracle Database",
+      "category": "Databases & Storage",
+      "aliases": [
+        "Oracle DB"
+      ],
+      "short_description": "Enterprise relational database powering large mission-critical transactional systems."
+    },
+    {
+      "name": "MariaDB",
+      "category": "Databases & Storage",
+      "aliases": [],
+      "short_description": "Community-driven open-source fork of MySQL with extra features."
+    },
+    {
+      "name": "Cassandra",
+      "category": "Databases & Storage",
+      "aliases": [
+        "Apache Cassandra"
+      ],
+      "short_description": "Distributed wide-column NoSQL database for high write throughput at scale."
+    },
+    {
+      "name": "DynamoDB",
+      "category": "Databases & Storage",
+      "aliases": [
+        "Amazon DynamoDB"
+      ],
+      "short_description": "AWS-managed key-value and document database with single-digit-millisecond latency."
+    },
+    {
+      "name": "Elasticsearch",
+      "category": "Databases & Storage",
+      "aliases": [],
+      "short_description": "Distributed search and analytics engine indexing documents for fast full-text queries."
+    },
+    {
+      "name": "Neo4j",
+      "category": "Databases & Storage",
+      "aliases": [],
+      "short_description": "Graph database modeling and querying highly connected data with Cypher."
+    },
+    {
+      "name": "CouchDB",
+      "category": "Databases & Storage",
+      "aliases": [
+        "Apache CouchDB"
+      ],
+      "short_description": "Document database syncing data across devices using a replication protocol."
+    },
+    {
+      "name": "Couchbase",
+      "category": "Databases & Storage",
+      "aliases": [],
+      "short_description": "Distributed NoSQL database combining key-value speed with document flexibility."
+    },
+    {
+      "name": "InfluxDB",
+      "category": "Databases & Storage",
+      "aliases": [],
+      "short_description": "Time-series database optimized for storing and querying metrics and events."
+    },
+    {
+      "name": "TimescaleDB",
+      "category": "Databases & Storage",
+      "aliases": [],
+      "short_description": "PostgreSQL extension optimizing storage and queries for time-series data."
+    },
+    {
+      "name": "ClickHouse",
+      "category": "Databases & Storage",
+      "aliases": [],
+      "short_description": "Columnar database delivering fast analytical queries over huge datasets."
+    },
+    {
+      "name": "CockroachDB",
+      "category": "Databases & Storage",
+      "aliases": [],
+      "short_description": "Distributed SQL database providing strong consistency and horizontal scalability."
+    },
+    {
+      "name": "Firebase Realtime Database",
+      "category": "Databases & Storage",
+      "aliases": [
+        "Firebase DB"
+      ],
+      "short_description": "Cloud-hosted NoSQL database syncing data in real time across clients."
+    },
+    {
+      "name": "Firestore",
+      "category": "Databases & Storage",
+      "aliases": [
+        "Cloud Firestore"
+      ],
+      "short_description": "Scalable NoSQL document database from Firebase with real-time synchronization."
+    },
+    {
+      "name": "Amazon Aurora",
+      "category": "Databases & Storage",
+      "aliases": [
+        "Aurora"
+      ],
+      "short_description": "AWS cloud relational database compatible with MySQL and PostgreSQL."
+    },
+    {
+      "name": "Database Indexing",
+      "category": "Databases & Storage",
+      "aliases": [
+        "indexing"
+      ],
+      "short_description": "Creating data structures that accelerate query lookups in databases."
+    },
+    {
+      "name": "Query Optimization",
+      "category": "Databases & Storage",
+      "aliases": [
+        "SQL tuning"
+      ],
+      "short_description": "Rewriting and tuning queries and plans for faster database performance."
+    },
+    {
+      "name": "Database Sharding",
+      "category": "Databases & Storage",
+      "aliases": [
+        "sharding"
+      ],
+      "short_description": "Partitioning data across servers to scale databases horizontally."
+    },
+    {
+      "name": "Database Replication",
+      "category": "Databases & Storage",
+      "aliases": [
+        "replication"
+      ],
+      "short_description": "Copying data across nodes for availability, durability, and read scaling."
+    },
+    {
+      "name": "Data Modeling",
+      "category": "Databases & Storage",
+      "aliases": [
+        "schema design"
+      ],
+      "short_description": "Designing database schemas and relationships to fit application requirements."
+    },
+    {
+      "name": "Normalization",
+      "category": "Databases & Storage",
+      "aliases": [
+        "database normalization"
+      ],
+      "short_description": "Organizing relational schemas to reduce redundancy and maintain data integrity."
+    },
+    {
+      "name": "Stored Procedures",
+      "category": "Databases & Storage",
+      "aliases": [],
+      "short_description": "Precompiled SQL routines executing business logic inside the database."
+    },
+    {
+      "name": "Transactions",
+      "category": "Databases & Storage",
+      "aliases": [
+        "ACID transactions"
+      ],
+      "short_description": "Grouping database operations into atomic, consistent, isolated, durable units."
+    },
+    {
+      "name": "Vector Databases",
+      "category": "Databases & Storage",
+      "aliases": [
+        "vector store"
+      ],
+      "short_description": "Databases indexing embeddings for similarity search in AI applications."
+    },
+    {
+      "name": "Pinecone",
+      "category": "Databases & Storage",
+      "aliases": [],
+      "short_description": "Managed vector database for fast similarity search over machine-learning embeddings."
+    },
+    {
+      "name": "Weaviate",
+      "category": "Databases & Storage",
+      "aliases": [],
+      "short_description": "Open-source vector database combining semantic search with structured filtering."
+    },
+    {
+      "name": "Milvus",
+      "category": "Databases & Storage",
+      "aliases": [],
+      "short_description": "Open-source vector database built for billion-scale similarity search."
+    },
+    {
+      "name": "Chroma",
+      "category": "Databases & Storage",
+      "aliases": [
+        "ChromaDB"
+      ],
+      "short_description": "Lightweight open-source embedding database for building AI retrieval applications."
+    },
+    {
+      "name": "HBase",
+      "category": "Databases & Storage",
+      "aliases": [
+        "Apache HBase"
+      ],
+      "short_description": "Distributed wide-column store on Hadoop for random real-time big-data access."
+    },
+    {
+      "name": "Memcached",
+      "category": "Databases & Storage",
+      "aliases": [],
+      "short_description": "High-performance distributed memory cache for speeding up dynamic applications."
+    },
+    {
+      "name": "Amazon RDS",
+      "category": "Databases & Storage",
+      "aliases": [
+        "RDS"
+      ],
+      "short_description": "AWS managed relational database service automating provisioning and backups."
+    },
+    {
+      "name": "Connection Pooling",
+      "category": "Databases & Storage",
+      "aliases": [
+        "pgbouncer"
+      ],
+      "short_description": "Reusing database connections to reduce overhead under high concurrency."
+    },
+    {
+      "name": "Object Storage",
+      "category": "Databases & Storage",
+      "aliases": [
+        "blob storage"
+      ],
+      "short_description": "Storing unstructured files as scalable objects with metadata and HTTP access."
+    },
+    {
+      "name": "Data Warehousing",
+      "category": "Databases & Storage",
+      "aliases": [
+        "data warehouse"
+      ],
+      "short_description": "Centralized analytical storage consolidating data for business intelligence reporting."
+    },
+    {
+      "name": "Docker",
+      "category": "DevOps & Infrastructure",
+      "aliases": [
+        "Docker Engine",
+        "Dockerfile"
+      ],
+      "short_description": "Containerization platform packaging applications and dependencies into portable isolated images."
+    },
+    {
+      "name": "Kubernetes",
+      "category": "DevOps & Infrastructure",
+      "aliases": [
+        "K8s"
+      ],
+      "short_description": "Container orchestration platform automating deployment, scaling, and management of containers."
+    },
+    {
+      "name": "Containerization",
+      "category": "DevOps & Infrastructure",
+      "aliases": [
+        "containers"
+      ],
+      "short_description": "Packaging applications with dependencies into isolated, portable runtime units."
+    },
+    {
+      "name": "Docker Compose",
+      "category": "DevOps & Infrastructure",
+      "aliases": [],
+      "short_description": "Tool defining and running multi-container Docker applications from a YAML file."
+    },
+    {
+      "name": "Helm",
+      "category": "DevOps & Infrastructure",
+      "aliases": [],
+      "short_description": "Package manager templating and deploying Kubernetes applications as reusable charts."
+    },
+    {
+      "name": "Terraform",
+      "category": "DevOps & Infrastructure",
+      "aliases": [],
+      "short_description": "Infrastructure-as-code tool provisioning cloud resources from declarative configuration."
+    },
+    {
+      "name": "Ansible",
+      "category": "DevOps & Infrastructure",
+      "aliases": [],
+      "short_description": "Agentless automation tool configuring servers and orchestrating deployments via YAML playbooks."
+    },
+    {
+      "name": "Pulumi",
+      "category": "DevOps & Infrastructure",
+      "aliases": [],
+      "short_description": "Infrastructure-as-code platform defining cloud resources using general-purpose languages."
+    },
+    {
+      "name": "CloudFormation",
+      "category": "DevOps & Infrastructure",
+      "aliases": [
+        "AWS CloudFormation"
+      ],
+      "short_description": "AWS infrastructure-as-code service provisioning resources from declarative templates."
+    },
+    {
+      "name": "Jenkins",
+      "category": "DevOps & Infrastructure",
+      "aliases": [],
+      "short_description": "Extensible automation server orchestrating continuous integration and delivery pipelines."
+    },
+    {
+      "name": "CI/CD",
+      "category": "DevOps & Infrastructure",
+      "aliases": [
+        "continuous integration",
+        "continuous delivery"
+      ],
+      "short_description": "Automating build, test, and deployment for fast, reliable software releases."
+    },
+    {
+      "name": "GitLab CI",
+      "category": "DevOps & Infrastructure",
+      "aliases": [
+        "GitLab CI/CD"
+      ],
+      "short_description": "GitLab's integrated pipeline engine automating builds, tests, and deployments."
+    },
+    {
+      "name": "GitHub Actions",
+      "category": "DevOps & Infrastructure",
+      "aliases": [],
+      "short_description": "GitHub's workflow automation running CI/CD pipelines from repository events."
+    },
+    {
+      "name": "CircleCI",
+      "category": "DevOps & Infrastructure",
+      "aliases": [],
+      "short_description": "Cloud continuous integration platform automating build and test workflows."
+    },
+    {
+      "name": "Travis CI",
+      "category": "DevOps & Infrastructure",
+      "aliases": [],
+      "short_description": "Hosted continuous integration service building and testing code from repositories."
+    },
+    {
+      "name": "ArgoCD",
+      "category": "DevOps & Infrastructure",
+      "aliases": [
+        "Argo CD"
+      ],
+      "short_description": "GitOps tool continuously syncing Kubernetes deployments from Git repositories."
+    },
+    {
+      "name": "Flux",
+      "category": "DevOps & Infrastructure",
+      "aliases": [
+        "FluxCD"
+      ],
+      "short_description": "GitOps operator reconciling Kubernetes cluster state from Git sources."
+    },
+    {
+      "name": "Prometheus",
+      "category": "DevOps & Infrastructure",
+      "aliases": [],
+      "short_description": "Open-source monitoring system scraping and storing time-series metrics with alerting."
+    },
+    {
+      "name": "Grafana",
+      "category": "DevOps & Infrastructure",
+      "aliases": [],
+      "short_description": "Visualization platform building dashboards from metrics, logs, and traces."
+    },
+    {
+      "name": "Nginx",
+      "category": "DevOps & Infrastructure",
+      "aliases": [],
+      "short_description": "High-performance web server and reverse proxy handling load balancing and TLS."
+    },
+    {
+      "name": "Apache HTTP Server",
+      "category": "DevOps & Infrastructure",
+      "aliases": [
+        "Apache",
+        "httpd"
+      ],
+      "short_description": "Veteran open-source web server hosting websites and reverse-proxying requests."
+    },
+    {
+      "name": "HAProxy",
+      "category": "DevOps & Infrastructure",
+      "aliases": [],
+      "short_description": "Fast, reliable load balancer and proxy distributing TCP and HTTP traffic."
+    },
+    {
+      "name": "Linux",
+      "category": "DevOps & Infrastructure",
+      "aliases": [
+        "Linux administration"
+      ],
+      "short_description": "Open-source operating system kernel powering most servers and cloud infrastructure."
+    },
+    {
+      "name": "Bash Scripting",
+      "category": "DevOps & Infrastructure",
+      "aliases": [
+        "shell scripts"
+      ],
+      "short_description": "Automating system tasks and deployments with Unix shell scripts."
+    },
+    {
+      "name": "Git",
+      "category": "DevOps & Infrastructure",
+      "aliases": [
+        "version control"
+      ],
+      "short_description": "Distributed version control system tracking source code changes and collaboration."
+    },
+    {
+      "name": "Vagrant",
+      "category": "DevOps & Infrastructure",
+      "aliases": [],
+      "short_description": "Tool building and managing reproducible virtual development environments."
+    },
+    {
+      "name": "Packer",
+      "category": "DevOps & Infrastructure",
+      "aliases": [],
+      "short_description": "Tool creating identical machine images for multiple platforms from one configuration."
+    },
+    {
+      "name": "Consul",
+      "category": "DevOps & Infrastructure",
+      "aliases": [],
+      "short_description": "Service mesh and discovery tool providing networking and configuration for services."
+    },
+    {
+      "name": "Vault",
+      "category": "DevOps & Infrastructure",
+      "aliases": [
+        "HashiCorp Vault"
+      ],
+      "short_description": "Secrets-management tool securely storing and dynamically issuing credentials."
+    },
+    {
+      "name": "Istio",
+      "category": "DevOps & Infrastructure",
+      "aliases": [],
+      "short_description": "Service mesh managing traffic, security, and observability between microservices."
+    },
+    {
+      "name": "Linkerd",
+      "category": "DevOps & Infrastructure",
+      "aliases": [],
+      "short_description": "Lightweight service mesh adding reliability and security to Kubernetes services."
+    },
+    {
+      "name": "Envoy",
+      "category": "DevOps & Infrastructure",
+      "aliases": [
+        "Envoy Proxy"
+      ],
+      "short_description": "High-performance edge and service proxy for cloud-native microservice networking."
+    },
+    {
+      "name": "Infrastructure as Code",
+      "category": "DevOps & Infrastructure",
+      "aliases": [
+        "IaC"
+      ],
+      "short_description": "Managing and provisioning infrastructure through versioned, declarative configuration files instead of manual setup."
+    },
+    {
+      "name": "Configuration Management",
+      "category": "DevOps & Infrastructure",
+      "aliases": [],
+      "short_description": "Maintaining consistent system state across servers using automation tools."
+    },
+    {
+      "name": "Observability",
+      "category": "DevOps & Infrastructure",
+      "aliases": [],
+      "short_description": "Understanding system behavior through metrics, logs, and distributed traces."
+    },
+    {
+      "name": "Log Aggregation",
+      "category": "DevOps & Infrastructure",
+      "aliases": [
+        "centralized logging"
+      ],
+      "short_description": "Collecting and centralizing logs from many systems for searching and analysis."
+    },
+    {
+      "name": "ELK Stack",
+      "category": "DevOps & Infrastructure",
+      "aliases": [
+        "Elastic Stack"
+      ],
+      "short_description": "Elasticsearch, Logstash, and Kibana stack for log search and visualization."
+    },
+    {
+      "name": "Logstash",
+      "category": "DevOps & Infrastructure",
+      "aliases": [],
+      "short_description": "Data pipeline ingesting, transforming, and shipping logs to storage."
+    },
+    {
+      "name": "Kibana",
+      "category": "DevOps & Infrastructure",
+      "aliases": [],
+      "short_description": "Visualization frontend for exploring, searching, and dashboarding data stored in Elasticsearch."
+    },
+    {
+      "name": "Fluentd",
+      "category": "DevOps & Infrastructure",
+      "aliases": [],
+      "short_description": "Unified logging layer collecting and routing log data across systems."
+    },
+    {
+      "name": "Datadog",
+      "category": "DevOps & Infrastructure",
+      "aliases": [],
+      "short_description": "Cloud observability platform monitoring metrics, traces, and logs together."
+    },
+    {
+      "name": "New Relic",
+      "category": "DevOps & Infrastructure",
+      "aliases": [],
+      "short_description": "Application performance monitoring platform tracing and analyzing production systems."
+    },
+    {
+      "name": "PagerDuty",
+      "category": "DevOps & Infrastructure",
+      "aliases": [],
+      "short_description": "Incident-response platform routing alerts and coordinating on-call escalations."
+    },
+    {
+      "name": "Site Reliability Engineering",
+      "category": "DevOps & Infrastructure",
+      "aliases": [
+        "SRE"
+      ],
+      "short_description": "Applying software engineering practices to operate reliable, scalable systems."
+    },
+    {
+      "name": "Blue-Green Deployment",
+      "category": "DevOps & Infrastructure",
+      "aliases": [],
+      "short_description": "Releasing software by switching traffic between two identical environments."
+    },
+    {
+      "name": "Canary Deployment",
+      "category": "DevOps & Infrastructure",
+      "aliases": [
+        "canary release"
+      ],
+      "short_description": "Rolling out changes gradually to a subset of users to limit risk."
+    },
+    {
+      "name": "Reverse Proxy",
+      "category": "DevOps & Infrastructure",
+      "aliases": [],
+      "short_description": "Server forwarding client requests to backend services and returning responses."
+    },
+    {
+      "name": "Load Balancing",
+      "category": "DevOps & Infrastructure",
+      "aliases": [
+        "load balancer"
+      ],
+      "short_description": "Distributing incoming traffic across servers for availability and performance."
+    },
+    {
+      "name": "Systemd",
+      "category": "DevOps & Infrastructure",
+      "aliases": [],
+      "short_description": "Linux init system and service manager controlling boot and background daemons."
+    },
+    {
+      "name": "Cron Jobs",
+      "category": "DevOps & Infrastructure",
+      "aliases": [
+        "cron",
+        "scheduled jobs"
+      ],
+      "short_description": "Scheduling recurring tasks on Unix systems at fixed times."
+    },
+    {
+      "name": "Make",
+      "category": "DevOps & Infrastructure",
+      "aliases": [
+        "Makefile"
+      ],
+      "short_description": "Build automation tool running tasks defined by dependency rules."
+    },
+    {
+      "name": "AWS",
+      "category": "Cloud Platforms",
+      "aliases": [
+        "Amazon Web Services"
+      ],
+      "short_description": "Amazon's market-leading cloud platform offering compute, storage, and managed services."
+    },
+    {
+      "name": "Microsoft Azure",
+      "category": "Cloud Platforms",
+      "aliases": [
+        "Azure"
+      ],
+      "short_description": "Microsoft's cloud platform offering compute, AI, and enterprise integration services."
+    },
+    {
+      "name": "Google Cloud Platform",
+      "category": "Cloud Platforms",
+      "aliases": [
+        "GCP"
+      ],
+      "short_description": "Google's cloud platform offering compute, data analytics, and machine-learning services."
+    },
+    {
+      "name": "Amazon S3",
+      "category": "Cloud Platforms",
+      "aliases": [
+        "S3"
+      ],
+      "short_description": "AWS scalable object storage service for files, backups, and static assets."
+    },
+    {
+      "name": "Amazon EC2",
+      "category": "Cloud Platforms",
+      "aliases": [
+        "EC2"
+      ],
+      "short_description": "AWS service providing resizable virtual machine compute capacity on demand."
+    },
+    {
+      "name": "AWS Lambda",
+      "category": "Cloud Platforms",
+      "aliases": [
+        "Lambda"
+      ],
+      "short_description": "AWS serverless compute running code in response to events without servers."
+    },
+    {
+      "name": "AWS ECS",
+      "category": "Cloud Platforms",
+      "aliases": [
+        "ECS",
+        "Elastic Container Service"
+      ],
+      "short_description": "AWS service orchestrating Docker containers across managed compute clusters."
+    },
+    {
+      "name": "AWS EKS",
+      "category": "Cloud Platforms",
+      "aliases": [
+        "EKS",
+        "Elastic Kubernetes Service"
+      ],
+      "short_description": "AWS managed Kubernetes service running containerized workloads at scale."
+    },
+    {
+      "name": "AWS Fargate",
+      "category": "Cloud Platforms",
+      "aliases": [
+        "Fargate"
+      ],
+      "short_description": "Serverless compute engine running containers without managing underlying servers."
+    },
+    {
+      "name": "Amazon VPC",
+      "category": "Cloud Platforms",
+      "aliases": [
+        "VPC"
+      ],
+      "short_description": "AWS service providing isolated virtual networks for cloud resources."
+    },
+    {
+      "name": "AWS IAM",
+      "category": "Cloud Platforms",
+      "aliases": [
+        "IAM"
+      ],
+      "short_description": "AWS service managing identities, roles, and permissions for cloud access."
+    },
+    {
+      "name": "Amazon RDS Aurora",
+      "category": "Cloud Platforms",
+      "aliases": [
+        "Aurora Serverless"
+      ],
+      "short_description": "AWS auto-scaling managed relational database compatible with MySQL and Postgres."
+    },
+    {
+      "name": "AWS CloudWatch",
+      "category": "Cloud Platforms",
+      "aliases": [
+        "CloudWatch"
+      ],
+      "short_description": "AWS monitoring service collecting metrics, logs, and alarms for resources."
+    },
+    {
+      "name": "Amazon SQS",
+      "category": "Cloud Platforms",
+      "aliases": [
+        "SQS"
+      ],
+      "short_description": "AWS fully managed message queue decoupling distributed application components."
+    },
+    {
+      "name": "Amazon SNS",
+      "category": "Cloud Platforms",
+      "aliases": [
+        "SNS"
+      ],
+      "short_description": "AWS pub/sub messaging service fanning out notifications to subscribers."
+    },
+    {
+      "name": "AWS Step Functions",
+      "category": "Cloud Platforms",
+      "aliases": [
+        "Step Functions"
+      ],
+      "short_description": "AWS service orchestrating serverless workflows as visual state machines."
+    },
+    {
+      "name": "Amazon CloudFront",
+      "category": "Cloud Platforms",
+      "aliases": [
+        "CloudFront"
+      ],
+      "short_description": "AWS content delivery network caching content at global edge locations."
+    },
+    {
+      "name": "AWS API Gateway",
+      "category": "Cloud Platforms",
+      "aliases": [],
+      "short_description": "AWS managed service creating, securing, and scaling REST and WebSocket APIs."
+    },
+    {
+      "name": "Amazon Redshift",
+      "category": "Cloud Platforms",
+      "aliases": [
+        "Redshift"
+      ],
+      "short_description": "AWS petabyte-scale cloud data warehouse for analytical queries."
+    },
+    {
+      "name": "Amazon EMR",
+      "category": "Cloud Platforms",
+      "aliases": [
+        "EMR"
+      ],
+      "short_description": "AWS managed big-data platform running Spark, Hadoop, and Hive clusters."
+    },
+    {
+      "name": "Azure Functions",
+      "category": "Cloud Platforms",
+      "aliases": [],
+      "short_description": "Microsoft serverless compute executing event-driven code without infrastructure."
+    },
+    {
+      "name": "Azure Blob Storage",
+      "category": "Cloud Platforms",
+      "aliases": [
+        "Blob Storage"
+      ],
+      "short_description": "Azure scalable object storage for unstructured data and backups."
+    },
+    {
+      "name": "Azure Kubernetes Service",
+      "category": "Cloud Platforms",
+      "aliases": [
+        "AKS"
+      ],
+      "short_description": "Azure managed Kubernetes service deploying and scaling containerized apps."
+    },
+    {
+      "name": "Azure DevOps",
+      "category": "Cloud Platforms",
+      "aliases": [],
+      "short_description": "Microsoft suite for pipelines, boards, repos, and release management."
+    },
+    {
+      "name": "Azure Active Directory",
+      "category": "Cloud Platforms",
+      "aliases": [
+        "Entra ID",
+        "Azure AD"
+      ],
+      "short_description": "Microsoft's cloud identity service managing authentication and access control."
+    },
+    {
+      "name": "Azure SQL Database",
+      "category": "Cloud Platforms",
+      "aliases": [],
+      "short_description": "Azure fully managed relational database service based on SQL Server."
+    },
+    {
+      "name": "Google Compute Engine",
+      "category": "Cloud Platforms",
+      "aliases": [
+        "GCE"
+      ],
+      "short_description": "Google Cloud service providing configurable virtual machines on demand."
+    },
+    {
+      "name": "Google Kubernetes Engine",
+      "category": "Cloud Platforms",
+      "aliases": [
+        "GKE"
+      ],
+      "short_description": "Google Cloud managed Kubernetes for deploying containerized applications."
+    },
+    {
+      "name": "Google Cloud Storage",
+      "category": "Cloud Platforms",
+      "aliases": [
+        "GCS"
+      ],
+      "short_description": "Google Cloud scalable object storage for files and data lakes."
+    },
+    {
+      "name": "BigQuery",
+      "category": "Cloud Platforms",
+      "aliases": [
+        "Google BigQuery"
+      ],
+      "short_description": "Google Cloud serverless data warehouse for fast SQL analytics at scale."
+    },
+    {
+      "name": "Cloud Functions",
+      "category": "Cloud Platforms",
+      "aliases": [
+        "Google Cloud Functions"
+      ],
+      "short_description": "Google Cloud serverless platform running event-driven functions without managing any servers."
+    },
+    {
+      "name": "Cloud Run",
+      "category": "Cloud Platforms",
+      "aliases": [
+        "Google Cloud Run"
+      ],
+      "short_description": "Google Cloud platform running stateless containers fully managed and autoscaling."
+    },
+    {
+      "name": "Cloud Pub/Sub",
+      "category": "Cloud Platforms",
+      "aliases": [
+        "Pub/Sub"
+      ],
+      "short_description": "Google Cloud messaging service for asynchronous event-driven communication."
+    },
+    {
+      "name": "DigitalOcean",
+      "category": "Cloud Platforms",
+      "aliases": [],
+      "short_description": "Developer-friendly cloud provider offering simple droplets and managed services."
+    },
+    {
+      "name": "Heroku",
+      "category": "Cloud Platforms",
+      "aliases": [],
+      "short_description": "Platform-as-a-service deploying and scaling web apps with minimal configuration."
+    },
+    {
+      "name": "Cloudflare",
+      "category": "Cloud Platforms",
+      "aliases": [],
+      "short_description": "Edge platform providing CDN, DNS, DDoS protection, and serverless workers."
+    },
+    {
+      "name": "Cloudflare Workers",
+      "category": "Cloud Platforms",
+      "aliases": [
+        "Workers"
+      ],
+      "short_description": "Serverless platform running JavaScript at Cloudflare's global edge network."
+    },
+    {
+      "name": "Vercel",
+      "category": "Cloud Platforms",
+      "aliases": [],
+      "short_description": "Frontend cloud platform deploying and scaling web apps and serverless functions."
+    },
+    {
+      "name": "Netlify",
+      "category": "Cloud Platforms",
+      "aliases": [],
+      "short_description": "Platform automating deployment and hosting of modern static and JAMstack sites."
+    },
+    {
+      "name": "Oracle Cloud Infrastructure",
+      "category": "Cloud Platforms",
+      "aliases": [
+        "OCI"
+      ],
+      "short_description": "Oracle's cloud platform for compute, storage, and enterprise database workloads."
+    },
+    {
+      "name": "IBM Cloud",
+      "category": "Cloud Platforms",
+      "aliases": [],
+      "short_description": "IBM's enterprise cloud platform with AI, data, and hybrid services."
+    },
+    {
+      "name": "Cloud Cost Optimization",
+      "category": "Cloud Platforms",
+      "aliases": [
+        "FinOps"
+      ],
+      "short_description": "Reducing cloud spend by right-sizing resources and improving utilization."
+    },
+    {
+      "name": "Multi-Cloud Architecture",
+      "category": "Cloud Platforms",
+      "aliases": [
+        "multi-cloud"
+      ],
+      "short_description": "Designing systems that run across multiple cloud providers for resilience."
+    },
+    {
+      "name": "Hybrid Cloud",
+      "category": "Cloud Platforms",
+      "aliases": [],
+      "short_description": "Integrating on-premises infrastructure with public cloud services into one unified environment."
+    },
+    {
+      "name": "Cloud Migration",
+      "category": "Cloud Platforms",
+      "aliases": [],
+      "short_description": "Moving applications and data from on-premises systems to the cloud."
+    },
+    {
+      "name": "Serverless Architecture",
+      "category": "Cloud Platforms",
+      "aliases": [
+        "serverless"
+      ],
+      "short_description": "Building applications from managed event-driven services without provisioning servers."
+    },
+    {
+      "name": "Auto Scaling",
+      "category": "Cloud Platforms",
+      "aliases": [
+        "autoscaling"
+      ],
+      "short_description": "Automatically adjusting compute capacity to match application demand."
+    },
+    {
+      "name": "Cloud Networking",
+      "category": "Cloud Platforms",
+      "aliases": [],
+      "short_description": "Designing virtual networks, routing, and connectivity within cloud environments."
+    },
+    {
+      "name": "Snowflake",
+      "category": "Cloud Platforms",
+      "aliases": [],
+      "short_description": "Cloud data platform separating storage and compute for scalable analytics."
+    },
+    {
+      "name": "Databricks",
+      "category": "Cloud Platforms",
+      "aliases": [],
+      "short_description": "Unified cloud platform for big-data engineering, analytics, and machine learning."
+    },
+    {
+      "name": "Apache Spark",
+      "category": "Data Engineering",
+      "aliases": [
+        "Spark"
+      ],
+      "short_description": "Distributed engine processing large-scale data in memory across clusters."
+    },
+    {
+      "name": "Apache Kafka",
+      "category": "Data Engineering",
+      "aliases": [
+        "Kafka"
+      ],
+      "short_description": "Distributed streaming platform for high-throughput, fault-tolerant event pipelines."
+    },
+    {
+      "name": "Apache Airflow",
+      "category": "Data Engineering",
+      "aliases": [
+        "Airflow"
+      ],
+      "short_description": "Workflow orchestrator scheduling and monitoring data pipelines as code."
+    },
+    {
+      "name": "Apache Hadoop",
+      "category": "Data Engineering",
+      "aliases": [
+        "Hadoop"
+      ],
+      "short_description": "Framework storing and processing massive datasets across distributed clusters."
+    },
+    {
+      "name": "Apache Flink",
+      "category": "Data Engineering",
+      "aliases": [
+        "Flink"
+      ],
+      "short_description": "Stream-processing framework computing stateful analytics over unbounded data."
+    },
+    {
+      "name": "Apache Beam",
+      "category": "Data Engineering",
+      "aliases": [
+        "Beam"
+      ],
+      "short_description": "Unified model defining batch and streaming data-processing pipelines portably."
+    },
+    {
+      "name": "dbt",
+      "category": "Data Engineering",
+      "aliases": [
+        "data build tool"
+      ],
+      "short_description": "Tool transforming warehouse data with modular, tested SQL models."
+    },
+    {
+      "name": "Apache NiFi",
+      "category": "Data Engineering",
+      "aliases": [
+        "NiFi"
+      ],
+      "short_description": "Tool automating data flow routing and transformation between systems."
+    },
+    {
+      "name": "Luigi",
+      "category": "Data Engineering",
+      "aliases": [],
+      "short_description": "Python framework building complex batch pipelines with dependency management."
+    },
+    {
+      "name": "Prefect",
+      "category": "Data Engineering",
+      "aliases": [],
+      "short_description": "Modern Python workflow orchestrator for building and observing data pipelines."
+    },
+    {
+      "name": "Dagster",
+      "category": "Data Engineering",
+      "aliases": [],
+      "short_description": "Data orchestrator emphasizing typed assets, testing, and developer experience."
+    },
+    {
+      "name": "ETL",
+      "category": "Data Engineering",
+      "aliases": [
+        "extract transform load"
+      ],
+      "short_description": "Process extracting, transforming, and loading data into target systems."
+    },
+    {
+      "name": "ELT",
+      "category": "Data Engineering",
+      "aliases": [
+        "extract load transform"
+      ],
+      "short_description": "Loading raw data first, then transforming it inside the warehouse."
+    },
+    {
+      "name": "Data Pipelines",
+      "category": "Data Engineering",
+      "aliases": [
+        "data pipeline"
+      ],
+      "short_description": "Automated flows moving and processing data between sources and destinations."
+    },
+    {
+      "name": "Data Lakes",
+      "category": "Data Engineering",
+      "aliases": [
+        "data lake"
+      ],
+      "short_description": "Centralized repositories storing raw structured and unstructured data at scale."
+    },
+    {
+      "name": "Data Lakehouse",
+      "category": "Data Engineering",
+      "aliases": [
+        "lakehouse"
+      ],
+      "short_description": "Architecture combining data-lake storage with warehouse-style management and queries."
+    },
+    {
+      "name": "Delta Lake",
+      "category": "Data Engineering",
+      "aliases": [],
+      "short_description": "Storage layer adding ACID transactions and versioning to data lakes."
+    },
+    {
+      "name": "Apache Iceberg",
+      "category": "Data Engineering",
+      "aliases": [
+        "Iceberg"
+      ],
+      "short_description": "Open table format bringing reliable schema evolution to huge analytic datasets."
+    },
+    {
+      "name": "Apache Hive",
+      "category": "Data Engineering",
+      "aliases": [
+        "Hive"
+      ],
+      "short_description": "Data-warehouse layer querying Hadoop datasets using SQL-like syntax."
+    },
+    {
+      "name": "Presto",
+      "category": "Data Engineering",
+      "aliases": [
+        "Trino"
+      ],
+      "short_description": "Distributed SQL query engine running interactive analytics across data sources."
+    },
+    {
+      "name": "Stream Processing",
+      "category": "Data Engineering",
+      "aliases": [
+        "streaming"
+      ],
+      "short_description": "Continuously computing results over real-time, unbounded data streams."
+    },
+    {
+      "name": "Batch Processing",
+      "category": "Data Engineering",
+      "aliases": [],
+      "short_description": "Processing large data volumes in scheduled, finite jobs."
+    },
+    {
+      "name": "Data Ingestion",
+      "category": "Data Engineering",
+      "aliases": [
+        "ingestion"
+      ],
+      "short_description": "Collecting and importing data from sources into storage or pipelines."
+    },
+    {
+      "name": "Change Data Capture",
+      "category": "Data Engineering",
+      "aliases": [
+        "CDC"
+      ],
+      "short_description": "Capturing and streaming row-level database changes to downstream systems."
+    },
+    {
+      "name": "Debezium",
+      "category": "Data Engineering",
+      "aliases": [],
+      "short_description": "Platform streaming database change events into Kafka for downstream consumers."
+    },
+    {
+      "name": "Data Quality",
+      "category": "Data Engineering",
+      "aliases": [
+        "data validation"
+      ],
+      "short_description": "Ensuring data accuracy, completeness, and consistency across pipelines."
+    },
+    {
+      "name": "Great Expectations",
+      "category": "Data Engineering",
+      "aliases": [],
+      "short_description": "Framework defining and validating data-quality expectations in pipelines."
+    },
+    {
+      "name": "Data Governance",
+      "category": "Data Engineering",
+      "aliases": [],
+      "short_description": "Managing data availability, security, and compliance across an organization."
+    },
+    {
+      "name": "Data Catalog",
+      "category": "Data Engineering",
+      "aliases": [
+        "metadata management"
+      ],
+      "short_description": "Inventorying datasets with metadata for discovery and governance."
+    },
+    {
+      "name": "Schema Evolution",
+      "category": "Data Engineering",
+      "aliases": [],
+      "short_description": "Safely changing data schemas without breaking downstream consumers."
+    },
+    {
+      "name": "Parquet",
+      "category": "Data Engineering",
+      "aliases": [
+        "Apache Parquet"
+      ],
+      "short_description": "Columnar storage format optimizing analytical reads and compression."
+    },
+    {
+      "name": "Avro",
+      "category": "Data Engineering",
+      "aliases": [
+        "Apache Avro"
+      ],
+      "short_description": "Compact row-based serialization format with embedded schemas for data exchange."
+    },
+    {
+      "name": "Data Orchestration",
+      "category": "Data Engineering",
+      "aliases": [],
+      "short_description": "Coordinating dependent data tasks across systems on schedules."
+    },
+    {
+      "name": "Feature Pipelines",
+      "category": "Data Engineering",
+      "aliases": [],
+      "short_description": "Building reproducible pipelines computing machine-learning features from raw data."
+    },
+    {
+      "name": "Kafka Streams",
+      "category": "Data Engineering",
+      "aliases": [],
+      "short_description": "Java library building real-time stream-processing applications atop Kafka."
+    },
+    {
+      "name": "Spark Streaming",
+      "category": "Data Engineering",
+      "aliases": [
+        "Structured Streaming"
+      ],
+      "short_description": "Spark module processing real-time data streams with batch-like APIs."
+    },
+    {
+      "name": "Data Partitioning",
+      "category": "Data Engineering",
+      "aliases": [
+        "partitioning"
+      ],
+      "short_description": "Splitting large datasets to improve query performance and parallelism."
+    },
+    {
+      "name": "Workflow Scheduling",
+      "category": "Data Engineering",
+      "aliases": [],
+      "short_description": "Triggering and sequencing data jobs based on time or dependencies."
+    },
+    {
+      "name": "Fivetran",
+      "category": "Data Engineering",
+      "aliases": [],
+      "short_description": "Managed connector service automating data ingestion into warehouses."
+    },
+    {
+      "name": "Airbyte",
+      "category": "Data Engineering",
+      "aliases": [],
+      "short_description": "Open-source platform syncing data from sources into destinations via connectors."
+    },
+    {
+      "name": "Pandas",
+      "category": "Data Science & Analytics",
+      "aliases": [],
+      "short_description": "Python library providing DataFrames for data manipulation and analysis."
+    },
+    {
+      "name": "NumPy",
+      "category": "Data Science & Analytics",
+      "aliases": [
+        "Numpy"
+      ],
+      "short_description": "Python library for fast numerical computing with multidimensional arrays."
+    },
+    {
+      "name": "Tableau",
+      "category": "Data Science & Analytics",
+      "aliases": [],
+      "short_description": "Business intelligence tool building interactive dashboards and visual analytics."
+    },
+    {
+      "name": "Power BI",
+      "category": "Data Science & Analytics",
+      "aliases": [
+        "PowerBI"
+      ],
+      "short_description": "Microsoft business intelligence tool creating reports and interactive dashboards."
+    },
+    {
+      "name": "Looker",
+      "category": "Data Science & Analytics",
+      "aliases": [],
+      "short_description": "Business intelligence platform modeling data and exploring it through dashboards."
+    },
+    {
+      "name": "Matplotlib",
+      "category": "Data Science & Analytics",
+      "aliases": [],
+      "short_description": "Python plotting library producing static, customizable charts and figures."
+    },
+    {
+      "name": "Seaborn",
+      "category": "Data Science & Analytics",
+      "aliases": [],
+      "short_description": "Python visualization library building attractive statistical graphics atop Matplotlib."
+    },
+    {
+      "name": "Plotly",
+      "category": "Data Science & Analytics",
+      "aliases": [],
+      "short_description": "Library creating interactive, web-based charts and dashboards across languages."
+    },
+    {
+      "name": "Jupyter Notebook",
+      "category": "Data Science & Analytics",
+      "aliases": [
+        "Jupyter"
+      ],
+      "short_description": "Interactive notebook environment combining code, output, and narrative for analysis."
+    },
+    {
+      "name": "Statistical Analysis",
+      "category": "Data Science & Analytics",
+      "aliases": [
+        "statistics"
+      ],
+      "short_description": "Applying statistical methods to summarize and infer insights from data."
+    },
+    {
+      "name": "Hypothesis Testing",
+      "category": "Data Science & Analytics",
+      "aliases": [
+        "A/B testing",
+        "significance testing"
+      ],
+      "short_description": "Evaluating whether observed data differences are statistically meaningful."
+    },
+    {
+      "name": "Regression Analysis",
+      "category": "Data Science & Analytics",
+      "aliases": [
+        "linear regression"
+      ],
+      "short_description": "Modeling relationships between variables to predict continuous outcomes."
+    },
+    {
+      "name": "Exploratory Data Analysis",
+      "category": "Data Science & Analytics",
+      "aliases": [
+        "EDA"
+      ],
+      "short_description": "Summarizing and visualizing datasets to uncover patterns before modeling."
+    },
+    {
+      "name": "Data Cleaning",
+      "category": "Data Science & Analytics",
+      "aliases": [
+        "data wrangling",
+        "data munging"
+      ],
+      "short_description": "Detecting and correcting errors and inconsistencies in raw datasets."
+    },
+    {
+      "name": "Data Visualization",
+      "category": "Data Science & Analytics",
+      "aliases": [
+        "dataviz"
+      ],
+      "short_description": "Communicating insights by representing data graphically and clearly."
+    },
+    {
+      "name": "Descriptive Statistics",
+      "category": "Data Science & Analytics",
+      "aliases": [],
+      "short_description": "Summarizing data with measures like mean, variance, and distributions."
+    },
+    {
+      "name": "Inferential Statistics",
+      "category": "Data Science & Analytics",
+      "aliases": [],
+      "short_description": "Drawing conclusions and generalizations about whole populations from limited sampled data."
+    },
+    {
+      "name": "Bayesian Statistics",
+      "category": "Data Science & Analytics",
+      "aliases": [
+        "Bayesian inference"
+      ],
+      "short_description": "Updating probability beliefs as new evidence arrives using Bayes' theorem."
+    },
+    {
+      "name": "Time Series Analysis",
+      "category": "Data Science & Analytics",
+      "aliases": [
+        "time-series forecasting"
+      ],
+      "short_description": "Modeling temporal data to understand trends and forecast future values."
+    },
+    {
+      "name": "Forecasting",
+      "category": "Data Science & Analytics",
+      "aliases": [
+        "demand forecasting"
+      ],
+      "short_description": "Predicting future values from historical data and trends."
+    },
+    {
+      "name": "Experimentation",
+      "category": "Data Science & Analytics",
+      "aliases": [
+        "experiment design"
+      ],
+      "short_description": "Designing controlled experiments to measure causal effects of changes."
+    },
+    {
+      "name": "Cohort Analysis",
+      "category": "Data Science & Analytics",
+      "aliases": [],
+      "short_description": "Grouping users by shared traits to track behavior over time."
+    },
+    {
+      "name": "Funnel Analysis",
+      "category": "Data Science & Analytics",
+      "aliases": [],
+      "short_description": "Measuring user drop-off across sequential conversion steps to find friction points."
+    },
+    {
+      "name": "KPI Dashboards",
+      "category": "Data Science & Analytics",
+      "aliases": [
+        "metrics dashboards"
+      ],
+      "short_description": "Tracking key performance indicators through curated visual dashboards."
+    },
+    {
+      "name": "Excel",
+      "category": "Data Science & Analytics",
+      "aliases": [
+        "Microsoft Excel",
+        "spreadsheets"
+      ],
+      "short_description": "Spreadsheet tool for data analysis, modeling, and reporting with formulas."
+    },
+    {
+      "name": "Google Sheets",
+      "category": "Data Science & Analytics",
+      "aliases": [],
+      "short_description": "Cloud spreadsheet tool for collaborative data analysis and reporting."
+    },
+    {
+      "name": "SciPy",
+      "category": "Data Science & Analytics",
+      "aliases": [],
+      "short_description": "Python library providing scientific algorithms for optimization and statistics."
+    },
+    {
+      "name": "Statsmodels",
+      "category": "Data Science & Analytics",
+      "aliases": [],
+      "short_description": "Python library estimating statistical models and running hypothesis tests."
+    },
+    {
+      "name": "Data Storytelling",
+      "category": "Data Science & Analytics",
+      "aliases": [],
+      "short_description": "Communicating analytical findings through compelling narrative and visuals."
+    },
+    {
+      "name": "Dimensionality Reduction",
+      "category": "Data Science & Analytics",
+      "aliases": [
+        "PCA",
+        "t-SNE"
+      ],
+      "short_description": "Reducing feature count while preserving structure for analysis and modeling."
+    },
+    {
+      "name": "Clustering Analysis",
+      "category": "Data Science & Analytics",
+      "aliases": [
+        "k-means",
+        "segmentation"
+      ],
+      "short_description": "Grouping similar data points to reveal natural segments."
+    },
+    {
+      "name": "Correlation Analysis",
+      "category": "Data Science & Analytics",
+      "aliases": [],
+      "short_description": "Measuring how strongly variables move together in a dataset."
+    },
+    {
+      "name": "Anomaly Detection",
+      "category": "Data Science & Analytics",
+      "aliases": [
+        "outlier detection"
+      ],
+      "short_description": "Identifying data points that deviate significantly from expected patterns."
+    },
+    {
+      "name": "Survey Analysis",
+      "category": "Data Science & Analytics",
+      "aliases": [],
+      "short_description": "Analyzing questionnaire responses to extract insights about populations."
+    },
+    {
+      "name": "Geospatial Analysis",
+      "category": "Data Science & Analytics",
+      "aliases": [
+        "GIS"
+      ],
+      "short_description": "Analyzing and visualizing data tied to geographic locations."
+    },
+    {
+      "name": "Web Analytics",
+      "category": "Data Science & Analytics",
+      "aliases": [
+        "Google Analytics"
+      ],
+      "short_description": "Measuring website traffic and user behavior to inform decisions."
+    },
+    {
+      "name": "Marketing Analytics",
+      "category": "Data Science & Analytics",
+      "aliases": [],
+      "short_description": "Analyzing campaign and customer data to optimize marketing spend."
+    },
+    {
+      "name": "Product Analytics",
+      "category": "Data Science & Analytics",
+      "aliases": [
+        "Amplitude",
+        "Mixpanel"
+      ],
+      "short_description": "Measuring how users engage with product features to guide decisions."
+    },
+    {
+      "name": "SQL Analytics",
+      "category": "Data Science & Analytics",
+      "aliases": [
+        "analytical SQL"
+      ],
+      "short_description": "Using advanced SQL queries to analyze and aggregate business data."
+    },
+    {
+      "name": "Causal Inference",
+      "category": "Data Science & Analytics",
+      "aliases": [],
+      "short_description": "Estimating cause-and-effect relationships from observational or experimental data."
+    },
+    {
+      "name": "Machine Learning",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "ML"
+      ],
+      "short_description": "Building algorithms that learn patterns from data to make predictions."
+    },
+    {
+      "name": "Deep Learning",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "DL"
+      ],
+      "short_description": "Training multi-layer neural networks to learn complex representations from data."
+    },
+    {
+      "name": "Natural Language Processing",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "NLP"
+      ],
+      "short_description": "Enabling computers to understand, interpret, and generate human language."
+    },
+    {
+      "name": "Computer Vision",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "CV"
+      ],
+      "short_description": "Enabling machines to interpret and analyze images and video."
+    },
+    {
+      "name": "scikit-learn",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "sklearn"
+      ],
+      "short_description": "Python library providing classical machine-learning algorithms and utilities."
+    },
+    {
+      "name": "TensorFlow",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "TF"
+      ],
+      "short_description": "Google's open-source framework for building and training deep neural networks."
+    },
+    {
+      "name": "PyTorch",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "Torch"
+      ],
+      "short_description": "Flexible deep-learning framework with dynamic graphs popular in research."
+    },
+    {
+      "name": "Keras",
+      "category": "Machine Learning & AI",
+      "aliases": [],
+      "short_description": "High-level neural-network API simplifying building and training of deep-learning models."
+    },
+    {
+      "name": "XGBoost",
+      "category": "Machine Learning & AI",
+      "aliases": [],
+      "short_description": "Gradient-boosting library delivering high accuracy on tabular data."
+    },
+    {
+      "name": "LightGBM",
+      "category": "Machine Learning & AI",
+      "aliases": [],
+      "short_description": "Fast gradient-boosting framework optimized for large tabular datasets."
+    },
+    {
+      "name": "CatBoost",
+      "category": "Machine Learning & AI",
+      "aliases": [],
+      "short_description": "Gradient-boosting library handling categorical features with minimal tuning."
+    },
+    {
+      "name": "Supervised Learning",
+      "category": "Machine Learning & AI",
+      "aliases": [],
+      "short_description": "Training models on labeled examples to predict outputs for new inputs."
+    },
+    {
+      "name": "Unsupervised Learning",
+      "category": "Machine Learning & AI",
+      "aliases": [],
+      "short_description": "Discovering structure and patterns in data without labeled targets."
+    },
+    {
+      "name": "Reinforcement Learning",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "RL"
+      ],
+      "short_description": "Training agents to make decisions by maximizing rewards through trial and error."
+    },
+    {
+      "name": "Neural Networks",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "artificial neural networks",
+        "ANN"
+      ],
+      "short_description": "Layered models of interconnected nodes learning patterns from data."
+    },
+    {
+      "name": "Convolutional Neural Networks",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "CNN"
+      ],
+      "short_description": "Neural networks using convolution to learn spatial features from images."
+    },
+    {
+      "name": "Recurrent Neural Networks",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "RNN",
+        "LSTM"
+      ],
+      "short_description": "Neural networks modeling sequential data by maintaining internal state."
+    },
+    {
+      "name": "Transformers",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "transformer models"
+      ],
+      "short_description": "Attention-based architecture powering modern language and vision models."
+    },
+    {
+      "name": "Large Language Models",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "LLM",
+        "LLMs"
+      ],
+      "short_description": "Transformer models trained on vast text to generate and reason over language."
+    },
+    {
+      "name": "Prompt Engineering",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "prompting"
+      ],
+      "short_description": "Crafting effective inputs to guide large language model outputs."
+    },
+    {
+      "name": "Retrieval-Augmented Generation",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "RAG"
+      ],
+      "short_description": "Grounding language models with retrieved documents for accurate answers."
+    },
+    {
+      "name": "Fine-Tuning",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "model fine-tuning"
+      ],
+      "short_description": "Adapting pretrained models to specific tasks using additional training data."
+    },
+    {
+      "name": "Transfer Learning",
+      "category": "Machine Learning & AI",
+      "aliases": [],
+      "short_description": "Reusing knowledge from pretrained models to speed new task learning."
+    },
+    {
+      "name": "Feature Engineering",
+      "category": "Machine Learning & AI",
+      "aliases": [],
+      "short_description": "Creating informative input variables to improve model performance."
+    },
+    {
+      "name": "Model Evaluation",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "model validation"
+      ],
+      "short_description": "Measuring model quality using metrics, cross-validation, and held-out data."
+    },
+    {
+      "name": "Hyperparameter Tuning",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "hyperparameter optimization"
+      ],
+      "short_description": "Systematically searching configuration settings to maximize a machine-learning model's performance."
+    },
+    {
+      "name": "Cross-Validation",
+      "category": "Machine Learning & AI",
+      "aliases": [],
+      "short_description": "Estimating model generalization by training and testing across data folds."
+    },
+    {
+      "name": "Gradient Descent",
+      "category": "Machine Learning & AI",
+      "aliases": [],
+      "short_description": "Optimization algorithm minimizing loss by iteratively following gradients."
+    },
+    {
+      "name": "Decision Trees",
+      "category": "Machine Learning & AI",
+      "aliases": [],
+      "short_description": "Models splitting data on features to make interpretable predictions."
+    },
+    {
+      "name": "Random Forests",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "random forest"
+      ],
+      "short_description": "Ensemble of decision trees averaging predictions to reduce overfitting."
+    },
+    {
+      "name": "Support Vector Machines",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "SVM"
+      ],
+      "short_description": "Classifiers separating data into categories using maximum-margin separating hyperplanes."
+    },
+    {
+      "name": "K-Means Clustering",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "k-means"
+      ],
+      "short_description": "Algorithm partitioning data into clusters around computed centroids."
+    },
+    {
+      "name": "Ensemble Learning",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "ensemble methods"
+      ],
+      "short_description": "Combining multiple models to improve predictive accuracy and robustness."
+    },
+    {
+      "name": "Recommendation Systems",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "recommender systems"
+      ],
+      "short_description": "Predicting items users will like from behavior and preferences."
+    },
+    {
+      "name": "Sentiment Analysis",
+      "category": "Machine Learning & AI",
+      "aliases": [],
+      "short_description": "Classifying text by the emotional tone or opinion it expresses."
+    },
+    {
+      "name": "Named Entity Recognition",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "NER"
+      ],
+      "short_description": "Identifying and classifying entities like names and places in text."
+    },
+    {
+      "name": "Text Classification",
+      "category": "Machine Learning & AI",
+      "aliases": [],
+      "short_description": "Assigning predefined categories to documents or text snippets."
+    },
+    {
+      "name": "Word Embeddings",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "word2vec",
+        "GloVe"
+      ],
+      "short_description": "Representing words as dense vectors capturing semantic relationships."
+    },
+    {
+      "name": "Sentence Embeddings",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "sentence transformers"
+      ],
+      "short_description": "Encoding sentences into vectors for semantic similarity and search."
+    },
+    {
+      "name": "Image Classification",
+      "category": "Machine Learning & AI",
+      "aliases": [],
+      "short_description": "Assigning category labels to images using learned visual features."
+    },
+    {
+      "name": "Object Detection",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "YOLO"
+      ],
+      "short_description": "Locating and classifying multiple objects within an image."
+    },
+    {
+      "name": "Image Segmentation",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "semantic segmentation"
+      ],
+      "short_description": "Labeling each pixel in an image by the object it belongs to."
+    },
+    {
+      "name": "Speech Recognition",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "ASR"
+      ],
+      "short_description": "Converting spoken audio into written text automatically using acoustic and language models."
+    },
+    {
+      "name": "Generative AI",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "GenAI"
+      ],
+      "short_description": "Models creating new text, images, audio, or code from learned patterns."
+    },
+    {
+      "name": "Diffusion Models",
+      "category": "Machine Learning & AI",
+      "aliases": [],
+      "short_description": "Generative models synthesizing images by iteratively denoising random noise."
+    },
+    {
+      "name": "GANs",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "generative adversarial networks"
+      ],
+      "short_description": "Two competing neural networks generating realistic synthetic data through adversarial training."
+    },
+    {
+      "name": "Hugging Face Transformers",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "Hugging Face",
+        "transformers library"
+      ],
+      "short_description": "Library providing pretrained transformer models for NLP and vision."
+    },
+    {
+      "name": "LangChain",
+      "category": "Machine Learning & AI",
+      "aliases": [],
+      "short_description": "Framework composing language models with tools and data for applications."
+    },
+    {
+      "name": "LlamaIndex",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "GPT Index"
+      ],
+      "short_description": "Framework connecting language models to private data for retrieval applications."
+    },
+    {
+      "name": "OpenCV",
+      "category": "Machine Learning & AI",
+      "aliases": [],
+      "short_description": "Library providing computer-vision algorithms for image and video processing."
+    },
+    {
+      "name": "spaCy",
+      "category": "Machine Learning & AI",
+      "aliases": [],
+      "short_description": "Industrial-strength Python library for fast natural-language processing pipelines."
+    },
+    {
+      "name": "NLTK",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "Natural Language Toolkit"
+      ],
+      "short_description": "Python toolkit providing classic algorithms for text processing and linguistics."
+    },
+    {
+      "name": "Model Interpretability",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "SHAP",
+        "explainable AI"
+      ],
+      "short_description": "Explaining model predictions to build trust and meet requirements."
+    },
+    {
+      "name": "Anomaly Detection ML",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "ML anomaly detection"
+      ],
+      "short_description": "Using learned models to flag unusual patterns in data."
+    },
+    {
+      "name": "Time Series Forecasting ML",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "Prophet"
+      ],
+      "short_description": "Predicting future values from temporal data using machine-learning models."
+    },
+    {
+      "name": "Reinforcement Learning from Human Feedback",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "RLHF"
+      ],
+      "short_description": "Aligning language models to human preferences through reward modeling."
+    },
+    {
+      "name": "Embeddings",
+      "category": "Machine Learning & AI",
+      "aliases": [
+        "vector embeddings"
+      ],
+      "short_description": "Dense numeric representations capturing meaning of text, images, or items."
+    },
+    {
+      "name": "Semantic Search",
+      "category": "Machine Learning & AI",
+      "aliases": [],
+      "short_description": "Retrieving results by meaning using embeddings rather than keywords."
+    },
+    {
+      "name": "Active Learning",
+      "category": "Machine Learning & AI",
+      "aliases": [],
+      "short_description": "Selecting the most informative samples for labeling to improve models efficiently."
+    },
+    {
+      "name": "MLflow",
+      "category": "MLOps",
+      "aliases": [],
+      "short_description": "Platform tracking experiments, packaging models, and managing the ML lifecycle."
+    },
+    {
+      "name": "Kubeflow",
+      "category": "MLOps",
+      "aliases": [],
+      "short_description": "Toolkit deploying and orchestrating machine-learning workflows on Kubernetes."
+    },
+    {
+      "name": "Model Deployment",
+      "category": "MLOps",
+      "aliases": [],
+      "short_description": "Releasing trained models into production for serving predictions."
+    },
+    {
+      "name": "Model Serving",
+      "category": "MLOps",
+      "aliases": [
+        "model inference serving"
+      ],
+      "short_description": "Hosting models behind APIs to deliver low-latency predictions."
+    },
+    {
+      "name": "Model Monitoring",
+      "category": "MLOps",
+      "aliases": [],
+      "short_description": "Tracking deployed model accuracy, latency, and drift in production."
+    },
+    {
+      "name": "Data Drift Detection",
+      "category": "MLOps",
+      "aliases": [
+        "concept drift"
+      ],
+      "short_description": "Detecting when production data diverges from training distributions."
+    },
+    {
+      "name": "Feature Store",
+      "category": "MLOps",
+      "aliases": [
+        "Feast"
+      ],
+      "short_description": "System storing and serving consistent features for training and inference."
+    },
+    {
+      "name": "Model Registry",
+      "category": "MLOps",
+      "aliases": [],
+      "short_description": "Central catalog versioning, staging, and governing machine-learning models across their lifecycle."
+    },
+    {
+      "name": "Experiment Tracking",
+      "category": "MLOps",
+      "aliases": [
+        "Weights & Biases",
+        "wandb"
+      ],
+      "short_description": "Logging hyperparameters, metrics, and artifacts across model experiments."
+    },
+    {
+      "name": "ML Pipelines",
+      "category": "MLOps",
+      "aliases": [
+        "machine learning pipelines"
+      ],
+      "short_description": "Automating data prep, training, and deployment of ML workflows."
+    },
+    {
+      "name": "Continuous Training",
+      "category": "MLOps",
+      "aliases": [
+        "CT"
+      ],
+      "short_description": "Automatically retraining machine-learning models as fresh production data arrives over time."
+    },
+    {
+      "name": "A/B Testing for Models",
+      "category": "MLOps",
+      "aliases": [
+        "model A/B testing"
+      ],
+      "short_description": "Comparing model variants on live traffic to choose the best."
+    },
+    {
+      "name": "BentoML",
+      "category": "MLOps",
+      "aliases": [],
+      "short_description": "Framework packaging and serving machine-learning models as production APIs."
+    },
+    {
+      "name": "Seldon Core",
+      "category": "MLOps",
+      "aliases": [
+        "Seldon"
+      ],
+      "short_description": "Platform deploying and managing ML models on Kubernetes at scale."
+    },
+    {
+      "name": "TorchServe",
+      "category": "MLOps",
+      "aliases": [],
+      "short_description": "Tool serving PyTorch models in production with scalable inference."
+    },
+    {
+      "name": "TensorFlow Serving",
+      "category": "MLOps",
+      "aliases": [],
+      "short_description": "High-performance system serving trained TensorFlow models in production for inference."
+    },
+    {
+      "name": "ONNX",
+      "category": "MLOps",
+      "aliases": [],
+      "short_description": "Open format representing models for portability across ML frameworks."
+    },
+    {
+      "name": "Model Versioning",
+      "category": "MLOps",
+      "aliases": [],
+      "short_description": "Tracking model iterations and artifacts for reproducibility and rollback."
+    },
+    {
+      "name": "DVC",
+      "category": "MLOps",
+      "aliases": [
+        "Data Version Control"
+      ],
+      "short_description": "Tool versioning datasets and ML pipelines alongside Git code."
+    },
+    {
+      "name": "Model Optimization",
+      "category": "MLOps",
+      "aliases": [
+        "quantization",
+        "pruning"
+      ],
+      "short_description": "Shrinking and accelerating models for efficient production inference."
+    },
+    {
+      "name": "GPU Scheduling",
+      "category": "MLOps",
+      "aliases": [],
+      "short_description": "Allocating GPU resources efficiently across training and inference jobs."
+    },
+    {
+      "name": "Inference Optimization",
+      "category": "MLOps",
+      "aliases": [
+        "TensorRT"
+      ],
+      "short_description": "Reducing model latency and cost for production prediction serving."
+    },
+    {
+      "name": "Vertex AI",
+      "category": "MLOps",
+      "aliases": [
+        "Google Vertex AI"
+      ],
+      "short_description": "Google Cloud platform managing the full machine-learning lifecycle."
+    },
+    {
+      "name": "Amazon SageMaker",
+      "category": "MLOps",
+      "aliases": [
+        "SageMaker"
+      ],
+      "short_description": "AWS platform building, training, and deploying machine-learning models at scale."
+    },
+    {
+      "name": "Azure Machine Learning",
+      "category": "MLOps",
+      "aliases": [
+        "Azure ML"
+      ],
+      "short_description": "Azure platform managing training, deployment, and operations of ML models."
+    },
+    {
+      "name": "Application Security",
+      "category": "Security",
+      "aliases": [
+        "AppSec"
+      ],
+      "short_description": "Securing software against vulnerabilities throughout the development lifecycle."
+    },
+    {
+      "name": "Penetration Testing",
+      "category": "Security",
+      "aliases": [
+        "pentesting",
+        "ethical hacking"
+      ],
+      "short_description": "Simulating attacks to find and report exploitable security weaknesses."
+    },
+    {
+      "name": "Vulnerability Assessment",
+      "category": "Security",
+      "aliases": [
+        "vulnerability scanning"
+      ],
+      "short_description": "Identifying, classifying, and prioritizing security weaknesses across systems and applications."
+    },
+    {
+      "name": "OWASP Top 10",
+      "category": "Security",
+      "aliases": [
+        "OWASP"
+      ],
+      "short_description": "Standard list of the most critical web application security risks."
+    },
+    {
+      "name": "Cryptography",
+      "category": "Security",
+      "aliases": [
+        "encryption"
+      ],
+      "short_description": "Securing information using mathematical encryption and hashing techniques."
+    },
+    {
+      "name": "TLS/SSL",
+      "category": "Security",
+      "aliases": [
+        "SSL",
+        "TLS"
+      ],
+      "short_description": "Protocols encrypting network traffic to protect data in transit."
+    },
+    {
+      "name": "Identity and Access Management",
+      "category": "Security",
+      "aliases": [
+        "IAM",
+        "access control"
+      ],
+      "short_description": "Controlling who can access which resources under what conditions."
+    },
+    {
+      "name": "Single Sign-On",
+      "category": "Security",
+      "aliases": [
+        "SSO",
+        "SAML"
+      ],
+      "short_description": "Letting users authenticate once to access many connected applications."
+    },
+    {
+      "name": "Multi-Factor Authentication",
+      "category": "Security",
+      "aliases": [
+        "MFA",
+        "2FA"
+      ],
+      "short_description": "Requiring multiple independent verification factors to strengthen user authentication security."
+    },
+    {
+      "name": "Zero Trust Architecture",
+      "category": "Security",
+      "aliases": [
+        "zero trust"
+      ],
+      "short_description": "Security model verifying every request regardless of network location."
+    },
+    {
+      "name": "Security Information and Event Management",
+      "category": "Security",
+      "aliases": [
+        "SIEM"
+      ],
+      "short_description": "Aggregating and analyzing security events to detect threats."
+    },
+    {
+      "name": "Intrusion Detection",
+      "category": "Security",
+      "aliases": [
+        "IDS",
+        "IPS"
+      ],
+      "short_description": "Monitoring systems and networks for malicious activity and policy violations."
+    },
+    {
+      "name": "Firewalls",
+      "category": "Security",
+      "aliases": [
+        "firewall configuration"
+      ],
+      "short_description": "Filtering network traffic to enforce security boundaries and rules."
+    },
+    {
+      "name": "Threat Modeling",
+      "category": "Security",
+      "aliases": [],
+      "short_description": "Systematically identifying and prioritizing potential security threats to systems."
+    },
+    {
+      "name": "Incident Response",
+      "category": "Security",
+      "aliases": [
+        "IR"
+      ],
+      "short_description": "Detecting, containing, eradicating, and recovering from security breaches and incidents."
+    },
+    {
+      "name": "Security Auditing",
+      "category": "Security",
+      "aliases": [
+        "security audit"
+      ],
+      "short_description": "Reviewing systems and controls for compliance and weaknesses."
+    },
+    {
+      "name": "Secure Coding",
+      "category": "Security",
+      "aliases": [
+        "secure development"
+      ],
+      "short_description": "Writing code that avoids common vulnerabilities and resists attacks."
+    },
+    {
+      "name": "SAST",
+      "category": "Security",
+      "aliases": [
+        "static application security testing"
+      ],
+      "short_description": "Scanning source code statically to find security vulnerabilities."
+    },
+    {
+      "name": "DAST",
+      "category": "Security",
+      "aliases": [
+        "dynamic application security testing"
+      ],
+      "short_description": "Testing running applications dynamically to find exploitable flaws."
+    },
+    {
+      "name": "Network Security",
+      "category": "Security",
+      "aliases": [],
+      "short_description": "Protecting networks from unauthorized access, misuse, and attacks."
+    },
+    {
+      "name": "Cloud Security",
+      "category": "Security",
+      "aliases": [],
+      "short_description": "Securing cloud workloads, identities, and data against threats."
+    },
+    {
+      "name": "Container Security",
+      "category": "Security",
+      "aliases": [],
+      "short_description": "Securing container images, runtimes, registries, and orchestration platforms against threats."
+    },
+    {
+      "name": "DevSecOps",
+      "category": "Security",
+      "aliases": [],
+      "short_description": "Integrating security practices throughout the DevOps delivery pipeline."
+    },
+    {
+      "name": "Malware Analysis",
+      "category": "Security",
+      "aliases": [],
+      "short_description": "Examining malicious software to understand behavior and mitigate threats."
+    },
+    {
+      "name": "Digital Forensics",
+      "category": "Security",
+      "aliases": [
+        "forensics"
+      ],
+      "short_description": "Investigating digital evidence to reconstruct security incidents and support legal cases."
+    },
+    {
+      "name": "Security Compliance",
+      "category": "Security",
+      "aliases": [
+        "SOC 2",
+        "ISO 27001"
+      ],
+      "short_description": "Meeting regulatory and industry security standards and audits."
+    },
+    {
+      "name": "GDPR Compliance",
+      "category": "Security",
+      "aliases": [
+        "GDPR"
+      ],
+      "short_description": "Ensuring data handling meets European privacy regulation requirements."
+    },
+    {
+      "name": "Endpoint Security",
+      "category": "Security",
+      "aliases": [
+        "EDR"
+      ],
+      "short_description": "Protecting laptops, servers, and devices from threats and intrusions."
+    },
+    {
+      "name": "Secrets Management",
+      "category": "Security",
+      "aliases": [],
+      "short_description": "Securely storing, rotating, and distributing credentials and keys."
+    },
+    {
+      "name": "Public Key Infrastructure",
+      "category": "Security",
+      "aliases": [
+        "PKI"
+      ],
+      "short_description": "Managing digital certificates and keys for secure communication."
+    },
+    {
+      "name": "Web Application Firewall",
+      "category": "Security",
+      "aliases": [
+        "WAF"
+      ],
+      "short_description": "Filtering and blocking malicious HTTP traffic to web applications."
+    },
+    {
+      "name": "Bug Bounty",
+      "category": "Security",
+      "aliases": [],
+      "short_description": "Coordinating external researchers to responsibly disclose vulnerabilities for rewards."
+    },
+    {
+      "name": "Reverse Engineering",
+      "category": "Security",
+      "aliases": [],
+      "short_description": "Analyzing compiled software to understand its structure and behavior."
+    },
+    {
+      "name": "Security Hardening",
+      "category": "Security",
+      "aliases": [
+        "system hardening"
+      ],
+      "short_description": "Reducing attack surface by tightening system and service configurations."
+    },
+    {
+      "name": "Authentication Protocols",
+      "category": "Security",
+      "aliases": [
+        "OpenID Connect",
+        "OIDC"
+      ],
+      "short_description": "Standards and protocols verifying user identities securely across applications and systems."
+    },
+    {
+      "name": "TCP/IP",
+      "category": "Networking",
+      "aliases": [
+        "TCP",
+        "IP networking"
+      ],
+      "short_description": "Foundational protocol suite governing how data travels across the internet."
+    },
+    {
+      "name": "DNS",
+      "category": "Networking",
+      "aliases": [
+        "Domain Name System"
+      ],
+      "short_description": "System resolving human-readable domain names into IP addresses."
+    },
+    {
+      "name": "HTTP/HTTPS",
+      "category": "Networking",
+      "aliases": [
+        "HTTP",
+        "HTTPS"
+      ],
+      "short_description": "Protocols transferring web content between clients and servers."
+    },
+    {
+      "name": "Load Balancers",
+      "category": "Networking",
+      "aliases": [
+        "load balancing"
+      ],
+      "short_description": "Devices and software distributing incoming network traffic across multiple backend servers."
+    },
+    {
+      "name": "VPN",
+      "category": "Networking",
+      "aliases": [
+        "virtual private network"
+      ],
+      "short_description": "Encrypted tunnel securely connecting remote users to private networks."
+    },
+    {
+      "name": "Firewall Configuration",
+      "category": "Networking",
+      "aliases": [
+        "network firewall"
+      ],
+      "short_description": "Setting rules that permit or block network traffic flows."
+    },
+    {
+      "name": "Network Routing",
+      "category": "Networking",
+      "aliases": [
+        "routing",
+        "BGP"
+      ],
+      "short_description": "Directing data packets along optimal paths between networks using routing protocols."
+    },
+    {
+      "name": "Subnetting",
+      "category": "Networking",
+      "aliases": [
+        "CIDR"
+      ],
+      "short_description": "Dividing IP address space into smaller logical network segments."
+    },
+    {
+      "name": "Network Protocols",
+      "category": "Networking",
+      "aliases": [],
+      "short_description": "Rules governing data formatting and transmission across networks."
+    },
+    {
+      "name": "SSH",
+      "category": "Networking",
+      "aliases": [
+        "Secure Shell"
+      ],
+      "short_description": "Protocol securely accessing and managing remote machines over networks."
+    },
+    {
+      "name": "Proxy Servers",
+      "category": "Networking",
+      "aliases": [
+        "proxy"
+      ],
+      "short_description": "Intermediaries forwarding requests between clients and destination servers."
+    },
+    {
+      "name": "CDN",
+      "category": "Networking",
+      "aliases": [
+        "content delivery network"
+      ],
+      "short_description": "Distributed servers caching content close to users for speed."
+    },
+    {
+      "name": "Network Monitoring",
+      "category": "Networking",
+      "aliases": [],
+      "short_description": "Observing network traffic and health to detect issues."
+    },
+    {
+      "name": "Packet Analysis",
+      "category": "Networking",
+      "aliases": [
+        "Wireshark"
+      ],
+      "short_description": "Inspecting captured network packets to diagnose and troubleshoot problems."
+    },
+    {
+      "name": "OSI Model",
+      "category": "Networking",
+      "aliases": [],
+      "short_description": "Conceptual framework describing networking in seven abstraction layers."
+    },
+    {
+      "name": "Switching",
+      "category": "Networking",
+      "aliases": [
+        "network switching"
+      ],
+      "short_description": "Forwarding frames between devices within a local network."
+    },
+    {
+      "name": "WAN",
+      "category": "Networking",
+      "aliases": [
+        "wide area network"
+      ],
+      "short_description": "Wide area networks connecting geographically distributed offices and locations over long distances."
+    },
+    {
+      "name": "LAN",
+      "category": "Networking",
+      "aliases": [
+        "local area network"
+      ],
+      "short_description": "Networks connecting devices within a limited physical area."
+    },
+    {
+      "name": "SD-WAN",
+      "category": "Networking",
+      "aliases": [],
+      "short_description": "Software-defined approach managing and optimizing wide-area network traffic."
+    },
+    {
+      "name": "Network Address Translation",
+      "category": "Networking",
+      "aliases": [
+        "NAT"
+      ],
+      "short_description": "Remapping IP addresses so many devices share one public address."
+    },
+    {
+      "name": "DHCP",
+      "category": "Networking",
+      "aliases": [],
+      "short_description": "Protocol automatically assigning IP addresses to network devices."
+    },
+    {
+      "name": "QoS",
+      "category": "Networking",
+      "aliases": [
+        "quality of service"
+      ],
+      "short_description": "Prioritizing network traffic to guarantee performance for critical applications."
+    },
+    {
+      "name": "Network Troubleshooting",
+      "category": "Networking",
+      "aliases": [],
+      "short_description": "Diagnosing and resolving network connectivity, latency, and performance problems systematically."
+    },
+    {
+      "name": "IPv6",
+      "category": "Networking",
+      "aliases": [],
+      "short_description": "Latest internet protocol expanding address space beyond IPv4 limits."
+    },
+    {
+      "name": "Software-Defined Networking",
+      "category": "Networking",
+      "aliases": [
+        "SDN"
+      ],
+      "short_description": "Centralizing network control through programmable software layers abstracted from hardware."
+    },
+    {
+      "name": "Unit Testing",
+      "category": "QA & Testing",
+      "aliases": [],
+      "short_description": "Verifying individual code units behave correctly in isolation."
+    },
+    {
+      "name": "Integration Testing",
+      "category": "QA & Testing",
+      "aliases": [],
+      "short_description": "Verifying that combined components and services work together correctly."
+    },
+    {
+      "name": "End-to-End Testing",
+      "category": "QA & Testing",
+      "aliases": [
+        "E2E testing"
+      ],
+      "short_description": "Validating complete user workflows across the full application stack."
+    },
+    {
+      "name": "Test Automation",
+      "category": "QA & Testing",
+      "aliases": [
+        "automated testing"
+      ],
+      "short_description": "Writing scripts that run tests automatically and repeatably."
+    },
+    {
+      "name": "Selenium",
+      "category": "QA & Testing",
+      "aliases": [],
+      "short_description": "Tool automating web browsers for cross-browser end-to-end testing."
+    },
+    {
+      "name": "Cypress",
+      "category": "QA & Testing",
+      "aliases": [],
+      "short_description": "JavaScript framework for fast, reliable end-to-end web testing."
+    },
+    {
+      "name": "Playwright",
+      "category": "QA & Testing",
+      "aliases": [],
+      "short_description": "Cross-browser automation library for reliable end-to-end web testing."
+    },
+    {
+      "name": "Jest",
+      "category": "QA & Testing",
+      "aliases": [],
+      "short_description": "JavaScript testing framework for unit and snapshot testing."
+    },
+    {
+      "name": "PyTest",
+      "category": "QA & Testing",
+      "aliases": [
+        "pytest"
+      ],
+      "short_description": "Python testing framework with concise fixtures and rich assertions."
+    },
+    {
+      "name": "JUnit",
+      "category": "QA & Testing",
+      "aliases": [],
+      "short_description": "Java framework for writing and running repeatable unit tests."
+    },
+    {
+      "name": "Mocha",
+      "category": "QA & Testing",
+      "aliases": [],
+      "short_description": "Flexible JavaScript test framework running asynchronous tests in Node."
+    },
+    {
+      "name": "TestNG",
+      "category": "QA & Testing",
+      "aliases": [],
+      "short_description": "Java testing framework supporting parallel and data-driven tests."
+    },
+    {
+      "name": "Test-Driven Development",
+      "category": "QA & Testing",
+      "aliases": [
+        "TDD"
+      ],
+      "short_description": "Writing tests before code to drive design and correctness."
+    },
+    {
+      "name": "Behavior-Driven Development",
+      "category": "QA & Testing",
+      "aliases": [
+        "BDD",
+        "Cucumber"
+      ],
+      "short_description": "Specifying behavior in plain language to align tests with requirements."
+    },
+    {
+      "name": "Performance Testing",
+      "category": "QA & Testing",
+      "aliases": [
+        "load testing"
+      ],
+      "short_description": "Measuring system responsiveness and stability under expected load."
+    },
+    {
+      "name": "Load Testing Tools",
+      "category": "QA & Testing",
+      "aliases": [
+        "JMeter",
+        "k6"
+      ],
+      "short_description": "Tools simulating heavy traffic to evaluate system performance."
+    },
+    {
+      "name": "Stress Testing",
+      "category": "QA & Testing",
+      "aliases": [],
+      "short_description": "Pushing systems beyond limits to find breaking points."
+    },
+    {
+      "name": "Regression Testing",
+      "category": "QA & Testing",
+      "aliases": [],
+      "short_description": "Re-running tests to ensure changes do not break existing functionality."
+    },
+    {
+      "name": "Smoke Testing",
+      "category": "QA & Testing",
+      "aliases": [],
+      "short_description": "Running quick checks to verify core functionality before deeper testing."
+    },
+    {
+      "name": "Test Case Design",
+      "category": "QA & Testing",
+      "aliases": [],
+      "short_description": "Creating thorough test scenarios covering requirements and edge cases."
+    },
+    {
+      "name": "Bug Tracking",
+      "category": "QA & Testing",
+      "aliases": [
+        "defect tracking"
+      ],
+      "short_description": "Recording, prioritizing, and managing software defects to resolution."
+    },
+    {
+      "name": "API Testing",
+      "category": "QA & Testing",
+      "aliases": [
+        "Postman"
+      ],
+      "short_description": "Validating API endpoints for correctness, reliability, and contracts."
+    },
+    {
+      "name": "Mobile App Testing",
+      "category": "QA & Testing",
+      "aliases": [],
+      "short_description": "Testing functionality and usability of apps across mobile devices."
+    },
+    {
+      "name": "Accessibility Testing",
+      "category": "QA & Testing",
+      "aliases": [],
+      "short_description": "Verifying applications are usable by people with disabilities."
+    },
+    {
+      "name": "Security Testing",
+      "category": "QA & Testing",
+      "aliases": [],
+      "short_description": "Evaluating applications and systems for vulnerabilities and exploitable security weaknesses."
+    },
+    {
+      "name": "Test Coverage",
+      "category": "QA & Testing",
+      "aliases": [
+        "code coverage"
+      ],
+      "short_description": "Measuring how much code is exercised by automated tests."
+    },
+    {
+      "name": "Mocking",
+      "category": "QA & Testing",
+      "aliases": [
+        "test doubles",
+        "stubbing"
+      ],
+      "short_description": "Replacing dependencies with controllable fakes to isolate tests."
+    },
+    {
+      "name": "Contract Testing",
+      "category": "QA & Testing",
+      "aliases": [
+        "Pact"
+      ],
+      "short_description": "Verifying that services honor their agreed API contracts."
+    },
+    {
+      "name": "Visual Regression Testing",
+      "category": "QA & Testing",
+      "aliases": [],
+      "short_description": "Detecting unintended UI changes by comparing rendered screenshots."
+    },
+    {
+      "name": "Chaos Engineering",
+      "category": "QA & Testing",
+      "aliases": [
+        "Chaos Monkey"
+      ],
+      "short_description": "Deliberately injecting failures into systems to test and improve their resilience."
+    },
+    {
+      "name": "Operating Systems",
+      "category": "Systems & Low-Level",
+      "aliases": [
+        "OS internals"
+      ],
+      "short_description": "Understanding how systems manage processes, memory, and hardware resources."
+    },
+    {
+      "name": "Memory Management",
+      "category": "Systems & Low-Level",
+      "aliases": [],
+      "short_description": "Allocating, tracking, and freeing program memory efficiently and safely."
+    },
+    {
+      "name": "Concurrency",
+      "category": "Systems & Low-Level",
+      "aliases": [
+        "concurrent programming"
+      ],
+      "short_description": "Coordinating multiple computations executing during overlapping time periods."
+    },
+    {
+      "name": "Multithreading",
+      "category": "Systems & Low-Level",
+      "aliases": [
+        "threading"
+      ],
+      "short_description": "Running multiple threads concurrently within a single process."
+    },
+    {
+      "name": "Parallel Computing",
+      "category": "Systems & Low-Level",
+      "aliases": [
+        "parallelism"
+      ],
+      "short_description": "Splitting computation across processors to run simultaneously for speed."
+    },
+    {
+      "name": "Compilers",
+      "category": "Systems & Low-Level",
+      "aliases": [
+        "compiler design"
+      ],
+      "short_description": "Translating high-level source code into executable machine instructions."
+    },
+    {
+      "name": "Operating System Kernels",
+      "category": "Systems & Low-Level",
+      "aliases": [
+        "kernel development"
+      ],
+      "short_description": "Building the core software managing hardware and system resources."
+    },
+    {
+      "name": "Embedded Systems",
+      "category": "Systems & Low-Level",
+      "aliases": [
+        "embedded programming"
+      ],
+      "short_description": "Programming resource-constrained devices for dedicated control functions within larger products."
+    },
+    {
+      "name": "Firmware Development",
+      "category": "Systems & Low-Level",
+      "aliases": [
+        "firmware"
+      ],
+      "short_description": "Writing low-level software that controls hardware devices directly at the chip level."
+    },
+    {
+      "name": "Device Drivers",
+      "category": "Systems & Low-Level",
+      "aliases": [
+        "driver development"
+      ],
+      "short_description": "Software enabling the operating system to communicate with hardware."
+    },
+    {
+      "name": "System Calls",
+      "category": "Systems & Low-Level",
+      "aliases": [
+        "syscalls"
+      ],
+      "short_description": "Interfaces letting programs request services from the operating system kernel."
+    },
+    {
+      "name": "Pointers",
+      "category": "Systems & Low-Level",
+      "aliases": [
+        "pointer arithmetic"
+      ],
+      "short_description": "Variables referencing memory addresses for low-level data manipulation."
+    },
+    {
+      "name": "Data Structures",
+      "category": "Systems & Low-Level",
+      "aliases": [],
+      "short_description": "Organizing data for efficient access, storage, and modification."
+    },
+    {
+      "name": "Algorithms",
+      "category": "Systems & Low-Level",
+      "aliases": [
+        "algorithm design"
+      ],
+      "short_description": "Step-by-step procedures solving computational problems efficiently and correctly."
+    },
+    {
+      "name": "Algorithm Complexity",
+      "category": "Systems & Low-Level",
+      "aliases": [
+        "Big O",
+        "time complexity"
+      ],
+      "short_description": "Analyzing how runtime and memory scale with input size."
+    },
+    {
+      "name": "Computer Architecture",
+      "category": "Systems & Low-Level",
+      "aliases": [],
+      "short_description": "Understanding processor, memory, and hardware organization and design."
+    },
+    {
+      "name": "Garbage Collection",
+      "category": "Systems & Low-Level",
+      "aliases": [],
+      "short_description": "Automatic reclamation of memory no longer used by a program."
+    },
+    {
+      "name": "Real-Time Systems",
+      "category": "Systems & Low-Level",
+      "aliases": [
+        "RTOS"
+      ],
+      "short_description": "Systems guaranteeing computed responses within strict, predictable timing constraints."
+    },
+    {
+      "name": "Distributed Systems",
+      "category": "Systems & Low-Level",
+      "aliases": [],
+      "short_description": "Coordinating computation across networked machines for scale and reliability."
+    },
+    {
+      "name": "Consensus Algorithms",
+      "category": "Systems & Low-Level",
+      "aliases": [
+        "Raft",
+        "Paxos"
+      ],
+      "short_description": "Protocols letting distributed nodes agree on shared state."
+    },
+    {
+      "name": "Lock-Free Programming",
+      "category": "Systems & Low-Level",
+      "aliases": [],
+      "short_description": "Designing concurrent code that avoids blocking locks for performance."
+    },
+    {
+      "name": "Performance Profiling",
+      "category": "Systems & Low-Level",
+      "aliases": [
+        "profiling"
+      ],
+      "short_description": "Measuring where programs spend time and memory to optimize them."
+    },
+    {
+      "name": "Assembly Optimization",
+      "category": "Systems & Low-Level",
+      "aliases": [
+        "low-level optimization"
+      ],
+      "short_description": "Hand-tuning machine-level assembly code to extract maximum runtime performance."
+    },
+    {
+      "name": "Bit Manipulation",
+      "category": "Systems & Low-Level",
+      "aliases": [
+        "bitwise operations"
+      ],
+      "short_description": "Operating directly on bits for compact, fast computation."
+    },
+    {
+      "name": "Interprocess Communication",
+      "category": "Systems & Low-Level",
+      "aliases": [
+        "IPC"
+      ],
+      "short_description": "Mechanisms letting separate processes exchange data and signals."
+    },
+    {
+      "name": "Agile",
+      "category": "Product & Project Management",
+      "aliases": [
+        "agile methodology"
+      ],
+      "short_description": "Iterative approach delivering software incrementally with frequent feedback."
+    },
+    {
+      "name": "Scrum",
+      "category": "Product & Project Management",
+      "aliases": [],
+      "short_description": "Agile framework organizing work into sprints with defined roles and ceremonies."
+    },
+    {
+      "name": "Kanban",
+      "category": "Product & Project Management",
+      "aliases": [],
+      "short_description": "Visual workflow method limiting work-in-progress to improve flow."
+    },
+    {
+      "name": "Product Roadmapping",
+      "category": "Product & Project Management",
+      "aliases": [
+        "roadmap planning"
+      ],
+      "short_description": "Planning and communicating product direction and priorities over time."
+    },
+    {
+      "name": "Product Strategy",
+      "category": "Product & Project Management",
+      "aliases": [],
+      "short_description": "Defining vision, goals, and positioning to guide product decisions."
+    },
+    {
+      "name": "Backlog Management",
+      "category": "Product & Project Management",
+      "aliases": [
+        "product backlog"
+      ],
+      "short_description": "Prioritizing and grooming the list of work for a product team."
+    },
+    {
+      "name": "Sprint Planning",
+      "category": "Product & Project Management",
+      "aliases": [],
+      "short_description": "Selecting and committing to work a team will complete each sprint."
+    },
+    {
+      "name": "User Stories",
+      "category": "Product & Project Management",
+      "aliases": [
+        "story writing"
+      ],
+      "short_description": "Capturing requirements as short narratives from the user's perspective."
+    },
+    {
+      "name": "Requirements Gathering",
+      "category": "Product & Project Management",
+      "aliases": [
+        "requirements analysis"
+      ],
+      "short_description": "Eliciting and documenting what stakeholders need from a product."
+    },
+    {
+      "name": "Stakeholder Management",
+      "category": "Product & Project Management",
+      "aliases": [],
+      "short_description": "Aligning expectations and communication across people invested in a project."
+    },
+    {
+      "name": "Roadmap Prioritization",
+      "category": "Product & Project Management",
+      "aliases": [
+        "RICE",
+        "prioritization frameworks"
+      ],
+      "short_description": "Ranking initiatives by value, effort, and strategic fit."
+    },
+    {
+      "name": "Product Discovery",
+      "category": "Product & Project Management",
+      "aliases": [],
+      "short_description": "Researching problems and validating solutions before building products."
+    },
+    {
+      "name": "Market Research",
+      "category": "Product & Project Management",
+      "aliases": [],
+      "short_description": "Studying customers and competitors to inform product decisions."
+    },
+    {
+      "name": "Competitive Analysis",
+      "category": "Product & Project Management",
+      "aliases": [],
+      "short_description": "Evaluating rival products to identify opportunities and threats."
+    },
+    {
+      "name": "OKRs",
+      "category": "Product & Project Management",
+      "aliases": [
+        "objectives and key results"
+      ],
+      "short_description": "Goal-setting framework aligning teams around ambitious objectives and measurable key results."
+    },
+    {
+      "name": "Project Planning",
+      "category": "Product & Project Management",
+      "aliases": [],
+      "short_description": "Defining scope, schedule, and resources to deliver a project."
+    },
+    {
+      "name": "Risk Management",
+      "category": "Product & Project Management",
+      "aliases": [],
+      "short_description": "Identifying, assessing, and mitigating threats that endanger project success."
+    },
+    {
+      "name": "Resource Allocation",
+      "category": "Product & Project Management",
+      "aliases": [],
+      "short_description": "Assigning people and budget across competing project needs."
+    },
+    {
+      "name": "Gantt Charts",
+      "category": "Product & Project Management",
+      "aliases": [],
+      "short_description": "Timeline charts visualizing project tasks, durations, and dependencies."
+    },
+    {
+      "name": "Jira",
+      "category": "Product & Project Management",
+      "aliases": [],
+      "short_description": "Issue-tracking and project tool managing agile software development workflows and sprints."
+    },
+    {
+      "name": "Roadmap Tools",
+      "category": "Product & Project Management",
+      "aliases": [
+        "Productboard",
+        "Aha!"
+      ],
+      "short_description": "Software for planning, visualizing, and communicating product roadmaps to stakeholders."
+    },
+    {
+      "name": "Release Management",
+      "category": "Product & Project Management",
+      "aliases": [],
+      "short_description": "Coordinating the planning, scheduling, and deployment of software releases to production."
+    },
+    {
+      "name": "Product Metrics",
+      "category": "Product & Project Management",
+      "aliases": [
+        "north star metric"
+      ],
+      "short_description": "Quantitative measures tracking product health, engagement, and overall business success."
+    },
+    {
+      "name": "Go-to-Market Strategy",
+      "category": "Product & Project Management",
+      "aliases": [
+        "GTM"
+      ],
+      "short_description": "Planning how a product reaches and wins its target market."
+    },
+    {
+      "name": "Pricing Strategy",
+      "category": "Product & Project Management",
+      "aliases": [],
+      "short_description": "Setting product prices to maximize value capture and adoption."
+    },
+    {
+      "name": "Customer Journey Mapping",
+      "category": "Product & Project Management",
+      "aliases": [],
+      "short_description": "Visualizing the steps customers take when interacting with a product."
+    },
+    {
+      "name": "A/B Test Analysis",
+      "category": "Product & Project Management",
+      "aliases": [],
+      "short_description": "Interpreting controlled experiment results to inform product and design decisions."
+    },
+    {
+      "name": "Roadmap Communication",
+      "category": "Product & Project Management",
+      "aliases": [],
+      "short_description": "Sharing plans clearly with stakeholders and engineering teams."
+    },
+    {
+      "name": "Waterfall",
+      "category": "Product & Project Management",
+      "aliases": [
+        "waterfall methodology"
+      ],
+      "short_description": "Sequential project approach completing each phase before the next."
+    },
+    {
+      "name": "Lean Product Development",
+      "category": "Product & Project Management",
+      "aliases": [
+        "lean startup"
+      ],
+      "short_description": "Building products iteratively by validating learning and minimizing waste."
+    },
+    {
+      "name": "UX Design",
+      "category": "Design & UX",
+      "aliases": [
+        "user experience design"
+      ],
+      "short_description": "Designing products to be useful, usable, and satisfying for users."
+    },
+    {
+      "name": "UI Design",
+      "category": "Design & UX",
+      "aliases": [
+        "user interface design"
+      ],
+      "short_description": "Crafting the visual layout and interactive elements of interfaces."
+    },
+    {
+      "name": "Figma",
+      "category": "Design & UX",
+      "aliases": [],
+      "short_description": "Collaborative cloud design tool for interfaces and prototypes."
+    },
+    {
+      "name": "Sketch",
+      "category": "Design & UX",
+      "aliases": [],
+      "short_description": "Vector design tool for creating interface designs on macOS."
+    },
+    {
+      "name": "Adobe XD",
+      "category": "Design & UX",
+      "aliases": [
+        "XD"
+      ],
+      "short_description": "Adobe tool for designing and prototyping user interfaces."
+    },
+    {
+      "name": "Prototyping",
+      "category": "Design & UX",
+      "aliases": [
+        "interactive prototyping"
+      ],
+      "short_description": "Building interactive mockups to test and communicate design ideas."
+    },
+    {
+      "name": "Wireframing",
+      "category": "Design & UX",
+      "aliases": [
+        "wireframes"
+      ],
+      "short_description": "Sketching low-fidelity layouts to plan structure and content."
+    },
+    {
+      "name": "User Research",
+      "category": "Design & UX",
+      "aliases": [
+        "UX research"
+      ],
+      "short_description": "Studying users through interviews and testing to inform design."
+    },
+    {
+      "name": "Usability Testing",
+      "category": "Design & UX",
+      "aliases": [],
+      "short_description": "Observing users completing tasks to uncover interface problems."
+    },
+    {
+      "name": "Interaction Design",
+      "category": "Design & UX",
+      "aliases": [
+        "IxD"
+      ],
+      "short_description": "Designing how users interact with products and how systems respond."
+    },
+    {
+      "name": "Design Systems",
+      "category": "Design & UX",
+      "aliases": [],
+      "short_description": "Reusable component and style libraries ensuring consistent product design."
+    },
+    {
+      "name": "Visual Design",
+      "category": "Design & UX",
+      "aliases": [],
+      "short_description": "Applying color, typography, and layout to create appealing interfaces."
+    },
+    {
+      "name": "Typography",
+      "category": "Design & UX",
+      "aliases": [],
+      "short_description": "Selecting and arranging type for readability and visual hierarchy."
+    },
+    {
+      "name": "Color Theory",
+      "category": "Design & UX",
+      "aliases": [],
+      "short_description": "Using color relationships to create harmony and meaning in design."
+    },
+    {
+      "name": "Accessibility Design",
+      "category": "Design & UX",
+      "aliases": [
+        "inclusive design"
+      ],
+      "short_description": "Designing interfaces usable by people with diverse abilities."
+    },
+    {
+      "name": "Information Architecture",
+      "category": "Design & UX",
+      "aliases": [
+        "IA"
+      ],
+      "short_description": "Organizing and structuring content so users can find it easily."
+    },
+    {
+      "name": "Design Thinking",
+      "category": "Design & UX",
+      "aliases": [],
+      "short_description": "Human-centered, iterative approach to creative problem solving and product innovation."
+    },
+    {
+      "name": "User Personas",
+      "category": "Design & UX",
+      "aliases": [
+        "personas"
+      ],
+      "short_description": "Fictional profiles representing key user types to guide design."
+    },
+    {
+      "name": "User Flows",
+      "category": "Design & UX",
+      "aliases": [],
+      "short_description": "Diagrams mapping the paths users take to complete tasks."
+    },
+    {
+      "name": "Adobe Photoshop",
+      "category": "Design & UX",
+      "aliases": [
+        "Photoshop"
+      ],
+      "short_description": "Raster graphics editor for image editing and digital compositing."
+    },
+    {
+      "name": "Adobe Illustrator",
+      "category": "Design & UX",
+      "aliases": [
+        "Illustrator"
+      ],
+      "short_description": "Vector graphics editor for illustrations, logos, and icons."
+    },
+    {
+      "name": "Motion Design",
+      "category": "Design & UX",
+      "aliases": [
+        "UI animation"
+      ],
+      "short_description": "Animating interface elements to guide attention and add delight."
+    },
+    {
+      "name": "Responsive UI Design",
+      "category": "Design & UX",
+      "aliases": [],
+      "short_description": "Designing interfaces that adapt gracefully across screen sizes."
+    },
+    {
+      "name": "Design Handoff",
+      "category": "Design & UX",
+      "aliases": [],
+      "short_description": "Delivering specs and assets so engineers can implement designs accurately."
+    },
+    {
+      "name": "Brand Identity",
+      "category": "Design & UX",
+      "aliases": [
+        "branding"
+      ],
+      "short_description": "Crafting visual and verbal elements that define a brand."
+    },
+    {
+      "name": "Financial Modeling",
+      "category": "Business & Domain",
+      "aliases": [],
+      "short_description": "Building spreadsheet models that forecast a business's future financial performance."
+    },
+    {
+      "name": "Business Analysis",
+      "category": "Business & Domain",
+      "aliases": [
+        "business analyst"
+      ],
+      "short_description": "Identifying business needs and recommending solutions to deliver value."
+    },
+    {
+      "name": "Sales Strategy",
+      "category": "Business & Domain",
+      "aliases": [],
+      "short_description": "Planning approaches to acquire customers and grow revenue."
+    },
+    {
+      "name": "Digital Marketing",
+      "category": "Business & Domain",
+      "aliases": [],
+      "short_description": "Promoting products through online channels and data-driven campaigns."
+    },
+    {
+      "name": "SEO",
+      "category": "Business & Domain",
+      "aliases": [
+        "search engine optimization"
+      ],
+      "short_description": "Improving website visibility in organic search engine results."
+    },
+    {
+      "name": "Content Marketing",
+      "category": "Business & Domain",
+      "aliases": [],
+      "short_description": "Attracting customers by creating and sharing valuable content."
+    },
+    {
+      "name": "Customer Success",
+      "category": "Business & Domain",
+      "aliases": [],
+      "short_description": "Helping customers achieve outcomes to drive retention and growth."
+    },
+    {
+      "name": "CRM",
+      "category": "Business & Domain",
+      "aliases": [
+        "Salesforce",
+        "customer relationship management"
+      ],
+      "short_description": "Systems managing customer interactions across sales and support."
+    },
+    {
+      "name": "E-commerce",
+      "category": "Business & Domain",
+      "aliases": [
+        "ecommerce"
+      ],
+      "short_description": "Selling products and services online through digital storefronts."
+    },
+    {
+      "name": "Supply Chain Management",
+      "category": "Business & Domain",
+      "aliases": [],
+      "short_description": "Coordinating sourcing, production, inventory, and delivery of goods across suppliers."
+    },
+    {
+      "name": "Fintech Domain",
+      "category": "Business & Domain",
+      "aliases": [
+        "financial technology"
+      ],
+      "short_description": "Applying technology to banking, payments, and financial services."
+    },
+    {
+      "name": "Healthcare Domain",
+      "category": "Business & Domain",
+      "aliases": [
+        "healthtech",
+        "HIPAA"
+      ],
+      "short_description": "Understanding regulations, workflows, and constraints specific to healthcare technology products."
+    },
+    {
+      "name": "Accounting",
+      "category": "Business & Domain",
+      "aliases": [],
+      "short_description": "Recording, classifying, and reporting financial transactions for organizations and compliance."
+    },
+    {
+      "name": "Business Intelligence",
+      "category": "Business & Domain",
+      "aliases": [
+        "BI"
+      ],
+      "short_description": "Turning data into actionable insights for business decisions."
+    },
+    {
+      "name": "Operations Management",
+      "category": "Business & Domain",
+      "aliases": [],
+      "short_description": "Overseeing processes that produce goods and deliver services efficiently."
+    },
+    {
+      "name": "Growth Hacking",
+      "category": "Business & Domain",
+      "aliases": [
+        "growth marketing"
+      ],
+      "short_description": "Rapidly experimenting across channels to accelerate user growth."
+    },
+    {
+      "name": "Pricing Analysis",
+      "category": "Business & Domain",
+      "aliases": [],
+      "short_description": "Analyzing pricing impacts on revenue and customer behavior."
+    },
+    {
+      "name": "Contract Negotiation",
+      "category": "Business & Domain",
+      "aliases": [],
+      "short_description": "Reaching mutually beneficial agreements with partners through structured bargaining and terms."
+    },
+    {
+      "name": "Compliance Management",
+      "category": "Business & Domain",
+      "aliases": [
+        "regulatory compliance"
+      ],
+      "short_description": "Ensuring operations adhere to laws and industry regulations."
+    },
+    {
+      "name": "Insurance Domain",
+      "category": "Business & Domain",
+      "aliases": [
+        "insurtech"
+      ],
+      "short_description": "Understanding underwriting, claims, and risk in insurance technology."
+    },
+    {
+      "name": "Logistics",
+      "category": "Business & Domain",
+      "aliases": [],
+      "short_description": "Planning and executing efficient movement and storage of goods."
+    },
+    {
+      "name": "Customer Support",
+      "category": "Business & Domain",
+      "aliases": [
+        "help desk"
+      ],
+      "short_description": "Assisting customers in resolving issues with products and services."
+    },
+    {
+      "name": "Vendor Management",
+      "category": "Business & Domain",
+      "aliases": [],
+      "short_description": "Selecting, contracting, and overseeing external suppliers and technology partners."
+    },
+    {
+      "name": "Revenue Operations",
+      "category": "Business & Domain",
+      "aliases": [
+        "RevOps"
+      ],
+      "short_description": "Aligning sales, marketing, and success around revenue processes."
+    },
+    {
+      "name": "Data Privacy",
+      "category": "Business & Domain",
+      "aliases": [
+        "privacy compliance"
+      ],
+      "short_description": "Protecting personal data and ensuring handling meets evolving privacy regulations."
+    },
+    {
+      "name": "Communication",
+      "category": "Soft Skills",
+      "aliases": [
+        "verbal communication"
+      ],
+      "short_description": "Conveying ideas clearly and effectively to diverse audiences."
+    },
+    {
+      "name": "Teamwork",
+      "category": "Soft Skills",
+      "aliases": [
+        "collaboration"
+      ],
+      "short_description": "Working effectively and cooperatively with others toward shared team goals."
+    },
+    {
+      "name": "Problem Solving",
+      "category": "Soft Skills",
+      "aliases": [],
+      "short_description": "Analyzing challenges systematically and devising effective, practical solutions."
+    },
+    {
+      "name": "Critical Thinking",
+      "category": "Soft Skills",
+      "aliases": [],
+      "short_description": "Evaluating information objectively and logically to reach sound, reasoned judgments."
+    },
+    {
+      "name": "Leadership",
+      "category": "Soft Skills",
+      "aliases": [],
+      "short_description": "Guiding, motivating, and inspiring people toward shared goals and outcomes."
+    },
+    {
+      "name": "Time Management",
+      "category": "Soft Skills",
+      "aliases": [],
+      "short_description": "Organizing and prioritizing tasks to use time effectively."
+    },
+    {
+      "name": "Adaptability",
+      "category": "Soft Skills",
+      "aliases": [
+        "flexibility"
+      ],
+      "short_description": "Adjusting effectively and quickly to changing circumstances, priorities, and requirements."
+    },
+    {
+      "name": "Emotional Intelligence",
+      "category": "Soft Skills",
+      "aliases": [
+        "EQ"
+      ],
+      "short_description": "Recognizing and managing emotions in oneself and others."
+    },
+    {
+      "name": "Conflict Resolution",
+      "category": "Soft Skills",
+      "aliases": [],
+      "short_description": "Resolving disagreements constructively to preserve trust and working relationships."
+    },
+    {
+      "name": "Mentoring",
+      "category": "Soft Skills",
+      "aliases": [
+        "coaching"
+      ],
+      "short_description": "Guiding others' growth through advice, feedback, and support."
+    },
+    {
+      "name": "Active Listening",
+      "category": "Soft Skills",
+      "aliases": [],
+      "short_description": "Fully focusing on and understanding what others communicate."
+    },
+    {
+      "name": "Presentation Skills",
+      "category": "Soft Skills",
+      "aliases": [
+        "public speaking"
+      ],
+      "short_description": "Delivering clear, engaging, and persuasive presentations to varied audiences."
+    },
+    {
+      "name": "Negotiation",
+      "category": "Soft Skills",
+      "aliases": [],
+      "short_description": "Reaching agreements that satisfy the interests of multiple parties."
+    },
+    {
+      "name": "Decision Making",
+      "category": "Soft Skills",
+      "aliases": [],
+      "short_description": "Choosing effectively among competing options under uncertainty and time pressure."
+    },
+    {
+      "name": "Creativity",
+      "category": "Soft Skills",
+      "aliases": [
+        "creative thinking"
+      ],
+      "short_description": "Generating original ideas and novel approaches to problems."
+    },
+    {
+      "name": "Attention to Detail",
+      "category": "Soft Skills",
+      "aliases": [],
+      "short_description": "Noticing and addressing small but important elements accurately."
+    },
+    {
+      "name": "Empathy",
+      "category": "Soft Skills",
+      "aliases": [],
+      "short_description": "Understanding and sharing the feelings and perspectives of others."
+    },
+    {
+      "name": "Self-Motivation",
+      "category": "Soft Skills",
+      "aliases": [
+        "initiative"
+      ],
+      "short_description": "Driving oneself to act and achieve without external prompting."
+    },
+    {
+      "name": "Cross-Functional Collaboration",
+      "category": "Soft Skills",
+      "aliases": [],
+      "short_description": "Working across teams and disciplines toward shared outcomes."
+    },
+    {
+      "name": "Stakeholder Communication",
+      "category": "Soft Skills",
+      "aliases": [],
+      "short_description": "Keeping invested parties informed and aligned throughout projects."
+    },
+    {
+      "name": "Negotiation and Persuasion",
+      "category": "Soft Skills",
+      "aliases": [
+        "influencing"
+      ],
+      "short_description": "Convincing others through reasoned argument, evidence, and interpersonal rapport."
+    },
+    {
+      "name": "Work Ethic",
+      "category": "Soft Skills",
+      "aliases": [],
+      "short_description": "Demonstrating diligence, reliability, and consistent commitment to high-quality work."
+    },
+    {
+      "name": "Curiosity",
+      "category": "Soft Skills",
+      "aliases": [
+        "intellectual curiosity"
+      ],
+      "short_description": "Actively seeking to learn and understand new things."
+    },
+    {
+      "name": "Resilience",
+      "category": "Soft Skills",
+      "aliases": [],
+      "short_description": "Recovering, adapting, and persevering through setbacks, pressure, and adversity."
+    },
+    {
+      "name": "Written Communication",
+      "category": "Soft Skills",
+      "aliases": [
+        "business writing"
+      ],
+      "short_description": "Expressing ideas clearly, concisely, and persuasively in professional writing."
+    },
+    {
+      "name": "GitHub",
+      "category": "Tools & Collaboration",
+      "aliases": [],
+      "short_description": "Platform hosting Git repositories with collaboration and review features."
+    },
+    {
+      "name": "GitLab",
+      "category": "Tools & Collaboration",
+      "aliases": [],
+      "short_description": "DevOps platform hosting Git repositories with integrated CI/CD."
+    },
+    {
+      "name": "Bitbucket",
+      "category": "Tools & Collaboration",
+      "aliases": [],
+      "short_description": "Git repository hosting service integrated with Atlassian tools."
+    },
+    {
+      "name": "Slack",
+      "category": "Tools & Collaboration",
+      "aliases": [],
+      "short_description": "Team messaging platform organizing workplace communication into searchable topic channels."
+    },
+    {
+      "name": "Microsoft Teams",
+      "category": "Tools & Collaboration",
+      "aliases": [
+        "Teams"
+      ],
+      "short_description": "Collaboration platform combining chat, meetings, and file sharing."
+    },
+    {
+      "name": "Confluence",
+      "category": "Tools & Collaboration",
+      "aliases": [],
+      "short_description": "Team workspace for creating and organizing documentation and knowledge."
+    },
+    {
+      "name": "Notion",
+      "category": "Tools & Collaboration",
+      "aliases": [],
+      "short_description": "All-in-one workspace combining notes, docs, databases, and tasks."
+    },
+    {
+      "name": "Trello",
+      "category": "Tools & Collaboration",
+      "aliases": [],
+      "short_description": "Visual board tool organizing tasks into lists and cards."
+    },
+    {
+      "name": "Asana",
+      "category": "Tools & Collaboration",
+      "aliases": [],
+      "short_description": "Work-management tool tracking tasks, projects, and team workflows."
+    },
+    {
+      "name": "Linear",
+      "category": "Tools & Collaboration",
+      "aliases": [],
+      "short_description": "Issue-tracking tool built for fast, streamlined software development."
+    },
+    {
+      "name": "Miro",
+      "category": "Tools & Collaboration",
+      "aliases": [],
+      "short_description": "Online collaborative whiteboard for brainstorming, diagramming, and workshop facilitation."
+    },
+    {
+      "name": "Visual Studio Code",
+      "category": "Tools & Collaboration",
+      "aliases": [
+        "VS Code",
+        "VSCode"
+      ],
+      "short_description": "Popular extensible source-code editor with rich language support."
+    },
+    {
+      "name": "IntelliJ IDEA",
+      "category": "Tools & Collaboration",
+      "aliases": [
+        "IntelliJ"
+      ],
+      "short_description": "Powerful integrated development environment for Java and other JVM languages."
+    },
+    {
+      "name": "Vim",
+      "category": "Tools & Collaboration",
+      "aliases": [],
+      "short_description": "Highly configurable modal text editor favored for keyboard efficiency."
+    },
+    {
+      "name": "Postman",
+      "category": "Tools & Collaboration",
+      "aliases": [],
+      "short_description": "Tool building, testing, and documenting APIs through a graphical interface."
+    },
+    {
+      "name": "Markdown",
+      "category": "Tools & Collaboration",
+      "aliases": [],
+      "short_description": "Lightweight markup language formatting plain text into structured documents."
+    },
+    {
+      "name": "Draw.io",
+      "category": "Tools & Collaboration",
+      "aliases": [
+        "diagrams.net"
+      ],
+      "short_description": "Free tool creating flowcharts, diagrams, and technical drawings."
+    },
+    {
+      "name": "Lucidchart",
+      "category": "Tools & Collaboration",
+      "aliases": [],
+      "short_description": "Cloud-based tool for diagramming flowcharts and system architectures."
+    },
+    {
+      "name": "Code Review",
+      "category": "Tools & Collaboration",
+      "aliases": [
+        "pull request review"
+      ],
+      "short_description": "Examining peers' code changes to ensure quality and share knowledge."
+    },
+    {
+      "name": "Pair Programming",
+      "category": "Tools & Collaboration",
+      "aliases": [],
+      "short_description": "Two developers collaborating at one workstation to write code."
+    },
+    {
+      "name": "Technical Documentation",
+      "category": "Tools & Collaboration",
+      "aliases": [
+        "docs writing"
+      ],
+      "short_description": "Writing clear documentation explaining systems, APIs, and processes."
+    },
+    {
+      "name": "Git Workflows",
+      "category": "Tools & Collaboration",
+      "aliases": [
+        "Gitflow",
+        "trunk-based development"
+      ],
+      "short_description": "Branching and merging strategies coordinating collaborative code development across teams."
+    },
+    {
+      "name": "Jupyter Lab",
+      "category": "Tools & Collaboration",
+      "aliases": [
+        "JupyterLab"
+      ],
+      "short_description": "Web-based interactive development environment for notebooks and data."
+    },
+    {
+      "name": "Zoom",
+      "category": "Tools & Collaboration",
+      "aliases": [],
+      "short_description": "Video conferencing platform for remote meetings and webinars."
+    },
+    {
+      "name": "Google Workspace",
+      "category": "Tools & Collaboration",
+      "aliases": [
+        "G Suite"
+      ],
+      "short_description": "Suite of cloud productivity and collaboration apps including Gmail and Docs."
+    },
+    {
+      "name": "Microsoft Office",
+      "category": "Tools & Collaboration",
+      "aliases": [
+        "MS Office"
+      ],
+      "short_description": "Suite of productivity applications including Word, Excel, and PowerPoint."
+    },
+    {
+      "name": "Obsidian",
+      "category": "Tools & Collaboration",
+      "aliases": [],
+      "short_description": "Knowledge-base tool linking markdown notes into a personal wiki."
+    },
+    {
+      "name": "Sentry",
+      "category": "Tools & Collaboration",
+      "aliases": [],
+      "short_description": "Error-tracking platform capturing, aggregating, and diagnosing application exceptions in production."
+    },
+    {
+      "name": "Swagger UI",
+      "category": "Tools & Collaboration",
+      "aliases": [],
+      "short_description": "Interactive interface exploring and testing documented REST APIs."
+    },
+    {
+      "name": "Emacs",
+      "category": "Tools & Collaboration",
+      "aliases": [],
+      "short_description": "Extensible, deeply customizable text editor and integrated computing environment."
+    }
+  ]
+}

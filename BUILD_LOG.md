@@ -23,3 +23,17 @@ All timestamps are the human's local date (build ran 2026-06-19, overnight).
 
 **Parked / notes**
 - Docker fallback (not a blocker). See `answer-this.md` if anything needs the human.
+
+---
+
+## 2026-06-19 — Phase 1: Skill & role ontology + embeddings + skill graph ✅
+
+**Done**
+- `backend/app/talent/ontology/skills.json` — **712 skills** across 20 categories, each `{name, category, aliases, short_description}`. `roles.json` — **82 roles** `{title, family, core_skills, typical_prior_roles, typical_next_roles}`; every `core_skill` cross-references a real skill name. Provenance honestly labelled "LLM-curated, illustrative."
+- `scripts/build_skill_graph.py` — embeds `name+desc` with `all-MiniLM-L6-v2`, builds top-k=8 cosine graph (threshold 0.35). Output: **2819 edges, avg degree 8.0**. Artifacts committed (`skills_embeddings.npy`, `skills_index.json`, `skill_graph.json`).
+- `backend/app/talent/store.py` — cached runtime loaders (numpy-only; torch not needed at request time); skill-name/alias resolution.
+- Wired `make graph` / `make graph-local`; `make seed` will (Phase 9) regenerate.
+
+**Self-verify:** `pytest tests/test_skill_graph.py` → **5 passed**. Sensible neighbours confirmed: Docker→{Containerization, Docker Compose, AWS ECS, Kubernetes, Container Security}; Python→{Ruby, JavaScript, Bash, …}; Pandas→{NumPy, …}.
+
+**Commit:** `feat(talent): public skill+role ontology, embeddings, skill graph`

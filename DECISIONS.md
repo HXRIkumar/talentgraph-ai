@@ -9,3 +9,11 @@ Format: `[PHASE] decision — rationale`.
 - [0] Docker daemon is DOWN in this build environment → used the build.md-sanctioned fallback: verify locally via `uvicorn`/`pytest` + a python3.11 venv. The `docker-compose*.yml` files are kept correct and unmodified so `docker compose up --build` works on the human's machine.
 - [0] Backend venv uses **Python 3.11.13** (`/opt/homebrew/bin/python3.11`), not the system Python 3.14 — torch/spacy/sentence-transformers have no 3.14 wheels yet.
 - [0] Created local `.env` (gitignored) with placeholder secrets, `GEMINI_API_KEY` blank, `TESTING=1`, `LLM_PROVIDER=gemini` — app + tests run with zero real secrets; human supplies only `GEMINI_API_KEY` for live LLM rationale.
+
+## Phase 1 — Ontology, embeddings, skill graph
+- [1] Ontology provenance is **"LLM-curated, illustrative"** (not scraped ESCO/O*NET). Scraping public taxonomies reliably overnight was too risky/slow; build.md explicitly sanctions the labelled-illustrative fallback. Honesty preserved via `provenance` fields surfaced in every API response.
+- [1] Ontology size: **712 skills / 82 roles** (build.md asked 600-1000 / 40-80). Authored by a subagent against a strict schema; self-validated (no dup names, every role `core_skill` cross-references a real skill name, all anchor skills present).
+- [1] Embeddings: `all-MiniLM-L6-v2` (free, local CPU), normalized; cosine similarity. Skill graph = top-k=8 neighbours per skill above cosine 0.35 → 2819 edges, avg degree 8.0. Real numbers, no black box.
+- [1] **Committed the generated artifacts** (`skills_embeddings.npy` ~1MB, `skill_graph.json`, `skills_index.json`) so a clean clone + the test suite work WITHOUT torch installed. `make graph` / `make seed` regenerate them. Tradeoff: ~1MB binary in git vs. requiring heavy ML deps to run tests.
+- [1] Runtime resolves résumé skills to ontology names via exact/alias/case-insensitive match (no model needed at request time); embedding-based fuzzy match is an optional, lazy fallback only.
+- [1] Pinned `sentence-transformers==3.4.1`, `numpy==1.26.4` (resolved torch 2.12.1). Noted: first Docker build is large/slow due to torch; runtime API needs only numpy.
