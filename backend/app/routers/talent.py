@@ -17,9 +17,11 @@ from app.schemas.talent import (
     GraphNode,
     SkillGraphRequest,
     SkillGraphResponse,
+    TrajectoryRequest,
 )
 from app.talent import store
 from app.talent.adjacency import AdjacentSkill, adjacent_skills
+from app.talent.trajectory import TrajectoryResult, next_roles
 
 router = APIRouter()
 
@@ -33,6 +35,17 @@ async def post_adjacency(
     req: AdjacencyRequest, _user: User = Depends(get_current_user)
 ) -> list[AdjacentSkill]:
     return adjacent_skills(req.present_skills, top_n=req.top_n)
+
+
+@router.post(
+    "/trajectory",
+    response_model=TrajectoryResult,
+    summary="Current role -> ranked next roles with interpretable readiness",
+)
+async def post_trajectory(
+    req: TrajectoryRequest, _user: User = Depends(get_current_user)
+) -> TrajectoryResult:
+    return next_roles(req.present_skills, recent_title=req.recent_title, top_n=req.top_n)
 
 
 @router.post(

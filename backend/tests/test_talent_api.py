@@ -26,6 +26,18 @@ def test_adjacency_endpoint(client):
         assert "data_provenance" in item["explainability"]
 
 
+def test_trajectory_endpoint(client):
+    r = client.post(
+        "/talent/trajectory",
+        json={"present_skills": PRESENT, "recent_title": "Backend Developer", "top_n": 5},
+    )
+    assert r.status_code == 200, r.text
+    data = r.json()
+    assert data["current_role"]
+    assert data["next_roles"]
+    assert data["current_readiness"]["explainability"]["contributors"]
+
+
 def test_skill_graph_endpoint(client):
     r = client.post("/talent/skill-graph", json={"present_skills": PRESENT, "top_n": 12})
     assert r.status_code == 200, r.text

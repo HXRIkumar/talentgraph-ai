@@ -51,3 +51,18 @@ All timestamps are the human's local date (build ran 2026-06-19, overnight).
 **Self-verify:** `pytest tests/test_adjacency.py tests/test_talent_api.py` → **8 passed**. Real output e.g. `[Python,FastAPI,MySQL,Docker]` → Containerization (via Docker, cosine 0.82), Flask (via FastAPI), Docker Compose. Auth enforced (401 without token).
 
 **Commit:** `feat(talent): adjacent-skill intelligence with explainability`
+
+---
+
+## 2026-06-19 — Phase 3: Career Trajectory engine ✅
+
+**Done**
+- `backend/app/talent/trajectory.py` — `infer_current_role`, `role_readiness`, `next_roles`, `horizon_months`.
+  - **Readiness** = literal weighted overlap vs `core_skills`: held=full credit (1/N), missing-but-adjacent=0.4× credit, missing=negative gap. Readiness == sum of positive contributor weights (literal decomposition, asserted in tests).
+  - **Horizon** = explicitly-labelled HEURISTIC bucket (6/12/18/24 mo) from readiness + gap size.
+  - Excludes the current role's `typical_prior_roles` (no backward steps); `typical_next_roles` is a tiebreaker so ordering stays strictly by readiness.
+- Endpoint `POST /talent/trajectory` (auth-required) returns current role + ranked next roles, each with the full §3.3 payload.
+
+**Self-verify:** `pytest tests/test_trajectory.py tests/test_talent_api.py` → **10 passed**. Real output: backend profile → current=Backend Engineer; next=Senior Backend Engineer (0.72), Senior Software Engineer, Tech Lead, Full Stack Engineer — each with grounded rationale + missing-skill gaps.
+
+**Commit:** `feat(talent): career-trajectory engine with grounded explanations`
