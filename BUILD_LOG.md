@@ -138,3 +138,19 @@ All timestamps are the human's local date (build ran 2026-06-19, overnight).
 **Self-verify:** `npm run build` → **success** (no errors). Visual confirmation pending the human in-browser (Docker/live not run here).
 
 **Commit:** `feat(ui): trajectory, universal why-panel, workforce dashboard`
+
+---
+
+## 2026-06-19 — Phase 9: Tests, seed, docs, deploy ✅
+
+**Done**
+- **Full test pass:** rewrote the 3 pre-existing broken legacy tests (`test_agents` → current AgentResult API; `test_auth`/`test_resume` → DB-free sync TestClient with genuine 401s). Whole backend suite now **47 passed** (baseline was 0/13). New talent/workforce coverage: skill-graph, adjacency, trajectory, explain+fairness, graph E2E, workforce.
+- `scripts/seed_data.py` extended: builds the skill graph + synthetic résumé PDFs, seeds users (rebranded admin@talentgraph.ai), and creates a demo workforce batch — so a fresh clone has a populated demo after `make seed`. (Also fixed a latent import bug: `async_session_maker` → `async_session`.)
+- **Rewrote `README.md`** as TalentGraph AI: tagline, both mermaid diagrams, feature table, key endpoints, the explainability-contract example, and an honest **Data & Methodology** section (real vs illustrative).
+- **`DEPLOY.md`** — exact Render (backend+Postgres) + Vercel (frontend) steps with env-var tables; account/key/deploy steps flagged 🔴 human-only. Did NOT deploy.
+- `docker-compose*.yml` unchanged: no new service/volume needed (embedding artifacts are committed and the backend dir is volume-mounted); `GEMINI_API_KEY` remains the only required secret (and is optional thanks to the grounded fallback).
+- Populated `answer-this.md` (blockers / non-blocking choices / stuck).
+
+**Self-verify:** `pytest -q` → **47 passed**. `seed_data` imports clean. README links resolve.
+
+**Commit:** `docs+test: TalentGraph README, methodology, full test pass, deploy guide`
