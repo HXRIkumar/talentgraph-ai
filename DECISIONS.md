@@ -17,3 +17,9 @@ Format: `[PHASE] decision — rationale`.
 - [1] **Committed the generated artifacts** (`skills_embeddings.npy` ~1MB, `skill_graph.json`, `skills_index.json`) so a clean clone + the test suite work WITHOUT torch installed. `make graph` / `make seed` regenerate them. Tradeoff: ~1MB binary in git vs. requiring heavy ML deps to run tests.
 - [1] Runtime resolves résumé skills to ontology names via exact/alias/case-insensitive match (no model needed at request time); embedding-based fuzzy match is an optional, lazy fallback only.
 - [1] Pinned `sentence-transformers==3.4.1`, `numpy==1.26.4` (resolved torch 2.12.1). Noted: first Docker build is large/slow due to torch; runtime API needs only numpy.
+
+## Phase 2 — Adjacent Skill Intelligence
+- [2] Introduced the explainability contract module (`explain.py`) in Phase 2, not Phase 4 — Phase 2 scores must already carry it. Phase 4 extends it (LLM rationale, fairness, `/explain` endpoint).
+- [2] `learn_probability` formula = `0.60*mean_cosine_to_held + 0.25*support_factor + 0.15*prereq_factor` (support saturates at 4, prereq at 3, prereq threshold cosine 0.50). Explicit + documented in `method`, not a mystery number.
+- [2] Adjacency/trajectory/skill-graph endpoints are **stateless over the posted skill list** (no DB) → testable via sync TestClient with an auth override; no Postgres needed. `conftest.py` avoids the DB-touching lifespan by not using TestClient as a context manager.
+- [2] Added a `POST /talent/skill-graph` endpoint (color-coded present/adjacent/missing nodes + edges) to feed the Phase 7 React Flow view directly.

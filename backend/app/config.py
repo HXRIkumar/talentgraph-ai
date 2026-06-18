@@ -10,6 +10,7 @@ class Settings(BaseSettings):
         env_file=".env",
         env_file_encoding="utf-8",
         case_sensitive=True,
+        extra="ignore",
     )
 
     # ─── Database ───
@@ -27,8 +28,22 @@ class Settings(BaseSettings):
     # ─── OpenAI ───
     OPENAI_API_KEY: str = ""
 
+    # ─── LLM provider (runtime) ───
+    # Provider-agnostic switch; never hardcode a provider in code.
+    LLM_PROVIDER: str = "gemini"          # "gemini" (default, free) | "anthropic"
+
     # ─── Google Gemini ───
     GEMINI_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-1.5-flash-8b"
+
+    # ─── Anthropic (optional alternative provider) ───
+    ANTHROPIC_API_KEY: str = ""
+    ANTHROPIC_MODEL: str = "claude-haiku-4-5-20251001"
+
+    # ─── Testing ───
+    # When true, all external LLM calls are mocked deterministically (no key,
+    # no network). Set TESTING=1 in the environment for the test suite.
+    TESTING: bool = False
 
     # ─── File Uploads ───
     UPLOAD_DIR: str = "./uploads"

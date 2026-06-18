@@ -25,6 +25,7 @@ from app.routers import (
     auth,
     job,
     resume as resume_router,
+    talent as talent_router,
 )
 
 logger = logging.getLogger(__name__)
@@ -167,6 +168,7 @@ app.include_router(resume_router.router, prefix="/resume", tags=["Resume"])
 app.include_router(analysis_router.router, prefix="/analysis", tags=["Analysis"])
 app.include_router(job.router, prefix="/job", tags=["Job Descriptions"])
 app.include_router(admin.router, prefix="/admin", tags=["Admin"])
+app.include_router(talent_router.router, prefix="/talent", tags=["Talent Intelligence"])
 
 
 # ─── Health Check ────────────────────────────────────────────────────────────

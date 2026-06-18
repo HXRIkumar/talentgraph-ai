@@ -37,3 +37,17 @@ All timestamps are the human's local date (build ran 2026-06-19, overnight).
 **Self-verify:** `pytest tests/test_skill_graph.py` → **5 passed**. Sensible neighbours confirmed: Docker→{Containerization, Docker Compose, AWS ECS, Kubernetes, Container Security}; Python→{Ruby, JavaScript, Bash, …}; Pandas→{NumPy, …}.
 
 **Commit:** `feat(talent): public skill+role ontology, embeddings, skill graph`
+
+---
+
+## 2026-06-19 — Phase 2: Adjacent Skill Intelligence ✅
+
+**Done**
+- `backend/app/talent/explain.py` — the **§3.3 explainability contract** (`Contributor`, `Explainability`, `decompose()`, deterministic grounded rationale, confidence heuristic). Introduced here because Phase 2+ scores must carry it; the LLM rationale + fairness + `/explain` endpoint are finalized in Phase 4.
+- `backend/app/talent/adjacency.py` — `adjacent_skills(present)` with an **explicit documented formula**: `learn_probability = 0.60*mean_cosine_to_held + 0.25*support_factor + 0.15*prerequisite_factor`. Every result carries the contract naming exactly which held skills make it adjacent.
+- Endpoints (auth-required): `POST /talent/adjacency`, `POST /talent/skill-graph` (color-coded nodes for the Phase 7 viz). Mounted under `/talent`.
+- Infra: added `LLM_PROVIDER`/`GEMINI_MODEL`/`ANTHROPIC_*`/`TESTING` to `config.py`; `tests/conftest.py` (sync TestClient + auth override, DB-free).
+
+**Self-verify:** `pytest tests/test_adjacency.py tests/test_talent_api.py` → **8 passed**. Real output e.g. `[Python,FastAPI,MySQL,Docker]` → Containerization (via Docker, cosine 0.82), Flask (via FastAPI), Docker Compose. Auth enforced (401 without token).
+
+**Commit:** `feat(talent): adjacent-skill intelligence with explainability`
