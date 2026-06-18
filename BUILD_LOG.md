@@ -109,3 +109,17 @@ All timestamps are the human's local date (build ran 2026-06-19, overnight).
 **Self-verify:** `pytest tests/test_workforce.py` → **4 passed**; full talent+workforce suite → **35 passed**. Real numbers from the synthetic set: 20 people; top skills Python(14)/Docker(13); mobility e.g. DevOps Engineer ready=4 (Blair, Parker, Drew…), Senior Data Scientist ready=3; promotion-ready=7. Counts verified consistent; real PDF upload path tested end-to-end.
 
 **Commit:** `feat(workforce): batch talent-intelligence aggregation`
+
+---
+
+## 2026-06-19 — Phase 7: Frontend rebrand + Skill Graph viz ✅
+
+**Done**
+- Rebranded to **TalentGraph AI**: `index.html` title/meta, frontend `package.json` name, Login + Sidebar logos, and the FastAPI OpenAPI title/description.
+- Added an app shell: `components/Layout/Layout.jsx` wraps protected routes with the (previously unused) Sidebar; added nav for Talent Graph / Career / Workforce.
+- `pages/TalentGraph.jsx` — interactive **React Flow** skill graph: nodes colour-coded present(teal)/adjacent(orange)/missing(slate), edges = real cosine similarities; click a node → grounded WhyPanel. Deterministic concentric layout (no d3-force/elkjs — see DECISIONS).
+- Reusable `components/WhyPanel.jsx` (the §3.3 contract made visual) + `SkillInput` + `useLatestSkills` hook (uses latest résumé skills, demo fallback) + `api/talent.js`.
+
+**Self-verify:** `npm run build` → **success** (2495 modules, no errors; only a benign chunk-size warning from the reactflow bundle). Visual confirmation is the human's to do in-browser.
+
+**Commit:** `feat(ui): TalentGraph rebrand + interactive skill-graph view`

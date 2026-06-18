@@ -111,10 +111,10 @@ export default function Login() {
                         </div>
                         <div>
                             <h1 className="text-xl font-bold">
-                                <span className="text-white">Smart</span>{' '}
-                                <span className="text-primary-400">Resume</span>
+                                <span className="text-white">TalentGraph</span>{' '}
+                                <span className="text-primary-400">AI</span>
                             </h1>
-                            <p className="text-[10px] text-dark-400 tracking-[0.2em] uppercase">Analyzer</p>
+                            <p className="text-[10px] text-dark-400 tracking-[0.2em] uppercase">Explainable Talent Intelligence</p>
                         </div>
                     </div>
 

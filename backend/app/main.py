@@ -65,11 +65,13 @@ async def lifespan(app: FastAPI):
 # ─── App Instance ────────────────────────────────────────────────────────────
 
 app = FastAPI(
-    title="Smart Resume Analyzer API",
+    title="TalentGraph AI API",
     description=(
-        "Multi-agent AI-powered resume analysis platform. "
-        "Upload resumes, run AI analysis pipelines, get ATS scores, "
-        "skills gap analysis, career predictions, and actionable feedback."
+        "Explainable talent-intelligence platform. A multi-agent (LangGraph) "
+        "pipeline extracts a skill profile, builds an embedding-based skill graph "
+        "to surface adjacent skills, predicts career trajectories with an "
+        "interpretable readiness model, and returns a transparent per-score 'why' "
+        "decomposition plus a fairness allowlist — with a workforce aggregation view."
     ),
     version="1.0.0",
     lifespan=lifespan,

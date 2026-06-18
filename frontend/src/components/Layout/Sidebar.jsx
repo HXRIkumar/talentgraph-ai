@@ -17,16 +17,20 @@ import { useAuthStore } from '../../store/authStore';
 import {
     LayoutDashboard,
     FlaskConical,
-    BarChart3,
     Shield,
     LogOut,
-    FileText,
+    Network,
+    TrendingUp,
+    Users,
     Sparkles,
 } from 'lucide-react';
 
 /** @type {{ to: string, icon: React.ElementType, label: string, adminOnly?: boolean }[]} */
 const navItems = [
     { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+    { to: '/talent-graph', icon: Network, label: 'Talent Graph' },
+    { to: '/career', icon: TrendingUp, label: 'Career Trajectory' },
+    { to: '/workforce', icon: Users, label: 'Workforce' },
     { to: '/lab', icon: FlaskConical, label: 'AI Lab' },
     { to: '/admin', icon: Shield, label: 'Admin', adminOnly: true },
 ];
@@ -52,10 +56,10 @@ const Sidebar = React.memo(function Sidebar() {
                     </div>
                     <div>
                         <h1 className="text-lg font-bold">
-                            <span className="text-white">Smart</span>{' '}
-                            <span className="text-primary-400">Resume</span>
+                            <span className="text-white">TalentGraph</span>{' '}
+                            <span className="text-primary-400">AI</span>
                         </h1>
-                        <p className="text-xs text-dark-400 tracking-wider">ANALYZER</p>
+                        <p className="text-xs text-dark-400 tracking-wider">TALENT INTELLIGENCE</p>
                     </div>
                 </div>
             </div>

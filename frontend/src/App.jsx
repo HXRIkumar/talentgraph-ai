@@ -1,7 +1,9 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { useAuthStore } from './store/authStore.js'
+import Layout from './components/Layout/Layout.jsx'
 import Login from './pages/Login.jsx'
 import Dashboard from './pages/Dashboard.jsx'
+import TalentGraph from './pages/TalentGraph.jsx'
 import AILab from './pages/AILab.jsx'
 import Analysis from './pages/Analysis.jsx'
 import AdminDashboard from './pages/AdminDashboard.jsx'
@@ -9,14 +11,14 @@ import AdminDashboard from './pages/AdminDashboard.jsx'
 const ProtectedRoute = ({ children }) => {
     const { isAuthenticated } = useAuthStore()
     if (!isAuthenticated) return <Navigate to="/login" replace />
-    return children
+    return <Layout>{children}</Layout>
 }
 
 const AdminRoute = ({ children }) => {
     const { isAuthenticated, user } = useAuthStore()
     if (!isAuthenticated) return <Navigate to="/login" replace />
     if (user?.role !== 'admin') return <Navigate to="/dashboard" replace />
-    return children
+    return <Layout>{children}</Layout>
 }
 
 function App() {
@@ -24,6 +26,7 @@ function App() {
         <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+            <Route path="/talent-graph" element={<ProtectedRoute><TalentGraph /></ProtectedRoute>} />
             <Route path="/lab" element={<ProtectedRoute><AILab /></ProtectedRoute>} />
             <Route path="/analysis/:id" element={<ProtectedRoute><Analysis /></ProtectedRoute>} />
             <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
