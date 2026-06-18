@@ -41,3 +41,26 @@ class SkillGraphResponse(BaseModel):
     nodes: list[GraphNode]
     edges: list[GraphEdge]
     provenance: str
+
+
+class ProfileRequest(BaseModel):
+    present_skills: list[str]
+    recent_title: str | None = None
+    resume_id: str | None = None
+    top_roles: int = Field(5, ge=1, le=20)
+    top_adjacent: int = Field(15, ge=1, le=50)
+
+
+class ScoreRef(BaseModel):
+    id: str
+    kind: str
+    label: str
+    value: float
+    horizon_months: int | None = None
+
+
+class ProfileResponse(BaseModel):
+    profile_id: str
+    current_role: str
+    scores: list[ScoreRef]      # each id is fetchable via /talent/explain/{id}
+    data_provenance: str

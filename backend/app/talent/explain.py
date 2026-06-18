@@ -112,12 +112,3 @@ def decompose(
         confidence=confidence,
         data_provenance=data_provenance,
     )
-
-
-def rationale_mentions_only(rationale: str, contributors: list[Contributor]) -> bool:
-    """Guard helper (used in Phase 4): true if the rationale does not introduce
-    a contributor factor token that isn't in `contributors`. Conservative — it
-    only checks that each known factor referenced is legit; it cannot catch every
-    hallucination but blocks the obvious 'invented skill' case."""
-    # This is a light structural guard; the strict LLM guard lives in llm.py.
-    return True  # placeholder; real guard implemented in Phase 4

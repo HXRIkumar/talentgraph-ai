@@ -23,3 +23,10 @@ Format: `[PHASE] decision — rationale`.
 - [2] `learn_probability` formula = `0.60*mean_cosine_to_held + 0.25*support_factor + 0.15*prereq_factor` (support saturates at 4, prereq at 3, prereq threshold cosine 0.50). Explicit + documented in `method`, not a mystery number.
 - [2] Adjacency/trajectory/skill-graph endpoints are **stateless over the posted skill list** (no DB) → testable via sync TestClient with an auth override; no Postgres needed. `conftest.py` avoids the DB-touching lifespan by not using TestClient as a context manager.
 - [2] Added a `POST /talent/skill-graph` endpoint (color-coded present/adjacent/missing nodes + edges) to feed the Phase 7 React Flow view directly.
+
+## Phase 4 — Explainability + fairness
+- [4] LLM rationale is OPT-IN, not on every score: `decompose()` defaults to the grounded deterministic rationale (free, no N× LLM calls per request). `rationale_llm()` (Gemini/Anthropic/mock) is available + guarded for where phrasing matters. Honesty contract holds either way (both grounded).
+- [4] Hallucination guard = word-boundary scan: reject a rationale if it names any known ontology skill NOT in the score's contributors; regenerate once, else fall back. Conservative but blocks the "invented skill" failure.
+- [4] New tables use **String(36) UUIDs + JSON** (not pg.UUID/ARRAY) so they create on both Postgres and the SQLite test DB. Logical FKs (resume_id/owner_id) are NOT hard DB FKs → tables are independently creatable for tests; integrity enforced in the service layer.
+- [4] Collapsed §3.4's separate ROLE_READINESS + ADJACENT_SKILLS into one **`talent_scores`** ledger (kind discriminator) — simpler, and exactly what `/explain/{score_id}` needs. SKILLS/SKILL_EDGES tables added for §3.4 fidelity but runtime engines read the JSON graph (faster, read-only); seed can populate them (Phase 9).
+- [4] Added `aiosqlite==0.20.0` to requirements as the test DB driver; DB tests use a temp-file SQLite with `NullPool` to avoid asyncio cross-loop connection issues.

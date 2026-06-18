@@ -66,3 +66,18 @@ All timestamps are the human's local date (build ran 2026-06-19, overnight).
 **Self-verify:** `pytest tests/test_trajectory.py tests/test_talent_api.py` → **10 passed**. Real output: backend profile → current=Backend Engineer; next=Senior Backend Engineer (0.72), Senior Software Engineer, Tech Lead, Full Stack Engineer — each with grounded rationale + missing-skill gaps.
 
 **Commit:** `feat(talent): career-trajectory engine with grounded explanations`
+
+---
+
+## 2026-06-19 — Phase 4: Explainability + fairness layer ✅
+
+**Done**
+- `explain.py` is the single decomposition entry point every scorer already routes through (introduced Phase 2; placeholder removed).
+- `llm.py` — provider-agnostic factory (`LLM_PROVIDER`: gemini default / anthropic optional / **mock under TESTING**) + `rationale_llm()` with a **hallucination guard**: rejects/regenerates any rationale naming a known ontology skill not in `contributors`, falling back to the deterministic grounded sentence.
+- `fairness.py` — responsible-AI **allowlist** (`skills`, `experience_years`, `role_history`); `check_scoring_inputs()` emits `bias_warnings` for any disallowed proxy (name, gender, age, university, employment gaps…). Documented as a governance control, not a trained debiaser.
+- DB layer (§3.4): `models/talent.py` (TalentProfile, TalentScore ledger, Skill, SkillEdge) + `models/workforce.py` (WorkforceBatch), portable String/JSON types. Alembic **migration 002** chained on 001 (single head verified). `talent_service.build_and_store_profile` persists a profile + one TalentScore per emitted score.
+- Endpoints: `POST /talent/profile` (persist), `GET /talent/explain/{score_id}` (fetch any stored §3.3 payload, 404 if absent), `GET /talent/fairness` (allowlist + statement).
+
+**Self-verify:** `pytest` (all new talent tests) → **27 passed**. Includes: name/university do NOT change readiness; allowlist flags `university`; guard rejects invented "Kubernetes"; persisted score round-trips through `/talent/explain/{id}` (real SQLite via aiosqlite test fixture).
+
+**Commit:** `feat(talent): uniform explainability + fairness allowlist`

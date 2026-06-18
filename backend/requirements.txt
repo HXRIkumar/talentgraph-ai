@@ -20,6 +20,7 @@ httpx==0.26.0
 python-dotenv==1.0.1
 pytest==8.0.2
 pytest-asyncio==0.23.5
+aiosqlite==0.20.0
 ruff==0.2.2
 bcrypt==4.0.1
 email-validator==2.1.0

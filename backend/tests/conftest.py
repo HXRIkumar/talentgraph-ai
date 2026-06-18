@@ -39,3 +39,47 @@ def client(fake_user):
         yield with_client
     finally:
         app.dependency_overrides.pop(get_current_user, None)
+
+
+@pytest.fixture
+def db_client(fake_user, tmp_path):
+    """Authenticated TestClient backed by a real (SQLite) DB for the persistent
+    talent endpoints. Creates ONLY the new talent/workforce tables (the legacy
+    ARRAY-based tables aren't SQLite-portable, and we don't need them here)."""
+    import asyncio
+
+    from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+    from sqlalchemy.pool import NullPool
+
+    from app.database import Base, get_db
+    from app.models.talent import Skill, SkillEdge, TalentProfile, TalentScore
+    from app.models.workforce import WorkforceBatch
+
+    url = f"sqlite+aiosqlite:///{tmp_path / 'test.db'}"
+    engine = create_async_engine(url, poolclass=NullPool)
+    Session = async_sessionmaker(engine, expire_on_commit=False)
+    tables = [t.__table__ for t in (TalentProfile, TalentScore, Skill, SkillEdge, WorkforceBatch)]
+
+    async def _setup():
+        async with engine.begin() as conn:
+            await conn.run_sync(lambda c: Base.metadata.create_all(c, tables=tables))
+
+    asyncio.run(_setup())
+
+    async def _get_db():
+        async with Session() as s:
+            try:
+                yield s
+                await s.commit()
+            except Exception:
+                await s.rollback()
+                raise
+
+    app.dependency_overrides[get_current_user] = lambda: fake_user
+    app.dependency_overrides[get_db] = _get_db
+    c = TestClient(app)
+    try:
+        yield c
+    finally:
+        app.dependency_overrides.clear()
+        asyncio.run(engine.dispose())

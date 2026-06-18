@@ -18,7 +18,9 @@ from fastapi.responses import JSONResponse
 
 from app.config import settings
 from app.database import Base, check_db_health, engine
-from app.models import user, resume, job_description, analysis  # noqa: F401
+from app.models import (  # noqa: F401
+    user, resume, job_description, analysis, talent, workforce,
+)
 from app.routers import (
     admin,
     analysis as analysis_router,
