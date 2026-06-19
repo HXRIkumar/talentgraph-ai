@@ -31,6 +31,13 @@ None of these halted the build — the critical work (grounding/honesty, QA harn
 
 *(agent: append items like "Used a timeline view for trajectories rather than a Sankey — say the word to switch.")*
 
+**v2 choices (say the word to change):**
+- **Design pass scoped to verifiable changes.** I added enterprise polish I could verify headlessly (tabular numbers app-wide, framer-motion page transitions, focus rings, reduced-motion, an EmptyState component kit, honest loading/empty/error states) and kept the talent-intelligence-led IA with ATS demoted to a secondary "Résumé health" section. I deliberately did NOT do a sweeping redesign of the protected features' internals — there's no headless browser here to catch a v1-style runtime regression, and you said don't regress them. **If you want the fuller visual overhaul / a dedicated "Résumé Health" route, say so and I'll do it now that the stack runs and you can eyeball it.**
+- **The 4 §6 preference decisions** weren't on disk (no v2 build.md/answer-this) — I used sensible defaults throughout (logged in DECISIONS.md). Tell me the actual §6 choices and I'll reconcile.
+- **Grounding thresholds** (insufficient if <15 words or 0 résumé signals; ambiguous-skill filter) are documented heuristics — tunable in `backend/app/talent/grounding.py` if you want them stricter/looser.
+
+**⚠️ One verification I could NOT do here:** a literal pixel-level click-through of the rendered UI (no headless browser in this environment). I verified the full data path the UI consumes — the live HTTP API end-to-end on all 4 fixtures + every protected endpoint — plus `npm run build`, eslint `no-undef` (the v1 crash class), and the dev server serving "TalentGraph AI". **The stack is left running** — open **http://localhost:5173** to eyeball it (login: register a user, or `docker compose exec backend python scripts/seed_data.py` for admin@talentgraph.ai / Admin123!). To restart: `docker compose up -d`.
+
 ---
 
 ## ⚙️ PRE-ANSWERED DEFAULTS (so you don't get asked)

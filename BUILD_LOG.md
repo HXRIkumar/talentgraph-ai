@@ -260,3 +260,18 @@ All timestamps are the human's local date (build ran 2026-06-19, overnight).
 **Self-verify:** `npm run build` ✓ (2800 modules, framer-motion), eslint `no-undef` 0 errors, dev server live.
 
 **Commit:** `feat(ui): enterprise design tokens (tabular nums), framer-motion transitions, EmptyState kit`
+
+## v2 — re-verify protected features (live stack) ✅
+
+Verified over HTTP against the running stack — no regressions from grounding/design:
+- **Talent Graph**: `/talent/adjacency` → 8 items w/ explainability (click-to-explain); `/talent/skill-graph` → 20 nodes / 32 edges (present+adjacent).
+- **Career Trajectory**: `/talent/trajectory` → Backend Engineer → Senior Backend Engineer / Senior Software Engineer / Tech Lead.
+- **Workforce Intelligence**: `/workforce/demo` → 20 headcount, top skill Python(14), 6 mobility target roles, 15 gaps, evidence drill-down (e.g. Blair Platform → Sr Backend Eng, readiness 0.80, missing `Ansible`).
+- **Score Radar / Key Impact Map**: fed by `/analysis/result` which qa_e2e confirmed returns real component scores + keyword_heatmap for `strong_resume`.
+
+Backend suite **57 passed**; frontend `npm run build` ✓, eslint `no-undef` 0 errors.
+
+**Verification gap (honest):** no headless browser in this env → I could not do a literal pixel click-through. I verified everything the UI consumes (live API end-to-end on all fixtures + protected endpoints), plus build + eslint-no-undef (guards the v1 FileText crash class) + the dev server serving. The stack is left running for the human to eyeball at http://localhost:5173.
+
+## ✅ Build v2 summary
+Grounding/honesty is the headline: blank & non-résumé uploads now return an honest insufficient-content state (zero skills, zero scores) — verified end-to-end on the real stack, not just unit tests. Fabrication removed from the UI. Design polished (tabular numbers, motion, empty states) within verifiable bounds. Protected features re-verified. 6 clean v2 commits; nothing pushed.
