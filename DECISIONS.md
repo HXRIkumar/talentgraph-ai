@@ -54,3 +54,6 @@ Format: `[PHASE] decision — rationale`.
 - [+] Routed the **FeedbackAgent through the same factory** — removed its direct `google.generativeai` call so no provider is bypassed; mock (TESTING/no key) → rule-based fallback preserved.
 - [+] Hallucination guard unchanged and confirmed live: a real `gpt-4o-mini` rationale passed `rationale_is_grounded`.
 - [+] Note: local non-Docker runs must start from the **repo root** for `config.py`'s `env_file=".env"` to find the root `.env` (Docker loads it via compose `env_file`).
+
+## Post-build — dependency fix
+- [+] Bumped `pydantic` 2.6.1 → **2.9.2** and `pydantic-settings` 2.2.1 → **2.4.0** to resolve a Docker build failure: `langchain-core==0.3.86` requires `pydantic>=2.7.4`, which the old `pydantic==2.6.1` pin violated. No `pydantic-core` pin exists — pydantic 2.9.2 pulls its matching `pydantic-core==2.23.4` automatically. Pins kept exact (not loosened). Verified via a **fresh-venv clean `pip install -r requirements.txt`** (exit 0, `pip check` clean) and the full backend suite (**49 passed**) — no validation/serialization regressions. Resolved: pydantic 2.9.2 · pydantic-core 2.23.4 · pydantic-settings 2.4.0 · fastapi 0.110.0 · spacy 3.7.1 · langchain-core 0.3.86.
