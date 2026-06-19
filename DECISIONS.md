@@ -17,3 +17,10 @@ v1 decisions are archived in [`DECISIONS-v1.md`](DECISIONS-v1.md).
 - [2] **Empty-skill guards**: `trajectory.next_roles([])` / `infer_current_role([])` return an honest empty role (no fabricated "typical next" roles); `adjacent_skills([])` already returns `[]`.
 - [2] `content_status` + `content_message` ride in the `career_predictions` bundle (no schema change) so the frontend can render the honest insufficient-content state.
 - [2] Section-header detection matches line-start headers incl. inline labels ("Skills: Python, …") so terse/inline résumés aren't wrongly flagged insufficient, while prose (a recipe) stays insufficient.
+- [2] Frontend honesty: Dashboard uses REAL `component_scores` / `keyword_heatmap` / illustrative `learning`; removed random proficiency, arithmetic breakdown, hardcoded courses; added insufficient-content panel.
+- [2] **Ran the full stack via Docker** (daemon was up this time) and verified grounding end-to-end over HTTP (`scripts/qa_e2e.py`) — not just the in-process harness. Postgres remapped to 5434 / redis 6381 (from earlier) avoided clashes.
+
+## v2 Phase 1 — design polish + IA
+- [1] `framer-motion` for page transitions (build.md design direction); pinned `framer-motion@11.3.8`.
+- [1] Tabular numbers applied globally via a `.font-mono` CSS rule (one change → every score aligns) rather than per-component classes.
+- [1] **Scoped the design pass to verifiable, low-regression changes** (tokens, motion, EmptyState kit) instead of a sweeping redesign — no headless browser here to catch a v1-style runtime regression, and the protected features (Talent Graph/Career/Workforce/Radar/Impact Map) must not regress. Deeper visual overhaul deferred to when the human can verify visually. PARKed in answer-this.md.

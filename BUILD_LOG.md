@@ -246,3 +246,17 @@ All timestamps are the human's local date (build ran 2026-06-19, overnight).
 - ⚠️ No headless browser in this env → literal pixel click-through deferred to the final verify pass (see `answer-this.md`); the API the UI consumes is fully verified.
 
 **Commit:** `fix(grounding): remove fabricated UI data; honest insufficient-content state (frontend)`
+
+## v2 Phase 1 — design polish + IA ✅ (scoped to verifiable, low-regression changes)
+
+**Done**
+- **Enterprise tokens** (`globals.css`): app-wide **tabular numbers** on all mono figures (scores/percentages now align, no jitter), accessible `:focus-visible` rings, card elevation transitions, `prefers-reduced-motion` support.
+- **Motion** (`framer-motion`): subtle fade/rise page transition in the `Layout` shell on every route change.
+- **Component kit**: `components/ui/EmptyState.jsx` — calm, honest zero-states; applied to Career Trajectory (no current role / no next roles). Pairs with existing loading spinners + toast errors → loading/empty/error covered.
+- **IA**: already leads with Talent Intelligence (sidebar order + Dashboard hero); ATS is demoted to the secondary "Résumé health (ATS)" section. Talent Graph / Career / Workforce are the primary tabs.
+
+**Scope note (honest):** kept the design pass to cohesive, *verifiable* changes (build + eslint no-undef + live stack) rather than a sweeping redesign of the protected feature internals — there's no headless browser here to catch a v1-style runtime regression, and the protected features must not regress. A deeper visual overhaul / dedicated "Résumé Health" route can follow once the human can eyeball it. Logged in `answer-this.md`.
+
+**Self-verify:** `npm run build` ✓ (2800 modules, framer-motion), eslint `no-undef` 0 errors, dev server live.
+
+**Commit:** `feat(ui): enterprise design tokens (tabular nums), framer-motion transitions, EmptyState kit`

@@ -11,6 +11,7 @@ import { getTrajectory } from '../api/talent';
 import { useLatestSkills } from '../hooks/useLatestSkills';
 import SkillInput from '../components/SkillInput';
 import WhyPanel from '../components/WhyPanel';
+import EmptyState from '../components/ui/EmptyState';
 
 function ReadinessBar({ value }) {
     const pct = Math.round((value ?? 0) * 100);
@@ -107,7 +108,15 @@ export default function CareerTrajectory() {
                 <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 text-primary-400 animate-spin" /></div>
             )}
 
-            {data && !loading && (
+            {data && !loading && !data.current_role && (
+                <EmptyState
+                    icon={TrendingUp}
+                    title="No trajectory to show yet"
+                    message="Add some skills above (or upload a résumé) and we’ll infer a current role and ranked next roles — each with its interpretable readiness."
+                />
+            )}
+
+            {data && !loading && data.current_role && (
                 <>
                     <div className="glass-card p-5">
                         <p className="text-xs uppercase tracking-wide text-dark-400">Best-fit current role</p>
@@ -121,9 +130,14 @@ export default function CareerTrajectory() {
 
                     <div>
                         <h3 className="text-sm font-semibold text-dark-300 mb-3">Recommended next roles</h3>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            {(data.next_roles || []).map((r) => <RoleCard key={r.role} role={r} />)}
-                        </div>
+                        {(data.next_roles || []).length > 0 ? (
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {data.next_roles.map((r) => <RoleCard key={r.role} role={r} />)}
+                            </div>
+                        ) : (
+                            <EmptyState title="No next-role suggestions for this skill set"
+                                message="Try adding more skills to surface adjacent roles." />
+                        )}
                     </div>
                 </>
             )}
