@@ -19,6 +19,7 @@ import {
     FlaskConical,
     Shield,
     LogOut,
+    FileText,
     Network,
     TrendingUp,
     Users,

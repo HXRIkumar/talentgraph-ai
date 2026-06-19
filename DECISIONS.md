@@ -55,6 +55,10 @@ Format: `[PHASE] decision — rationale`.
 - [+] Hallucination guard unchanged and confirmed live: a real `gpt-4o-mini` rationale passed `rationale_is_grounded`.
 - [+] Note: local non-Docker runs must start from the **repo root** for `config.py`'s `env_file=".env"` to find the root `.env` (Docker loads it via compose `env_file`).
 
+## Post-build — frontend lint / runtime-crash fix
+- [+] Fixed a blank-page runtime crash: `Sidebar.jsx` rendered `<FileText/>` but the rebrand edit had dropped `FileText` from its lucide-react import. Vite build doesn't catch undefined references (they only throw at runtime), so the build passing was misleading.
+- [+] Added `frontend/.eslintrc.cjs` (the repo had NO eslint config, so `npm run lint` was a no-op). It enables `no-undef` (undefined variables) + `react/jsx-no-undef` (undefined JSX components, e.g. an unimported icon) — proven to catch both via a probe. Full `src` sweep after the fix: **0 undefined-identifier errors**. `allowEmptyCatch` set so the intentional best-effort localStorage catches don't error.
+
 ## Post-build — Redis host-port remap
 - [+] `docker-compose.yml` redis host port remapped **`6379:6379` → `6381:6379`** (host 6381 → container 6379). Host 6379 and 6380 are taken by other projects (`ppos-redis`, `pms-talbotiq-redis-1`). Container-internal port stays 6379. **In-container `REDIS_URL` is unchanged** — backend reaches Redis via the service name on the internal port (`redis://redis:6379/0`, compose `environment:`). Updated only the host-facing default in `config.py` (`redis://localhost:6379` → `localhost:6381`) for local non-Docker runs. No other services/projects touched.
 
