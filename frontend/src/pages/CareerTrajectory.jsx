@@ -11,7 +11,7 @@ import { getTrajectory } from '../api/talent';
 import { useLatestSkills } from '../hooks/useLatestSkills';
 import SkillInput from '../components/SkillInput';
 import WhyPanel from '../components/WhyPanel';
-import EmptyState from '../components/ui/EmptyState';
+import EmptyState from '../components/UI/EmptyState';
 
 function ReadinessBar({ value }) {
     const pct = Math.round((value ?? 0) * 100);
