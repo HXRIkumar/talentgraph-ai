@@ -221,6 +221,7 @@ def node_aggregate(state: TalentState) -> dict:
     bundle = {
         "content_status": state.get("content_status", "ok"),
         "content_message": state.get("content_reason", ""),
+        "component_scores": state.get("component_scores", {}),  # REAL ATS sub-scores
         "predictions": state.get("legacy_predictions", {}).get("predictions", []),
         "current_role": state.get("trajectory", {}).get("current_role"),
         "trajectory": state.get("trajectory", {}),

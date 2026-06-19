@@ -84,10 +84,13 @@ class AgentPipeline:
             result.total_execution_ms = (time.perf_counter() - started) * 1000
             return result
 
-        # Parser is the only hard dependency; if there's no extracted text AND no
-        # skills, treat as a failed parse (matches the old abort semantics).
+        # The graph ran to completion, so the analysis SUCCEEDED — even when the
+        # content was insufficient (blank / non-résumé). That honest empty state
+        # (content_status="insufficient_content", zero skills/scores) must reach
+        # the user as a normal 200 response, NOT a 500. Only a hard exception
+        # (handled above) is a failure.
         result.raw_text = state.get("raw_text", "") or ""
-        result.success = bool(result.raw_text) or bool(state.get("present_skills"))
+        result.success = True
 
         result.sections = state.get("sections", {}) or {}
         result.present_skills = state.get("present_skills", []) or []

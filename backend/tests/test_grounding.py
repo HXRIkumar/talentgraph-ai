@@ -94,6 +94,21 @@ def test_clean_skills_drops_ambiguous_only_and_apache():
     assert clean_skills({"Apache", "Apache Kafka"}) == ["Apache Kafka"]
 
 
+def test_blank_pdf_is_success_not_500(fixtures):
+    """A blank/unreadable PDF must produce an honest empty result (HTTP 200),
+    NOT a pipeline failure (which the router turns into a 500)."""
+    import uuid
+
+    from app.agents.pipeline import AgentPipeline
+
+    res = asyncio.run(AgentPipeline().run(
+        file_path=str(fixtures["blank"]), job_description=None, resume_id=uuid.uuid4()))
+    assert res.success is True                # not a failure -> router returns 200
+    assert res.present_skills == []
+    assert res.resume_score == 0 and res.ats_score == 0
+    assert res.career_predictions.get("content_status") == "insufficient_content"
+
+
 def test_empty_skillset_never_fabricates_trajectory():
     from app.talent.adjacency import adjacent_skills
     from app.talent.trajectory import next_roles
