@@ -54,7 +54,10 @@ class Settings(BaseSettings):
     MAX_FILE_SIZE_MB: int = 10
 
     # ─── Redis ───
-    REDIS_URL: str = "redis://localhost:6379"
+    # Host-facing default for local (non-Docker) runs: compose redis is published
+    # on host port 6381 (6379/6380 taken by other projects). Inside Docker the
+    # backend uses redis:6379 (service name, internal port; set via compose).
+    REDIS_URL: str = "redis://localhost:6381"
 
     # ─── General ───
     ENVIRONMENT: str = "development"

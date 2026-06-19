@@ -55,6 +55,9 @@ Format: `[PHASE] decision — rationale`.
 - [+] Hallucination guard unchanged and confirmed live: a real `gpt-4o-mini` rationale passed `rationale_is_grounded`.
 - [+] Note: local non-Docker runs must start from the **repo root** for `config.py`'s `env_file=".env"` to find the root `.env` (Docker loads it via compose `env_file`).
 
+## Post-build — Redis host-port remap
+- [+] `docker-compose.yml` redis host port remapped **`6379:6379` → `6381:6379`** (host 6381 → container 6379). Host 6379 and 6380 are taken by other projects (`ppos-redis`, `pms-talbotiq-redis-1`). Container-internal port stays 6379. **In-container `REDIS_URL` is unchanged** — backend reaches Redis via the service name on the internal port (`redis://redis:6379/0`, compose `environment:`). Updated only the host-facing default in `config.py` (`redis://localhost:6379` → `localhost:6381`) for local non-Docker runs. No other services/projects touched.
+
 ## Post-build — Postgres host-port remap
 - [+] `docker-compose.yml` postgres host port remapped **`5432:5432` → `5434:5432`** (host 5434 → container 5432). Host 5432 and 5433 are already taken by other projects on this Mac (`ppos-postgres`, `xeno-loop-pg`). Container-internal port stays 5432. **In-container `DATABASE_URL` is unchanged** — the backend reaches Postgres via the service name on the internal port (`postgresql+asyncpg://…@postgres:5432/…`, set in the compose `environment:` block); the host remap only affects host-side access (e.g. a GUI client / alembic-from-host). Updated the host-facing default in `config.py` to `localhost:5434` for local non-Docker runs. No other containers/projects touched (`docker-compose.prod.yml` does not publish the DB to the host).
 
