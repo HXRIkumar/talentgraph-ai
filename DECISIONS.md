@@ -55,6 +55,9 @@ Format: `[PHASE] decision — rationale`.
 - [+] Hallucination guard unchanged and confirmed live: a real `gpt-4o-mini` rationale passed `rationale_is_grounded`.
 - [+] Note: local non-Docker runs must start from the **repo root** for `config.py`'s `env_file=".env"` to find the root `.env` (Docker loads it via compose `env_file`).
 
+## Post-build — Postgres host-port remap
+- [+] `docker-compose.yml` postgres host port remapped **`5432:5432` → `5434:5432`** (host 5434 → container 5432). Host 5432 and 5433 are already taken by other projects on this Mac (`ppos-postgres`, `xeno-loop-pg`). Container-internal port stays 5432. **In-container `DATABASE_URL` is unchanged** — the backend reaches Postgres via the service name on the internal port (`postgresql+asyncpg://…@postgres:5432/…`, set in the compose `environment:` block); the host remap only affects host-side access (e.g. a GUI client / alembic-from-host). Updated the host-facing default in `config.py` to `localhost:5434` for local non-Docker runs. No other containers/projects touched (`docker-compose.prod.yml` does not publish the DB to the host).
+
 ## Post-build — Docker CPU torch
 - [+] `backend/Dockerfile` installs **CPU-only `torch==2.3.1`** from `https://download.pytorch.org/whl/cpu` BEFORE `pip install -r requirements.txt`, so the transitive torch dep (via sentence-transformers) is pre-satisfied and pip never pulls the default CUDA build / `nvidia-*` wheels. torch is intentionally NOT pinned in requirements.txt (left transitive). Verified in a scratch venv: torch 2.3.1 from the CPU index → `pip list | grep -i nvidia` empty (before AND after installing sentence-transformers 3.4.1 + transformers 4.57.6); `SentenceTransformer("all-MiniLM-L6-v2")` loads and encodes (384-dim) under torch 2.3.1 — compatible, no fallback needed.
 

@@ -15,7 +15,8 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-sra_user}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sra_password}
     ports:
-      - "5432:5432"
+      # host 5434 -> container 5432 (5432/5433 are taken by other projects on this Mac)
+      - "5434:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:

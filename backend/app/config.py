@@ -14,7 +14,10 @@ class Settings(BaseSettings):
     )
 
     # ─── Database ───
-    DATABASE_URL: str = "postgresql+asyncpg://user:password@localhost:5432/smart_resume_db"
+    # Host-facing default for local (non-Docker) runs / alembic-from-host: the
+    # compose postgres is published on host port 5434 (5432/5433 taken by other
+    # projects). Inside Docker the backend uses postgres:5432 (set via compose).
+    DATABASE_URL: str = "postgresql+asyncpg://user:password@localhost:5434/smart_resume_db"
 
     # ─── JWT ───
     SECRET_KEY: str = "your-super-secret-jwt-key-min-32-chars"
