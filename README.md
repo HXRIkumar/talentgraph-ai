@@ -67,6 +67,8 @@ The original five agents (parser, skill analyzer, ATS, career, feedback) are **k
 cp .env.example .env
 #   edit .env → set GEMINI_API_KEY=... (free: https://aistudio.google.com)
 #   leave it blank + TESTING=1 to run fully offline with grounded fallback rationales
+#   to use a different provider: set LLM_PROVIDER=openai (+OPENAI_API_KEY, OPENAI_MODEL)
+#                                 or LLM_PROVIDER=anthropic (+ANTHROPIC_API_KEY)
 
 # 2. Build & run
 docker compose up --build
@@ -150,7 +152,7 @@ This honesty *is* the product: explainability and honest provenance are exactly 
 
 ## Tech stack
 
-FastAPI (async) · SQLAlchemy 2 / Postgres · LangGraph · sentence-transformers (MiniLM) · Gemini (or Anthropic) for rationale phrasing · React 18 + Vite + Tailwind + Zustand + Recharts + React Flow.
+FastAPI (async) · SQLAlchemy 2 / Postgres · LangGraph · sentence-transformers (MiniLM) · Gemini / OpenAI / Anthropic for rationale phrasing (single config switch) · React 18 + Vite + Tailwind + Zustand + Recharts + React Flow.
 
 ## Project docs
 [`build.md`](build.md) · [`DECISIONS.md`](DECISIONS.md) · [`BUILD_LOG.md`](BUILD_LOG.md) · [`CODEBASE_MAP.md`](CODEBASE_MAP.md) · [`DEPLOY.md`](DEPLOY.md) · [`INTERVIEW_KIT.md`](INTERVIEW_KIT.md)

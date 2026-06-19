@@ -48,3 +48,9 @@ Format: `[PHASE] decision — rationale`.
 - [7] Wired the previously-unused `Sidebar` into a new `Layout` shell so all authenticated pages share nav — the original app had no navigation between pages.
 - [7] Talent views default to the latest analysis's `present_skills`, falling back to a demo skill set + a manual editor so the views are usable before any résumé upload.
 - [7] Node colors map to the build.md spec via the existing palette: present=teal(primary), adjacent=orange(amber), missing=slate.
+
+## Post-build — OpenAI provider
+- [+] Added `openai` as a first-class branch in the existing `get_llm()` factory (not a rewrite): `chat.completions.create`, **temperature 0.2**, key/model from `OPENAI_API_KEY`/`OPENAI_MODEL` (default `gpt-4o-mini`), lazy SDK import. Pinned `openai==1.109.1`.
+- [+] Routed the **FeedbackAgent through the same factory** — removed its direct `google.generativeai` call so no provider is bypassed; mock (TESTING/no key) → rule-based fallback preserved.
+- [+] Hallucination guard unchanged and confirmed live: a real `gpt-4o-mini` rationale passed `rationale_is_grounded`.
+- [+] Note: local non-Docker runs must start from the **repo root** for `config.py`'s `env_file=".env"` to find the root `.env` (Docker loads it via compose `env_file`).

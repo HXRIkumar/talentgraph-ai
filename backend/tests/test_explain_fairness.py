@@ -53,6 +53,35 @@ def test_guard_rejects_invented_skill():
     assert not rationale_is_grounded(hallucinated, {"Docker"})  # Kubernetes not allowed
 
 
+def test_openai_provider_mocked_under_testing(monkeypatch):
+    """The openai branch must not need a real key under TESTING — factory mocks it."""
+    from app.config import settings
+    from app.talent import llm as llm_mod
+
+    monkeypatch.setattr(settings, "TESTING", True, raising=False)
+    monkeypatch.setattr(settings, "LLM_PROVIDER", "openai", raising=False)
+    llm_mod.get_llm.cache_clear()
+    try:
+        assert llm_mod.get_llm().provider == "mock"
+    finally:
+        llm_mod.get_llm.cache_clear()
+
+
+def test_openai_branch_without_key_falls_back_to_mock(monkeypatch):
+    """LLM_PROVIDER=openai with no key (TESTING off) falls back to the mock, never raises."""
+    from app.config import settings
+    from app.talent import llm as llm_mod
+
+    monkeypatch.setattr(settings, "TESTING", False, raising=False)
+    monkeypatch.setattr(settings, "LLM_PROVIDER", "openai", raising=False)
+    monkeypatch.setattr(settings, "OPENAI_API_KEY", "", raising=False)
+    llm_mod.get_llm.cache_clear()
+    try:
+        assert llm_mod.get_llm().provider == "mock"
+    finally:
+        llm_mod.get_llm.cache_clear()
+
+
 def test_rationale_llm_returns_grounded_sentence():
     contributors = [
         Contributor(factor="Docker", direction="positive", weight=0.5, evidence="present"),

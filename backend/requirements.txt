@@ -19,6 +19,7 @@ sentence-transformers==3.4.1
 langgraph==0.3.34
 langchain-core==0.3.86
 google-generativeai==0.5.4
+openai==1.109.1
 httpx==0.26.0
 python-dotenv==1.0.1
 pytest==8.0.2

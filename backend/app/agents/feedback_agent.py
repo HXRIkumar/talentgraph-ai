@@ -1,19 +1,17 @@
-"""FeedbackAgent — generates actionable resume feedback via Google Gemini.
+"""FeedbackAgent — generates actionable resume feedback via the LLM factory.
 
-Calls the Google Gemini 1.5 Flash API with a structured prompt built from
-the analysis pipeline output. Falls back to rule-based feedback generation
-if the API call fails (network error, rate limit, invalid key, etc.).
+Builds a structured prompt from the analysis pipeline output and calls the
+configured provider through the SAME provider-agnostic factory used by the
+explainability rationale (`app.talent.llm.get_llm`) — gemini / anthropic /
+openai, or a deterministic mock under TESTING. Falls back to rule-based
+feedback if no live provider is configured or the call fails.
 """
 
 import json
 import logging
-import os
 from typing import Any
 
-import google.generativeai as genai
-
 from app.agents.base_agent import BaseAgent
-from app.config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -70,17 +68,16 @@ class FeedbackAgent(BaseAgent):
             Dict with summary_feedback, detailed_suggestions,
             tone_analysis, estimated_improvement, source.
         """
-        logger.info("FeedbackAgent — generating resume feedback via Gemini")
+        logger.info("FeedbackAgent — generating resume feedback via LLM factory")
 
-        # Try AI-powered feedback first
+        # Try AI-powered feedback first (provider chosen by LLM_PROVIDER)
         try:
             result = await self._generate_ai_feedback(input_data)
-            result["source"] = "google_gemini_flash"
-            logger.info("FeedbackAgent — Gemini feedback generated successfully")
+            logger.info("FeedbackAgent — LLM feedback generated successfully")
             return result
         except Exception as exc:
             logger.warning(
-                "FeedbackAgent — Gemini API failed (%s: %s), falling back to rule-based",
+                "FeedbackAgent — LLM unavailable (%s: %s), falling back to rule-based",
                 type(exc).__name__,
                 str(exc),
             )
@@ -91,33 +88,37 @@ class FeedbackAgent(BaseAgent):
     async def _generate_ai_feedback(
         self, input_data: dict[str, Any]
     ) -> dict[str, Any]:
-        """Generate feedback using Google Gemini 1.5 Flash.
+        """Generate feedback via the provider-agnostic LLM factory.
 
-        Args:
-            input_data: Pipeline analysis data.
+        Routes through `app.talent.llm.get_llm()` — the same factory the
+        explainability rationale uses — so the provider (gemini/anthropic/openai)
+        is a single config switch and never bypassed. Under TESTING or with no
+        key, the factory returns the offline mock, which we treat as "no live
+        provider" so the caller falls back to deterministic rule-based feedback.
 
         Returns:
-            Structured feedback dict.
+            Structured feedback dict (with a provider-tagged `source`).
 
         Raises:
-            ValueError: If GEMINI_API_KEY is not configured.
-            Exception: On Gemini API failure.
+            ValueError: If no live LLM provider is configured.
+            Exception: On provider API failure.
         """
-        api_key = settings.GEMINI_API_KEY
-        if not api_key:
-            raise ValueError("GEMINI_API_KEY not configured")
+        from app.talent.llm import get_llm
 
-        # Configure and call the Gemini API
-        genai.configure(api_key=api_key)
-        model = genai.GenerativeModel("gemini-1.5-flash-8b")
+        llm = get_llm()
+        if getattr(llm, "provider", "mock") == "mock":
+            raise ValueError("no live LLM provider configured (TESTING or missing key)")
 
         prompt_text = self._build_prompt(input_data)
+        result_text = llm.generate(prompt_text) or ""
 
-        response = model.generate_content(prompt_text)
-        result_text = response.text
-
-        logger.info("FeedbackAgent — received %d-char response from Gemini", len(result_text))
-        return self._parse_ai_response(result_text, input_data)
+        logger.info(
+            "FeedbackAgent — received %d-char response from %s",
+            len(result_text), llm.provider,
+        )
+        result = self._parse_ai_response(result_text, input_data)
+        result["source"] = f"llm_{llm.provider}"
+        return result
 
     @staticmethod
     def _build_prompt(input_data: dict[str, Any]) -> str:

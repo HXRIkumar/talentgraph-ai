@@ -166,6 +166,19 @@ All timestamps are the human's local date (build ran 2026-06-19, overnight).
 
 ---
 
+## 2026-06-19 — Post-build: OpenAI provider added to the LLM factory ✅
+
+**Done**
+- Extended `talent/llm.py` `get_llm()` with an **`openai`** branch (`from openai import OpenAI` → `chat.completions.create`, temperature 0.2, `OPENAI_API_KEY`/`OPENAI_MODEL`=`gpt-4o-mini`, lazy import). gemini/anthropic/openai are now equal first-class options.
+- Routed **FeedbackAgent through the same factory** (removed its direct Gemini call) — no provider bypasses the switch; mock-under-TESTING → rule-based fallback preserved.
+- Hallucination guard intact. `openai==1.109.1` pinned; `.env.example`, README, and DEPLOY env tables updated.
+
+**Self-verify:** full backend suite **49 passed** (47 + 2 new openai-branch tests, no real key needed). One **real** end-to-end call with `LLM_PROVIDER=openai` (key from `.env`, `TESTING=0`) → factory returned provider `openai`; `gpt-4o-mini` produced a grounded rationale that passed the guard.
+
+**Commit:** `feat(llm): add OpenAI provider to LLM factory`
+
+---
+
 ## ✅ Build complete — all 11 phases (0–10) done
 
 - 14 clean per-phase commits, nothing pushed (human pushes).

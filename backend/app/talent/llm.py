@@ -3,6 +3,7 @@
 The runtime LLM is a CONFIG SWITCH (`LLM_PROVIDER`), never hardcoded:
   - "gemini"     -> google-generativeai (free; already wired)   [default]
   - "anthropic"  -> anthropic SDK (optional; only if a key is added later)
+  - "openai"     -> openai SDK (chat.completions; OPENAI_API_KEY / OPENAI_MODEL)
   - TESTING / missing key -> deterministic mock (no network, no secret)
 
 `rationale_llm(...)` asks the model for ONE sentence explaining a score using
@@ -70,6 +71,30 @@ class _AnthropicLLM:  # pragma: no cover - optional, only if human adds a key
         return "".join(getattr(b, "text", "") for b in msg.content).strip()
 
 
+class _OpenAILLM:
+    provider = "openai"
+
+    def __init__(self) -> None:
+        from openai import OpenAI
+        if not settings.OPENAI_API_KEY:
+            raise ValueError("OPENAI_API_KEY not set")
+        self._client = OpenAI(api_key=settings.OPENAI_API_KEY)
+        self._model = getattr(settings, "OPENAI_MODEL", "gpt-4o-mini")
+
+    def generate(self, prompt: str, system: str | None = None) -> str:
+        messages = []
+        if system:
+            messages.append({"role": "system", "content": system})
+        messages.append({"role": "user", "content": prompt})
+        resp = self._client.chat.completions.create(
+            model=self._model,
+            messages=messages,
+            temperature=0.2,   # low — we want grounded, deterministic phrasing
+            max_tokens=300,
+        )
+        return (resp.choices[0].message.content or "").strip()
+
+
 @lru_cache(maxsize=1)
 def get_llm():
     """Return the configured LLM client, falling back to the offline mock when
@@ -80,6 +105,8 @@ def get_llm():
     try:
         if provider == "anthropic":
             return _AnthropicLLM()
+        if provider == "openai":
+            return _OpenAILLM()
         return _GeminiLLM()
     except Exception:
         return _MockLLM()

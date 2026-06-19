@@ -25,12 +25,13 @@ class Settings(BaseSettings):
     GOOGLE_CLIENT_ID: str = ""
     GOOGLE_CLIENT_SECRET: str = ""
 
-    # ─── OpenAI ───
+    # ─── OpenAI (optional alternative provider) ───
     OPENAI_API_KEY: str = ""
+    OPENAI_MODEL: str = "gpt-4o-mini"
 
     # ─── LLM provider (runtime) ───
     # Provider-agnostic switch; never hardcode a provider in code.
-    LLM_PROVIDER: str = "gemini"          # "gemini" (default, free) | "anthropic"
+    LLM_PROVIDER: str = "gemini"          # "gemini" (default, free) | "anthropic" | "openai"
 
     # ─── Google Gemini ───
     GEMINI_API_KEY: str = ""

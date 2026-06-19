@@ -28,8 +28,12 @@ The overnight agent **did not deploy anything** (account creation, key entry, an
    |---|---|
    | `DATABASE_URL` | the `postgresql+asyncpg://…` URL from step 1 |
    | `SECRET_KEY` | a long random string (≥32 chars) |
-   | `GEMINI_API_KEY` | your key (or leave blank + set `TESTING=1` for grounded fallback) |
-   | `LLM_PROVIDER` | `gemini` |
+   | `LLM_PROVIDER` | `gemini` \| `openai` \| `anthropic` |
+   | `GEMINI_API_KEY` | your key (if `LLM_PROVIDER=gemini`; or leave blank + `TESTING=1` for grounded fallback) |
+   | `GEMINI_MODEL` | `gemini-1.5-flash-8b` (optional) |
+   | `OPENAI_API_KEY` | your key (only if `LLM_PROVIDER=openai`) |
+   | `OPENAI_MODEL` | `gpt-4o-mini` (optional) |
+   | `ANTHROPIC_API_KEY` | your key (only if `LLM_PROVIDER=anthropic`) |
    | `FRONTEND_URL` | your Vercel URL (fill in after step 2 of §2) |
    | `ENVIRONMENT` | `production` |
 4. 🔴 **Create Web Service** (deploys). After it's live, run the migration + seed once from the Render **Shell**:
