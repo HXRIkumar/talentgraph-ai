@@ -30,6 +30,7 @@ from app.agents.skill_analyzer_agent import SkillAnalyzerAgent
 from app.talent import store
 from app.talent.adjacency import adjacent_skills
 from app.talent.fairness import check_scoring_inputs
+from app.talent.grounding import STATUS_INSUFFICIENT, assess_content, clean_skills
 from app.talent.learning import learning_recommendations
 from app.talent.trajectory import next_roles
 
@@ -51,6 +52,8 @@ class TalentState(TypedDict, total=False):
     # ── resume intelligence ──
     raw_text: str
     sections: dict
+    content_status: str
+    content_reason: str
     present_skills: list[str]
     missing_skills: list[str]
     skill_scores: dict
@@ -91,16 +94,34 @@ async def node_resume_intelligence(state: TalentState) -> dict:
     out["raw_text"] = raw_text
     out["sections"] = sections
 
+    # ── GROUNDING GATE (honesty): blank / non-résumé -> honest empty state ──
+    assessment = assess_content(raw_text)
+    out["content_status"] = assessment["status"]
+    out["content_reason"] = assessment["reason"]
+    if assessment["status"] == STATUS_INSUFFICIENT:
+        # Derive NOTHING from non-content: no skills, no scores, no downstream.
+        out.update({
+            "present_skills": [], "missing_skills": [], "skill_scores": {},
+            "recommended_skills": [], "resume_score": 0, "ats_score": 0,
+            "component_scores": {}, "strengths": [], "improvements": [],
+        })
+        return out
+
     sres = await _skills.execute({"text": raw_text, "job_description": state.get("job_description")})
     out["agent_log"].append(sres.to_log_entry())
+    # clean false positives (ambiguous tokens, "Apache" vs "Apache Kafka")
+    present = clean_skills(sres.output.get("present_skills", []) if sres.success else [])
+    out["present_skills"] = present
     if sres.success:
-        out["present_skills"] = sres.output.get("present_skills", [])
         out["missing_skills"] = sres.output.get("missing_skills", [])
-        out["skill_scores"] = sres.output.get("skill_scores", {})
+        present_set = set(present)
+        out["skill_scores"] = {
+            k: v for k, v in sres.output.get("skill_scores", {}).items() if k in present_set
+        }
         out["recommended_skills"] = sres.output.get("recommended_skills", [])
 
     ares = await _ats.execute({
-        "text": raw_text, "sections": sections, "skills": out.get("present_skills", []),
+        "text": raw_text, "sections": sections, "skills": present,
     })
     out["agent_log"].append(ares.to_log_entry())
     if ares.success:
@@ -128,13 +149,14 @@ async def node_career_async(state: TalentState) -> dict:
     traj = next_roles(present, recent_title=state.get("recent_title"), top_n=5)
     log = [{"agent": "career_trajectory_agent", "success": True}]
     legacy: dict = {}
-    cres = await _career.execute({
-        "present_skills": present,
-        "experience_text": state.get("sections", {}).get("experience", ""),
-    })
-    log.append(cres.to_log_entry())
-    if cres.success:
-        legacy = cres.output
+    if present:  # no skills -> no career prediction (honesty gate)
+        cres = await _career.execute({
+            "present_skills": present,
+            "experience_text": state.get("sections", {}).get("experience", ""),
+        })
+        log.append(cres.to_log_entry())
+        if cres.success:
+            legacy = cres.output
     return {"trajectory": traj.model_dump(), "legacy_predictions": legacy, "agent_log": log}
 
 
@@ -163,6 +185,9 @@ def node_transparency(state: TalentState) -> dict:
 
 async def node_learning(state: TalentState) -> dict:
     """Courses/projects/certs to close gaps (illustrative) + AI feedback text."""
+    if state.get("content_status") == STATUS_INSUFFICIENT:
+        return {"learning": [], "ai_feedback_text": "",
+                "agent_log": [{"agent": "learning_agent", "success": True}]}
     traj = state.get("trajectory", {})
     missing = []
     if traj.get("next_roles"):
@@ -194,6 +219,8 @@ def node_aggregate(state: TalentState) -> dict:
     """Assemble the talent bundle into `career_predictions` so it flows through the
     existing AnalysisResult JSON column with zero schema change."""
     bundle = {
+        "content_status": state.get("content_status", "ok"),
+        "content_message": state.get("content_reason", ""),
         "predictions": state.get("legacy_predictions", {}).get("predictions", []),
         "current_role": state.get("trajectory", {}).get("current_role"),
         "trajectory": state.get("trajectory", {}),

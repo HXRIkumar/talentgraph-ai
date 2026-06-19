@@ -210,3 +210,23 @@ All timestamps are the human's local date (build ran 2026-06-19, overnight).
 **Housekeeping:** synced `package-lock.json` name to `talentgraph-ai-frontend`; removed unused imports (`Legend`, `api`).
 
 **Commit:** `chore(qa): adversarial QA harness + audit + housekeeping`
+
+## v2 Phase 2 — grounding & honesty (backend) ✅ — THE critical fix
+
+**Done**
+- `talent/grounding.py`: `assess_content()` content-sufficiency gate + `clean_skills()` false-positive remover.
+- `agents/graph.py`: resume-intelligence node runs the gate → **insufficient_content short-circuits to zero skills / zero scores**; cleans skills; gates career-prediction + learning + feedback when there's no content. `content_status`/`content_message` flow through the `career_predictions` bundle.
+- `talent/trajectory.py`: empty-skill guard → no fabricated "next roles".
+- `skill_analyzer_agent.py`: added missing `SQL`/`NoSQL`.
+
+**Self-verify (real pipeline on fixtures):**
+| Fixture | status | skills | resume/ats | trajectory |
+|---|---|---|---|---|
+| blank | insufficient_content | 0 | 0 / 0 | 0 |
+| not_a_resume (recipe) | insufficient_content | 0 (C/Go/R gone) | 0 / 0 | 0 |
+| sparse_resume | ok | Python, SQL | 32 / 55 | 3 |
+| strong_resume | ok | 23 (Apache→Apache Kafka) | 42 / 72 | 5 |
+
+`tests/test_grounding.py` → **7 passed**; full backend suite → **56 passed** (was 49; +7 harness, 0 regressions).
+
+**Commit:** `fix(grounding): honest insufficient-content state; no fabricated skills/scores (backend)`

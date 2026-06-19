@@ -1,0 +1,102 @@
+"""Adversarial grounding harness (v2 §3) — the honesty contract, enforced.
+
+Runs the REAL analyze pipeline on the four fixtures that broke v1 and asserts
+nothing is fabricated: blank / non-résumé -> insufficient_content with zero
+skills and zero scores; real résumés -> only skills provably in the text.
+"""
+
+import asyncio
+from pathlib import Path
+
+import pytest
+
+from app.talent import store
+from app.talent.grounding import STATUS_INSUFFICIENT, STATUS_OK, assess_content, clean_skills
+from tests.qa_fixtures import make_fixtures
+
+pytestmark = pytest.mark.skipif(
+    not (store.GRAPH_JSON.exists() and store.ROLES_JSON.exists()),
+    reason="ontology artifacts not built yet",
+)
+
+
+def _analyze(path: Path) -> dict:
+    from app.agents.graph import run_graph
+    return asyncio.run(run_graph(file_path=str(path)))
+
+
+@pytest.fixture(scope="module")
+def fixtures(tmp_path_factory):
+    return make_fixtures(tmp_path_factory.mktemp("qa"))
+
+
+# ─── The critical cases: NO fabrication ──────────────────────────────────────
+
+def test_blank_pdf_is_insufficient_with_zero_everything(fixtures):
+    s = _analyze(fixtures["blank"])
+    assert s["content_status"] == STATUS_INSUFFICIENT
+    assert s["present_skills"] == []
+    assert s["resume_score"] == 0 and s["ats_score"] == 0
+    assert s["adjacency"] == []
+    assert s["trajectory"]["next_roles"] == []
+    assert not s["trajectory"]["current_role"]
+
+
+def test_non_resume_does_not_fabricate_skills(fixtures):
+    s = _analyze(fixtures["not_a_resume"])
+    assert s["content_status"] == STATUS_INSUFFICIENT
+    # the recipe's "Plan C / go / Section R" must NOT become skills
+    assert s["present_skills"] == []
+    assert s["resume_score"] == 0 and s["ats_score"] == 0
+    assert s["trajectory"]["next_roles"] == []
+
+
+# ─── Real résumés: honest, provably-derived output ───────────────────────────
+
+def test_sparse_resume_yields_real_skills(fixtures):
+    s = _analyze(fixtures["sparse_resume"])
+    assert s["content_status"] == STATUS_OK
+    assert set(s["present_skills"]) == {"Python", "SQL"}
+    assert s["ats_score"] > 0
+    assert s["trajectory"]["current_role"]
+
+
+def test_strong_resume_skills_are_grounded(fixtures):
+    s = _analyze(fixtures["strong_resume"])
+    assert s["content_status"] == STATUS_OK
+    present = set(s["present_skills"])
+    # real, present skills
+    assert {"Python", "FastAPI", "Docker", "Kubernetes", "AWS"} <= present
+    # the "Apache" false positive must be cleaned to "Apache Kafka"
+    assert "Apache" not in present
+    assert "Apache Kafka" in present
+    # every present skill must actually appear in the résumé text
+    raw_lower = s["raw_text"].lower()
+    for skill in present:
+        assert skill.lower() in raw_lower, f"{skill} not in résumé text"
+
+
+# ─── Unit-level guards ────────────────────────────────────────────────────────
+
+def test_assess_content_classifies():
+    assert assess_content("")["status"] == STATUS_INSUFFICIENT
+    assert assess_content("just a few words here")["status"] == STATUS_INSUFFICIENT
+    resume = (
+        "John Doe\nEXPERIENCE\nSoftware Engineer at Acme from 2020 to 2023, building "
+        "web services.\nSKILLS\nPython, SQL, Docker\nEDUCATION\nBS Computer Science, State University"
+    )
+    assert assess_content(resume)["status"] == STATUS_OK
+
+
+def test_clean_skills_drops_ambiguous_only_and_apache():
+    assert clean_skills({"C", "Go", "R"}) == []          # ambiguous-only -> dropped
+    assert clean_skills({"Python", "C"}) == ["C", "Python"]  # corroborated -> kept
+    assert clean_skills({"Apache", "Apache Kafka"}) == ["Apache Kafka"]
+
+
+def test_empty_skillset_never_fabricates_trajectory():
+    from app.talent.adjacency import adjacent_skills
+    from app.talent.trajectory import next_roles
+    assert adjacent_skills([]) == []
+    t = next_roles([])
+    assert t.current_role == "" and t.next_roles == []

@@ -162,9 +162,24 @@ def _title_similarity(recent_title: str, role_title: str) -> float:
     return len(a & b) / len(a | b)
 
 
+def _empty_role() -> RoleReadiness:
+    """Honest zero-state when there are no skills to score (grounding)."""
+    return RoleReadiness(
+        role="", family="", readiness=0.0, horizon_months=0,
+        present_core=[], adjacent_core=[], missing_core=[],
+        explainability=decompose(
+            value=0.0, label="No role inferred",
+            contributors=[], method="no skills provided — nothing to score",
+            data_provenance=store.roles_provenance(),
+        ),
+    )
+
+
 def infer_current_role(held: list[str], recent_title: str | None = None) -> RoleReadiness:
     """Best-fit current role. If a recent title is given, blend a title match with
     readiness; otherwise pick the highest-readiness role. Documented heuristic."""
+    if not [h for h in (held or []) if h]:
+        return _empty_role()
     roles = store.get_roles()
     adj = _adjacency_map(held)
     scored = []
@@ -186,6 +201,10 @@ def next_roles(held: list[str], recent_title: str | None = None, top_n: int = 5)
     Candidate set = the current role's `typical_next_roles` (career-path signal)
     UNION any role clearing the readiness floor — then ranked by readiness.
     """
+    held = [h for h in (held or []) if h]
+    if not held:  # no skills -> no trajectory (honesty gate)
+        return TrajectoryResult(current_role="", current_readiness=_empty_role(), next_roles=[])
+
     roles_by_title = {r["title"]: r for r in store.get_roles()}
     adj = _adjacency_map(held)
 

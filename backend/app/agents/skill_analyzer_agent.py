@@ -36,7 +36,7 @@ KNOWN_SKILLS: set[str] = {
     "WebSocket", "Socket.IO",
 
     # ── Databases ────────────────────────────────────────────────────────
-    "PostgreSQL", "MySQL", "MariaDB", "SQLite", "SQL Server", "Oracle",
+    "SQL", "NoSQL", "PostgreSQL", "MySQL", "MariaDB", "SQLite", "SQL Server", "Oracle",
     "MongoDB", "DynamoDB", "Cassandra", "CouchDB", "Neo4j", "ArangoDB",
     "Redis", "Memcached", "Elasticsearch", "InfluxDB", "TimescaleDB",
     "Supabase", "Firebase", "PlanetScale", "CockroachDB",
