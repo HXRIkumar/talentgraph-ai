@@ -55,5 +55,8 @@ Format: `[PHASE] decision — rationale`.
 - [+] Hallucination guard unchanged and confirmed live: a real `gpt-4o-mini` rationale passed `rationale_is_grounded`.
 - [+] Note: local non-Docker runs must start from the **repo root** for `config.py`'s `env_file=".env"` to find the root `.env` (Docker loads it via compose `env_file`).
 
+## Post-build — Docker CPU torch
+- [+] `backend/Dockerfile` installs **CPU-only `torch==2.3.1`** from `https://download.pytorch.org/whl/cpu` BEFORE `pip install -r requirements.txt`, so the transitive torch dep (via sentence-transformers) is pre-satisfied and pip never pulls the default CUDA build / `nvidia-*` wheels. torch is intentionally NOT pinned in requirements.txt (left transitive). Verified in a scratch venv: torch 2.3.1 from the CPU index → `pip list | grep -i nvidia` empty (before AND after installing sentence-transformers 3.4.1 + transformers 4.57.6); `SentenceTransformer("all-MiniLM-L6-v2")` loads and encodes (384-dim) under torch 2.3.1 — compatible, no fallback needed.
+
 ## Post-build — dependency fix
 - [+] Bumped `pydantic` 2.6.1 → **2.9.2** and `pydantic-settings` 2.2.1 → **2.4.0** to resolve a Docker build failure: `langchain-core==0.3.86` requires `pydantic>=2.7.4`, which the old `pydantic==2.6.1` pin violated. No `pydantic-core` pin exists — pydantic 2.9.2 pulls its matching `pydantic-core==2.23.4` automatically. Pins kept exact (not loosened). Verified via a **fresh-venv clean `pip install -r requirements.txt`** (exit 0, `pip check` clean) and the full backend suite (**49 passed**) — no validation/serialization regressions. Resolved: pydantic 2.9.2 · pydantic-core 2.23.4 · pydantic-settings 2.4.0 · fastapi 0.110.0 · spacy 3.7.1 · langchain-core 0.3.86.

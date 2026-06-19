@@ -13,6 +13,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # Install Python dependencies into /usr/local (accessible by all users)
 COPY requirements.txt .
+# Install CPU-only torch FIRST from the PyTorch CPU index so the transitive torch
+# dependency (via sentence-transformers) is already satisfied and pip never pulls
+# the default CUDA build or any nvidia-* wheels. This is a CPU-only deployment.
+RUN pip install --no-cache-dir torch==2.3.1 --index-url https://download.pytorch.org/whl/cpu
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Install spaCy model via direct versioned URL
