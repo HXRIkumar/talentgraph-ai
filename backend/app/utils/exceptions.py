@@ -1,4 +1,4 @@
-"""Custom HTTP exceptions for the Smart Resume Analyzer.
+"""Custom HTTP exceptions for the TalentGraph AI.
 
 Provides domain-specific exception classes with appropriate HTTP status
 codes, enabling clean error handling throughout routers and services.

@@ -1,9 +1,9 @@
 #!/bin/bash
 set -e
 
-echo "🚀 Setting up Smart Resume Analyzer project scaffold..."
+echo "🚀 Setting up TalentGraph AI project scaffold..."
 
-PROJECT_ROOT="smart-resume-analyzer"
+PROJECT_ROOT="talentgraph-ai"
 
 # ─────────────────────────── Backend ───────────────────────────
 mkdir -p "$PROJECT_ROOT/backend/app/models"

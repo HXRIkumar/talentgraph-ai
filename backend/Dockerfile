@@ -1,5 +1,5 @@
 # ──────────────────────────────────────────────────────────────
-# Smart Resume Analyzer — Backend Dockerfile (single-stage)
+# TalentGraph AI — Backend Dockerfile (single-stage)
 # ──────────────────────────────────────────────────────────────
 
 FROM python:3.11-slim

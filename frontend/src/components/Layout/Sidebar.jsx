@@ -2,7 +2,7 @@
  * Sidebar navigation component.
  *
  * Features:
- * - Teal-accented logo ("Smart Resume")
+ * - Teal-accented logo ("TalentGraph AI")
  * - NavLink items with active state styling
  * - Admin link visible only to admin users
  * - User avatar + name + role at bottom

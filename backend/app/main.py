@@ -1,4 +1,4 @@
-"""Smart Resume Analyzer — FastAPI Application.
+"""TalentGraph AI — FastAPI Application.
 
 Production-grade entry point with CORS middleware, X-Request-ID injection,
 global exception handlers, health check with DB ping, and lifespan

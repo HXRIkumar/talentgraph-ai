@@ -1,12 +1,12 @@
 # ──────────────────────────────────────────────────────────────
-# Smart Resume Analyzer — Makefile
+# TalentGraph AI — Makefile
 # ──────────────────────────────────────────────────────────────
 
 .PHONY: install dev prod migrate test seed logs shell clean lint help
 
 # ─── Help ─────────────────────────────────────────────────────
 help: ## Show this help
-	@echo "Smart Resume Analyzer — Available commands:"
+	@echo "TalentGraph AI — Available commands:"
 	@echo ""
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | \
 		awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2}'

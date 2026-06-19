@@ -1,37 +1,62 @@
 # TalentGraph AI
 
-> **Explainable talent intelligence.** We read *adjacent skills* and forecast *career trajectories* to reveal potential that keyword matching misses — and we show the transparent **"why"** behind every score.
+> An explainable talent-intelligence platform: extracts a **grounded** skill profile from a résumé, models skills in an **embedding-based graph**, surfaces **adjacent skills** and **career trajectories**, and **explains every score** — built as a multi-agent pipeline.
 
-TalentGraph AI ingests a résumé (or many), extracts a skill profile, places those skills in an **embedding-based skill graph**, surfaces **adjacent skills** the person is well-positioned to learn, predicts **career trajectories** (current role → next roles with readiness and a rough horizon), and for *every* recommendation produces a transparent **decomposition** of the score plus a fairness check. A batch mode aggregates many résumés into a **Workforce Intelligence** view (skill coverage, gaps, internal-mobility candidates). The whole pipeline runs as an orchestrated **multi-agent graph (LangGraph)**.
+TalentGraph AI reads a résumé (or many), extracts a skill profile **grounded in the résumé's own text**, places those skills in an embedding-based skill graph, surfaces the adjacent skills a person is positioned to learn, predicts career trajectories (current role → next roles with an interpretable readiness and a rough horizon), and for *every* recommendation returns a transparent decomposition of the score plus a fairness check. A batch mode aggregates many résumés into a **Workforce Intelligence** view. The whole thing runs as an orchestrated **multi-agent graph (LangGraph)**.
 
-> **Honesty first.** Every number the app shows is either (a) computed from a real, interpretable function, or (b) clearly labelled *illustrative / synthetic*. We do **not** present heuristics as if they were trained on proprietary career data. Provenance travels with every response. See [Data & Methodology](#data--methodology).
+`FastAPI · React · sentence-transformers · LangGraph · PostgreSQL · Docker`
 
 ---
 
-## What's inside
+## The interesting part: it refuses to fabricate
+
+The hard engineering here wasn't adding features — it was making the system **honest**.
+
+An early version would happily return *"8 skills present"* with scores for a **blank PDF**, and read *"Plan C"* / *"go to the store"* in a cooking recipe as the skills **C** and **Go**. That's exactly the failure mode a hiring-AI product cannot ship.
+
+So TalentGraph AI has a **content-sufficiency gate** and **evidence-grounded extraction**:
+
+- A blank, unreadable, or non-résumé file returns an honest **`insufficient_content`** state — **zero skills, zero scores, no trajectory** — with a plain-language reason, instead of inventing data.
+- Every extracted skill must be **provably present in the résumé text**; ambiguous single-token matches (`C`, `R`, `Go`) are dropped unless corroborated.
+- Every number shown is either computed by a documented, interpretable function, or **clearly labelled illustrative / synthetic**. Provenance travels with every response.
+
+This is verified by an **adversarial QA harness** (`blank` / `not_a_resume` / `sparse_resume` / `strong_resume`) that runs the real pipeline end-to-end — see [`backend/tests/test_grounding.py`](backend/tests/test_grounding.py).
+
+| Upload | What it returns |
+|---|---|
+| blank PDF | `insufficient_content` · 0 skills · 0 scores |
+| a recipe (non-résumé) | `insufficient_content` · 0 skills (no `C`/`Go`/`R` false positives) |
+| a sparse résumé | the real skills it contains (`Python`, `SQL`), honest scores |
+| a full résumé | the full grounded skill set + trajectory + adjacency |
+
+---
+
+## Features
+
+Led by the talent-intelligence capabilities; the ATS résumé score is intentionally secondary.
 
 | Capability | What it does | How (honest) |
 |---|---|---|
-| **Adjacent Skill Intelligence** | Ranks skills you don't have but are positioned to learn | Real MiniLM cosine similarity over a skill graph; `learn_probability` is an explicit documented weighted sum |
+| **Adjacent Skill Intelligence** | Ranks skills you don't have but are well-positioned to learn | Real MiniLM cosine similarity over a skill graph; `learn_probability` is an explicit documented weighted sum |
 | **Career Trajectory** | Current role → ranked next roles with readiness + horizon | Interpretable weighted skill-overlap vs role core skills; horizon is a labelled heuristic |
-| **Explainability (every score)** | A `value`, the literal weighted `contributors`, `method`, a grounded `rationale`, `confidence`, and `data_provenance` | Scores are explicit weighted sums → contributors are the literal decomposition; the LLM only *phrases* the rationale (guarded) |
-| **Fairness allowlist** | Scores depend ONLY on `skills` / `experience_years` / `role_history` | A governance control (not a trained debiaser); emits `bias_warnings` for any disallowed proxy |
-| **Workforce Intelligence** | Many résumés → coverage, gaps, internal-mobility candidates with evidence | Aggregates the interpretable readiness model; demo set is synthetic |
-| **Multi-agent orchestration** | LangGraph `StateGraph` over the engines | The original deterministic agents are kept as the tools each node calls |
+| **Per-score Explainability** | Every score carries `value`, the literal weighted `contributors`, `method`, a grounded `rationale`, `confidence`, and `data_provenance` | Scores are explicit weighted sums → contributors are the *literal* decomposition; the LLM only phrases the rationale (and is guarded against introducing factors) |
+| **Responsible-AI gate** | Refuses to fabricate; fairness allowlist | Content-sufficiency gate (above) + scoring depends ONLY on `skills` / `experience_years` / `role_history`, emitting `bias_warnings` for any disallowed proxy |
+| **Workforce Intelligence** | Many résumés → skill coverage, gaps, internal-mobility candidates **with evidence drill-down** | Aggregates the interpretable readiness model; demo set is clearly-labelled synthetic |
+| **Multi-agent orchestration** | A LangGraph `StateGraph` over the engines | The original deterministic agents are kept as the tools each node calls |
 
 ---
 
 ## Architecture
 
-### Current → Target
+### From keyword tool → talent intelligence
 
 ```mermaid
 flowchart LR
-  subgraph CUR["Before (2024 resume tool)"]
+  subgraph CUR["Before (résumé keyword tool)"]
     R1["Resume PDF"] --> P1["Parse"] --> A1["ATS score"] --> S1["Suggestions"]
   end
   subgraph TGT["TalentGraph AI"]
-    R2["Resume PDF"] --> P2["Parse + skill extract"]
+    R2["Resume PDF"] --> P2["Parse + grounded skill extract"]
     P2 --> G2["Skill graph + adjacency"]
     G2 --> C2["Career trajectory"]
     C2 --> X2["Explainability + fairness"]
@@ -44,7 +69,7 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  START(["Resume text"]) --> A1["Resume Intelligence: skills, experience, education"]
+  START(["Resume text"]) --> A1["Resume Intelligence: grounded skills, experience, education"]
   A1 --> A2["Skill Intelligence: embed skills, build graph, adjacent skills"]
   A2 --> A3["Career Trajectory: rank roles, transitions, horizon"]
   A2 --> A4["Transparency: per-score why-decomposition + bias check"]
@@ -54,49 +79,45 @@ flowchart TD
   AGG --> END(["Persist + return"])
 ```
 
-The original five agents (parser, skill analyzer, ATS, career, feedback) are **kept as the tools** the nodes call — this was a refactor, not a rewrite. The old `/analysis/run` flow still works and now also returns adjacency + trajectory + explainability.
+The content gate sits in **Resume Intelligence**: if the text isn't a usable résumé, the graph short-circuits to the honest empty state and the downstream nodes produce nothing. The original five agents (parser, skill analyzer, ATS, career, feedback) are kept as the **tools** the nodes call — a refactor, not a rewrite — so the legacy `/analysis/run` flow still works and now also returns adjacency + trajectory + explainability.
 
 ---
 
 ## Quick start
 
-**Requirements:** Docker + Docker Compose. The only secret you must supply is a free **Gemini API key** (and even that is optional — the app runs with deterministic, grounded rationales without it).
+**Requirements:** Docker + Docker Compose. No secret is strictly required — without an LLM key the app still runs with deterministic, grounded rationales.
 
 ```bash
-# 1. Configure (only GEMINI_API_KEY is needed for live LLM rationale)
 cp .env.example .env
-#   edit .env → set GEMINI_API_KEY=... (free: https://aistudio.google.com)
-#   leave it blank + TESTING=1 to run fully offline with grounded fallback rationales
-#   to use a different provider: set LLM_PROVIDER=openai (+OPENAI_API_KEY, OPENAI_MODEL)
-#                                 or LLM_PROVIDER=anthropic (+ANTHROPIC_API_KEY)
+# Optional: set an LLM provider for nicer rationale phrasing (the numbers don't depend on it):
+#   LLM_PROVIDER=openai   + OPENAI_API_KEY=...   (or gemini / anthropic)
+#   leave keys blank + TESTING=1 to run fully offline with grounded fallback rationales
 
-# 2. Build & run
-docker compose up --build
-
-# 3. Seed a working demo (graph + synthetic résumés + users + a workforce batch)
-make seed
-
-# 4. Open
-#    Frontend: http://localhost:5173
-#    API docs: http://localhost:8000/docs
-#    Login: admin@talentgraph.ai / Admin123!
+docker compose up --build         # builds + starts the full stack
+make seed                         # build skill graph + synthetic résumés + demo users + a workforce batch
 ```
 
-> **First build is large/slow:** the backend image installs `torch` (CPU) for local embeddings. The runtime API itself only needs `numpy`; the embedding model is used at build/seed time.
+Then open:
 
-### Local (no Docker)
+| Service | URL | Notes |
+|---|---|---|
+| Frontend | http://localhost:5173 | the app |
+| API docs | http://localhost:8000/docs | OpenAPI / Swagger |
+| Postgres | localhost:**5434** | host port remapped (5432/5433 are commonly taken) |
+| Redis | localhost:**6381** | host port remapped (6379/6380 commonly taken) |
+
+Demo login after `make seed`: **admin@talentgraph.ai** / **Admin123!** (or register a new user).
+
+> **Notes**
+> - **First build is large/slow:** the backend installs **CPU-only `torch`** (from the PyTorch CPU index — no CUDA/nvidia wheels) for local `sentence-transformers` embeddings. The request path itself only needs `numpy`.
+> - **Embedding cache:** the binary vector cache (`*.npy`) is git-ignored and regenerated by `make seed` / `python scripts/build_skill_graph.py`. The committed `skill_graph.json` keeps the app and tests working without re-embedding.
+> - The stateless talent endpoints (`/talent/adjacency`, `/talent/trajectory`, `/talent/skill-graph`) need **no database**.
+
+### Tests
 
 ```bash
-# Backend (Python 3.11 recommended)
-cd backend && python3.11 -m venv .venv && . .venv/bin/activate
-pip install -r requirements.txt
-python scripts/build_skill_graph.py        # build embeddings + graph (also committed)
-TESTING=1 uvicorn app.main:app --reload     # DB-backed routes need a Postgres
-# Frontend
-cd frontend && npm install && npm run dev
+cd backend && TESTING=1 .venv/bin/python -m pytest -q     # 57 tests incl. the grounding harness
 ```
-
-The stateless talent endpoints (`/talent/adjacency`, `/talent/trajectory`, `/talent/skill-graph`) need **no database**.
 
 ---
 
@@ -104,14 +125,13 @@ The stateless talent endpoints (`/talent/adjacency`, `/talent/trajectory`, `/tal
 
 | Method | Path | Purpose |
 |---|---|---|
+| POST | `/analysis/run` | Analyze an uploaded résumé (grounded; honest `insufficient_content` when applicable) |
 | POST | `/talent/adjacency` | Adjacent skills + explainability |
 | POST | `/talent/trajectory` | Current role → ranked next roles |
 | POST | `/talent/skill-graph` | Colour-coded nodes/edges for the graph view |
 | GET  | `/talent/explain/{score_id}` | The full decomposition of any stored score |
 | GET  | `/talent/fairness` | The scoring allowlist + governance statement |
-| POST | `/workforce/demo` | Aggregate over the built-in synthetic set (no upload) |
-| POST | `/workforce/batch` | Upload N résumé PDFs → org aggregate |
-| GET  | `/workforce/batch/{id}` | Fetch a stored aggregate |
+| POST | `/workforce/demo` · `/workforce/batch` | Org-level aggregate over the synthetic set / uploaded PDFs |
 
 Every score carries the explainability contract:
 
@@ -132,30 +152,29 @@ Every score carries the explainability contract:
 
 ---
 
-## Data & Methodology
+## Data & Methodology — what's real vs. illustrative
 
 **Real / computed:**
 - **Embeddings** — `all-MiniLM-L6-v2` (sentence-transformers), local CPU. Real vectors, real cosine similarities.
 - **Skill graph** — literal top-k of those cosine similarities (k=8, threshold 0.35): ~2,800 edges over 712 skills.
 - **`learn_probability`** — explicit weighted sum: `0.60·mean_cosine_to_held + 0.25·support_factor + 0.15·prerequisite_factor`.
-- **Role readiness** — interpretable weighted overlap vs a role's core skills (held = full credit, missing-but-adjacent = 0.4×, missing = gap). Readiness == the sum of positive contributions.
-- **Explainability** — contributors are the *literal* decomposition of the score, not guessed. The LLM only phrases the one-sentence rationale, and a guard rejects any rationale that names a skill outside the contributors.
+- **Role readiness** — interpretable weighted overlap vs a role's core skills (held = full credit, missing-but-adjacent = 0.4×, missing = gap). Readiness equals the sum of positive contributions.
+- **Skill extraction** — grounded: every reported skill appears verbatim in the résumé text; the content gate rejects non-résumé input.
 
-**Illustrative / synthetic (labelled as such):**
+**Illustrative / synthetic (labelled as such in-app and in API provenance):**
 - **Skill & role ontology** — 712 skills / 82 roles, *LLM-curated, illustrative* (structure inspired by public ESCO/O*NET taxonomies; not trained on or copied from proprietary data).
 - **Career adjacencies & the time horizon** — typical industry transitions / a documented bucketed heuristic, not a statistical forecast.
 - **Workforce demo résumés** — 20 synthetic personas, no real personal data.
 
-This honesty *is* the product: explainability and honest provenance are exactly the "Responsible AI" pitch.
+No inflated claims, no fake metrics, no model "trained on millions of careers." The honesty *is* the product.
 
 ---
 
 ## Tech stack
 
-FastAPI (async) · SQLAlchemy 2 / Postgres · LangGraph · sentence-transformers (MiniLM) · Gemini / OpenAI / Anthropic for rationale phrasing (single config switch) · React 18 + Vite + Tailwind + Zustand + Recharts + React Flow.
+FastAPI (async) · SQLAlchemy 2 / PostgreSQL · LangGraph · sentence-transformers (MiniLM, CPU) · Gemini / OpenAI / Anthropic for rationale phrasing (single config switch) · React 18 + Vite + Tailwind + Zustand + Recharts + React Flow + framer-motion · Docker Compose.
 
 ## Project docs
-[`build.md`](build.md) · [`DECISIONS.md`](DECISIONS.md) · [`BUILD_LOG.md`](BUILD_LOG.md) · [`CODEBASE_MAP.md`](CODEBASE_MAP.md) · [`DEPLOY.md`](DEPLOY.md) · [`INTERVIEW_KIT.md`](INTERVIEW_KIT.md)
+[`DECISIONS.md`](DECISIONS.md) — every engineering default & why · [`BUILD_LOG.md`](BUILD_LOG.md) — phase-by-phase log · [`CODEBASE_MAP.md`](CODEBASE_MAP.md) — repo map · [`DEPLOY.md`](DEPLOY.md) — Render + Vercel guide · [`INTERVIEW_KIT.md`](INTERVIEW_KIT.md) — demo script & talking points.
 
-## License
-See repository. The ontology and synthetic résumés are illustrative demo data.
+> Provenance: built on top of an earlier résumé-analyzer scaffold and transformed into TalentGraph AI; see `build.md` for the full plan.

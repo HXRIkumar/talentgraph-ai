@@ -4,11 +4,25 @@ Everything you need to talk about this project credibly. The differentiator is *
 
 ---
 
-## The résumé bullet (honest version — use this)
+## ⭐ Lead with this (the single best talking point)
 
-> Built **TalentGraph AI**, an explainable talent-intelligence platform: a multi-agent (LangGraph) pipeline that extracts a skill profile, builds an embedding-based skill graph to surface adjacent skills, predicts career trajectories with an interpretable readiness model, and ships a transparent per-score "why" decomposition plus a fairness allowlist — with a workforce-level aggregation view. *FastAPI · React · sentence-transformers · PostgreSQL · LangGraph.*
+> "The interesting engineering wasn't adding features — it was making it **honest**. An early version fabricated skills from a blank PDF; I added a **content-sufficiency gate** and **evidence-grounded extraction** so it returns an honest *'insufficient content'* state instead of inventing data."
 
-(Do **not** inflate it to "trained on millions of career trajectories." The story below is stronger *because* it's honest.)
+That one sentence shows judgment, rigor, and that you understand *why* Responsible AI matters to a hiring-AI company — far more memorable than any feature list.
+
+---
+
+## The résumé bullet (honest version — survives "trained on what data?")
+
+> Built **TalentGraph AI**, an explainable talent-intelligence platform — a multi-agent (LangGraph) pipeline that **grounds skill extraction in résumé evidence**, builds an embedding-based skill graph to surface adjacent skills, predicts career trajectories with an interpretable readiness model, and returns a transparent per-score "why" decomposition **with a fabrication-refusing content gate**. *FastAPI · React · sentence-transformers · PostgreSQL · Docker.*
+
+(Do **not** inflate it to "trained on millions of career trajectories." The story is stronger *because* it's honest.)
+
+---
+
+## "Why Eightfold" (3 sentences, for forms / interviews)
+
+> Eightfold's thesis — that potential is read from adjacent skills and trajectories, not keywords — is exactly the problem I wanted to build for. I built a small, honest version of it: a skill graph and trajectory engine where every recommendation is explainable and the system refuses to fabricate when it lacks evidence, which mirrors your Responsible-AI positioning. I'm drawn to working on agentic talent systems at real scale, on a stack (Python / React / SQL / Docker / Spark) I've already been building on.
 
 ---
 

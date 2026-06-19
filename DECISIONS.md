@@ -20,6 +20,12 @@ v1 decisions are archived in [`DECISIONS-v1.md`](DECISIONS-v1.md).
 - [2] Frontend honesty: Dashboard uses REAL `component_scores` / `keyword_heatmap` / illustrative `learning`; removed random proficiency, arithmetic breakdown, hardcoded courses; added insufficient-content panel.
 - [2] **Ran the full stack via Docker** (daemon was up this time) and verified grounding end-to-end over HTTP (`scripts/qa_e2e.py`) — not just the in-process harness. Postgres remapped to 5434 / redis 6381 (from earlier) avoided clashes.
 
+## v2 — publishing prep
+- [pub] **Secret scan passed**: exact `.env` never committed in any commit; only `.env.example` placeholders in history; the real OpenAI key fragment appears 0× across all history. Safe to publish.
+- [pub] **Untracked the binary embedding cache** (`*.npy`, gitignored) per the publish brief — reverses the v1 "commit the .npy" choice. The committed `skill_graph.json` + `skills_index.json` keep the app/tests working torch-free; `make seed` / `build_skill_graph.py` regenerate the `.npy`. Verified the test suite (57) still passes without the tracked `.npy`.
+- [pub] Renamed "Smart Resume Analyzer" → "TalentGraph AI" in all **code/config** (Dockerfile, Makefile, docker-compose×2, .env.example, main.py, exceptions.py, ci.yml, setup.sh, Sidebar). **Kept** honest provenance references in `build.md`/`PROMPT.md`/`CODEBASE_MAP.md` (they accurately describe transforming the upstream repo). Left the internal DB name `smart_resume` (functional identifier, not the flagged brand string, and the running volume uses it).
+- [pub] Rewrote `README.md` leading with the anti-fabrication grounding story; updated INTERVIEW_KIT with the v2 résumé bullet + "lead with honesty" talking point + why-Eightfold.
+
 ## v2 Phase 1 — design polish + IA
 - [1] `framer-motion` for page transitions (build.md design direction); pinned `framer-motion@11.3.8`.
 - [1] Tabular numbers applied globally via a `.font-mono` CSS rule (one change → every score aligns) rather than per-component classes.
