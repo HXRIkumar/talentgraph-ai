@@ -230,3 +230,19 @@ All timestamps are the human's local date (build ran 2026-06-19, overnight).
 `tests/test_grounding.py` → **7 passed**; full backend suite → **56 passed** (was 49; +7 harness, 0 regressions).
 
 **Commit:** `fix(grounding): honest insufficient-content state; no fabricated skills/scores (backend)`
+
+## v2 Phase 2 — grounding & honesty (frontend) ✅
+
+**Removed ALL fabrication from the Dashboard:**
+- ❌ random skill proficiency (`65 + Math.random()*30`) → ✅ REAL per-skill confidence from `keyword_heatmap` (frequency+position), `—` when absent.
+- ❌ arithmetic score breakdown (`resume_score+10`, `ats_score+5`, `ai_confidence*100`) → ✅ REAL ATS `component_scores` (normalised to each sub-score's max).
+- ❌ hardcoded Coursera/Udemy course list → ✅ the pipeline's illustrative learning suggestions, clearly labelled "not affiliate/catalog data."
+- ➕ honest **insufficient-content state**: blank/non-résumé shows an amber "we couldn't analyze this file" panel with the reason and NO scores/skills.
+
+**Verification:**
+- **Real stack is running** (Docker up this time): postgres:5434, redis:6381, backend:8000 (healthy, db_connected), frontend:5173.
+- `scripts/qa_e2e.py` drives the **live HTTP API** on all 4 fixtures → blank & recipe: 200 `insufficient_content`, 0 skills, 0 scores; sparse: Python+SQL; strong: 23 grounded skills. (This is the end-to-end verification v1 couldn't do.)
+- Frontend: `npm run build` ✓, eslint `no-undef` 0 errors (guards the v1 crash class), dev server serves "TalentGraph AI".
+- ⚠️ No headless browser in this env → literal pixel click-through deferred to the final verify pass (see `answer-this.md`); the API the UI consumes is fully verified.
+
+**Commit:** `fix(grounding): remove fabricated UI data; honest insufficient-content state (frontend)`
