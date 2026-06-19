@@ -1,0 +1,92 @@
+"""Adversarial QA fixtures — the inputs that broke v1.
+
+Generates four résumé-shaped PDFs so we can verify the analyze pipeline behaves
+HONESTLY on each (especially the empty / non-résumé cases that v1 fabricated
+output for). PDFs are written to a caller-provided dir (git-ignored *.pdf).
+
+    blank.pdf          - a PDF with no extractable text          -> must be "insufficient"
+    not_a_resume.pdf   - real prose, but not a résumé            -> must be "insufficient" (no fabricated skills)
+    sparse_resume.pdf  - a tiny but real résumé                  -> a few REAL skills, honest scores
+    strong_resume.pdf  - a full résumé                           -> many REAL skills, honest scores
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+# A deliberately résumé-FREE paragraph that also contains standalone tokens
+# ("C", "Go", "R") which a naive matcher would mis-read as skills.
+NOT_A_RESUME = (
+    "Grandma's apple pie. Preheat the oven to 375 degrees. Add 2 cups of flour and "
+    "a pinch of salt to a large bowl. Plan C is to go to the corner store if you run "
+    "out of butter. Section R of the cookbook covers refunds and returns. Let the pie "
+    "cool for an hour before serving. This newsletter is published every Sunday and is "
+    "not affiliated with any restaurant, school, or employer."
+)
+
+SPARSE_RESUME = (
+    "Jane Doe\n"
+    "Software Engineer\n\n"
+    "EXPERIENCE\n"
+    "Software Engineer at Acme (2022-present). Built internal tools.\n\n"
+    "SKILLS\n"
+    "Python, SQL\n\n"
+    "EDUCATION\n"
+    "BS Computer Science\n"
+)
+
+STRONG_RESUME = (
+    "John Smith\n"
+    "Senior Backend Engineer | john@example.com | San Francisco\n\n"
+    "SUMMARY\n"
+    "Senior backend engineer with 6 years building production APIs and data platforms.\n\n"
+    "EXPERIENCE\n"
+    "Senior Backend Engineer, Acme (2020-present)\n"
+    "- Built REST and GraphQL APIs in Python with FastAPI and Django on PostgreSQL.\n"
+    "- Containerized services with Docker and Kubernetes; CI/CD via GitHub Actions.\n"
+    "- Deployed on AWS (EC2, S3, Lambda); monitoring with Prometheus and Grafana.\n"
+    "- Streaming with Apache Kafka; caching with Redis.\n\n"
+    "SKILLS\n"
+    "Python, FastAPI, Django, PostgreSQL, Docker, Kubernetes, AWS, Redis, "
+    "Apache Kafka, Git, REST API, GraphQL, Prometheus, Grafana, Linux, SQL\n\n"
+    "EDUCATION\n"
+    "BS Computer Science, State University\n"
+)
+
+
+def _latin1(text: str) -> str:
+    return text.encode("latin-1", "replace").decode("latin-1")
+
+
+def _write_pdf(path: Path, text: str | None) -> None:
+    from fpdf import FPDF
+
+    pdf = FPDF()
+    pdf.set_auto_page_break(auto=True, margin=15)
+    pdf.add_page()
+    if text:
+        pdf.set_font("Helvetica", size=11)
+        for line in _latin1(text).split("\n"):
+            if line.strip() == "":
+                pdf.ln(4)
+            else:
+                pdf.multi_cell(w=pdf.epw, h=6, text=line)
+    # text=None -> a page with no text -> pdfplumber extracts nothing
+    pdf.output(str(path))
+
+
+def make_fixtures(out_dir: Path) -> dict[str, Path]:
+    """Write the four fixtures into out_dir; return {name: path}."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    specs = {
+        "blank": None,
+        "not_a_resume": NOT_A_RESUME,
+        "sparse_resume": SPARSE_RESUME,
+        "strong_resume": STRONG_RESUME,
+    }
+    paths: dict[str, Path] = {}
+    for name, text in specs.items():
+        p = out_dir / f"{name}.pdf"
+        _write_pdf(p, text)
+        paths[name] = p
+    return paths

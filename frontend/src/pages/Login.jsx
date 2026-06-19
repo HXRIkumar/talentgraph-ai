@@ -16,7 +16,6 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import toast from 'react-hot-toast'
 import { useAuthStore } from '../store/authStore.js'
-import { api } from '../api/client.js'
 import { FileText, Mail, Lock, LogIn, Loader2, Eye, EyeOff } from 'lucide-react'
 import { GoogleLogin } from '@react-oauth/google'
 

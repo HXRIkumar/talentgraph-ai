@@ -185,3 +185,28 @@ All timestamps are the human's local date (build ran 2026-06-19, overnight).
 - Backend suite: **47 passed** (baseline 0/13). Frontend: `npm run build` green.
 - Definition of done met **except** a full `docker compose up --build` boot (Docker daemon was down in the build env — verified locally instead; see `answer-this.md` BLOCKER #4).
 - Everything the human needs is in `answer-this.md`; deploy steps in `DEPLOY.md`.
+
+---
+---
+
+# BUILD v2 — QA-driven correctness + design pass (2026-06-19)
+
+> Note: the v2 `build.md` was not found on disk (it's byte-identical to `build-v1.md`); proceeding from the prompt as spec. See `answer-this.md` BLOCKERS.
+
+## v2 Phase 0 — audit + adversarial QA harness ✅
+
+**Harness:** `tests/qa_fixtures.py` (blank / not_a_resume / sparse_resume / strong_resume PDFs) + `scripts/qa_audit.py` (runs the REAL analyze graph on each) + `tests/test_grounding.py` (asserting regression guard).
+
+**AUDIT — fabrication found (the v1 bug, reproduced):**
+| Fixture | present_skills (v1) | resume_score | ats_score | trajectory roles |
+|---|---|---|---|---|
+| blank.pdf (0 words) | 0 | **5** | **25** | **3** (fabricated!) |
+| not_a_resume.pdf (recipe) | **3 → `C, Go, R`** (false positives) | 8 | 40 | 2 |
+| sparse_resume.pdf | 1 (`Python` only; missed `SQL`) | 32 | 65 | 3 |
+| strong_resume.pdf | 23 (incl false-positive `Apache`) | 42 | 72 | 5 |
+
+→ Root causes: **(1) no content-sufficiency gate** (scores/trajectory from nothing), **(2) false-positive matching** of ambiguous tokens. Both fixed in Phase 2.
+
+**Housekeeping:** synced `package-lock.json` name to `talentgraph-ai-frontend`; removed unused imports (`Legend`, `api`).
+
+**Commit:** `chore(qa): adversarial QA harness + audit + housekeeping`

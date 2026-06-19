@@ -7,7 +7,7 @@
 
 import React from 'react';
 import {
-    PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend,
+    PieChart, Pie, Cell, ResponsiveContainer, Tooltip,
 } from 'recharts';
 
 const COLORS = ['#1D9E75', '#ef4444'];
