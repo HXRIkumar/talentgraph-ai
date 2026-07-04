@@ -66,11 +66,11 @@ export default function AdminDashboard() {
     }, [stats]);
 
     const scoreDistData = useMemo(() => {
-        if (!stats?.score_histogram) return [];
-        return stats.score_histogram.map((item) => ({
-            range: item.range || item.bucket,
-            count: item.count,
-        }));
+        // API returns score_distribution as a dict {"0-20": n, "21-40": n, ...}
+        const dist = stats?.score_distribution;
+        if (!dist) return [];
+        if (Array.isArray(dist)) return dist.map((i) => ({ range: i.range || i.bucket, count: i.count }));
+        return Object.entries(dist).map(([range, count]) => ({ range, count }));
     }, [stats]);
 
     const missingSectionsData = useMemo(() => {
@@ -139,13 +139,13 @@ export default function AdminDashboard() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 <ScoreCard
                     title="Total Applications"
-                    value={stats?.total_analyses ?? 0}
+                    value={stats?.total_applications ?? 0}
                     icon={Zap}
                     color="primary"
                 />
                 <ScoreCard
                     title="Avg Score"
-                    value={stats?.average_resume_score ? Math.round(stats.average_resume_score) : 0}
+                    value={stats?.avg_resume_score ? Math.round(stats.avg_resume_score) : 0}
                     subtitle="out of 100"
                     icon={TrendingUp}
                     color="success"
