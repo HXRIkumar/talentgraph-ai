@@ -45,12 +45,19 @@ The frontend **container** now has `framer-motion` in its `node_modules`. Every 
 - **Skill-targeted learning** — Dashboard shows labelled illustrative learning [R]; not yet tied to real résumé gaps [?].
 - **Dashboard latest-analysis panel** for a user who has an analysis — the admin's own dashboard showed the empty state; needs confirmation whether that's correct (no analysis for that view) or a fetch bug [?].
 
-## Remaining work (honest — NOT done this session) [V]
-- **AI Lab per-agent timings for the new talent nodes** show "–" (Skill Intelligence/Career Trajectory/Transparency/Learning/Aggregator don't emit `execution_ms`). Honest (not fabricated), but could be instrumented. Career-prediction confidence shows low % (real legacy overlap score, not fake).
-- **react-dropzone**: functions (upload verified in browser); visual "polish" not specifically reworked.
-- **Skill-targeted learning** tied to real résumé gaps: Dashboard shows labelled-illustrative learning; not yet gap-specific.
-- **Build-3 (consumer/operator restructure)**: NOT started — admin/employee split still present. This is a large auth/role change; recommended shape in PROJECT_RECOVERY.md §14 (consumer app + single operator console; keep Workforce as an operator batch capability; remove org/multi-tenancy cosplay). Deferred to keep from shipping an unverified restructure that could regress protected features.
-- **create_all → Alembic** single-source reconciliation — not done (both still run; `alembic stamp head` workaround). package-lock already renamed to `talentgraph-ai-frontend` [V].
+## Build-3 (consumer/operator restructure) — DONE + verified [V]
+- No employee/org/tenant/multi-tenancy scaffolding existed to remove (role model is just `user | admin`) — verified by grep.
+- Reframed the admin surface as a single **Operator Console**: nav "Admin"→"Operator", title "Operator Console".
+- Added **Operator Observability** (real data): LLM provider/model/mode, cost estimate (labelled; $0 under TESTING), pipeline health (success rate + avg ms) and a per-agent timings table — new `GET /admin/operator-metrics`. Verified in browser (screenshot). Consumer surface = any user (unchanged); Workforce preserved as an operator/analyst batch capability.
+
+## create_all → Alembic — RECONCILED + verified [V]
+- Fixed a real migration crash (001 created 3 indexes twice → `alembic upgrade head` failed on a fresh DB; create_all had masked it). Verified: fresh DB `alembic upgrade head` → all 9 tables.
+- Compose now runs `alembic upgrade head` then uvicorn; removed `create_all` from the app. **Alembic is the single schema source.** Backend healthy after recreate; 57 tests pass; all routes render. → "clean clone builds+runs via docker compose" now holds through migrations.
+
+## Remaining work (honest — NOT done) [V]
+- **AI Lab timings for the new talent nodes** show "–" (they don't emit `execution_ms`); honest, could be instrumented. Career-prediction confidence is a real (low) legacy overlap score.
+- **Deeper LLM per-request tracing** and a **hard OpenAI cost guardrail** (a spend cap) — observability is delivered; an enforcing cap is a future enhancement.
+- **react-dropzone** visual polish — functions correctly (verified); not restyled.
 - **Deployment / GitHub push** of recovery work — human-only (see answer-this.md).
 
 ## Protected features (must not regress) — status

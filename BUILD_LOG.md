@@ -286,4 +286,9 @@ Grounding/honesty is the headline: blank & non-résumé uploads now return an ho
 - admin analytics field-contract mismatch → live KPIs (Total Applications 31, Avg Score 38) + populated Score Distribution (commit 4b6d754).
 - AI Lab: replaced fake step animation with REAL per-agent timings from the audit log; replaced hardcoded decision metrics with REAL component_scores (commit 1615111).
 
-**Not done this session (documented in STATE_OF_TRUTH.md + answer-this.md, no unverified "done" claims):** build-3 consumer/operator restructure (large), skill-targeted learning, create_all→Alembic reconcile, deployment/push (human-only).
+**Then continued autonomously (all browser/DB-verified):**
+- **build-3** `72be8d0` — Operator Console + `/admin/operator-metrics` (real LLM/cost/pipeline-health observability); consumer = any user; no org/multi-tenancy existed to remove; Workforce preserved. Verified in browser.
+- **Alembic single source** `0324e71` — fixed migration 001 duplicate-index crash (verified fresh-DB `alembic upgrade head` → all 9 tables); compose migrates then serves; removed create_all. Backend healthy; 57 tests; all routes render.
+- Docs: STATE_OF_TRUTH/DECISIONS/answer-this current; added RELEASE_NOTES.md.
+
+**Human-only remaining:** `git push` recovery commits + tag v1.0.0; optional deploy. Optional future: hard cost cap, talent-node timing instrumentation, dropzone polish.

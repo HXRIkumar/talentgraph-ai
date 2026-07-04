@@ -1,3 +1,13 @@
+# DECISIONS.md — TalentGraph AI
+
+## Recovery session (2026) — verify-by-running
+- [rec] Verification via Playwright headless (all routes) + real-browser upload flows + backend suite + adversarial harness. No feature marked done without seeing it render.
+- [rec] **Admin → Operator Console** (build-3): reframed the single admin role as the operator surface rather than a risky role-enum/DB migration. No employee/org/tenant scaffolding existed (role model is `user|admin`) so there was nothing structural to remove. Kept `role="admin"` internally = operator. Added real operator observability (`/admin/operator-metrics`): LLM config, cost estimate (labelled; $0 mocked), pipeline health from the real audit log. Workforce preserved.
+- [rec] **Alembic = single schema source.** Fixed migration 001 (removed 3 duplicate `create_index` calls that crashed `alembic upgrade head` on a fresh DB — the columns already had `index=True`; create_all had masked it). Editing this old migration is safe: it had never applied cleanly (create_all built the tables, alembic was stamped). Compose now runs `alembic upgrade head` then uvicorn; removed `create_all` from the app lifespan. Verified: fresh DB → all 9 tables; running stack healthy after recreate.
+- [rec] Admin analytics bug was a frontend/backend field-name contract mismatch (not a query bug); fixed in the frontend. AI Lab fabrication (fake setInterval + hardcoded metrics) replaced with real `agent_pipeline_log` timings + real `component_scores`.
+
+---
+
 # DECISIONS.md — TalentGraph AI (Build v2)
 
 Defaults chosen during the v2 (QA-driven correctness + design) pass. One line each.
