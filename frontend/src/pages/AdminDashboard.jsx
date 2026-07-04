@@ -12,7 +12,7 @@
  */
 
 import { useEffect, useState, useCallback, useMemo } from 'react';
-import { getAnalytics, getUsers, getAnalyses } from '../api/admin';
+import { getAnalytics, getUsers, getAnalyses, getOperatorMetrics } from '../api/admin';
 import ScoreCard from '../components/UI/ScoreCard';
 import {
     ApplicationsLineChart,
@@ -26,6 +26,7 @@ const FILTER_OPTIONS = ['All', 'Pending', 'Reviewed'];
 
 export default function AdminDashboard() {
     const [stats, setStats] = useState(null);
+    const [opMetrics, setOpMetrics] = useState(null);
     const [users, setUsers] = useState([]);
     const [analyses, setAnalyses] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -37,13 +38,15 @@ export default function AdminDashboard() {
         let cancelled = false;
         const load = async () => {
             try {
-                const [statsRes, usersRes, analysesRes] = await Promise.all([
+                const [statsRes, usersRes, analysesRes, opRes] = await Promise.all([
                     getAnalytics(),
                     getUsers(0, 200),
                     getAnalyses(),
+                    getOperatorMetrics().catch(() => ({ data: null })),
                 ]);
                 if (cancelled) return;
                 setStats(statsRes.data);
+                setOpMetrics(opRes.data);
                 setUsers(Array.isArray(usersRes.data) ? usersRes.data : []);
                 setAnalyses(Array.isArray(analysesRes.data) ? analysesRes.data : []);
             } catch {
@@ -131,9 +134,57 @@ export default function AdminDashboard() {
         <div className="space-y-6 animate-fade-in">
             {/* Header */}
             <div>
-                <h1 className="text-2xl font-bold font-display">Admin Dashboard</h1>
-                <p className="text-dark-400 mt-1">Platform-wide analytics and user management</p>
+                <h1 className="text-2xl font-bold font-display">Operator Console</h1>
+                <p className="text-dark-400 mt-1">Usage, cost, LLM observability, pipeline health & user management</p>
             </div>
+
+            {/* Operator Observability — LLM config, cost estimate, pipeline health (real) */}
+            {opMetrics && (
+                <div className="glass-card p-6">
+                    <h3 className="text-lg font-semibold mb-4">Operator Observability</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+                        <div className="p-4 bg-dark-800/40 rounded-xl">
+                            <p className="text-xs text-dark-400 uppercase tracking-wide">LLM</p>
+                            <p className="text-sm font-medium mt-1">{opMetrics.llm?.provider} · {opMetrics.llm?.model}</p>
+                            <p className="text-xs text-dark-400 mt-1">mode: {opMetrics.llm?.mode}</p>
+                        </div>
+                        <div className="p-4 bg-dark-800/40 rounded-xl">
+                            <p className="text-xs text-dark-400 uppercase tracking-wide">Est. LLM cost</p>
+                            <p className="text-2xl font-mono font-bold text-primary-400 mt-1 tabular-nums">
+                                ${opMetrics.cost?.est_total_usd?.toFixed?.(4) ?? opMetrics.cost?.est_total_usd}
+                            </p>
+                            <p className="text-xs text-dark-400 mt-1">{opMetrics.usage?.total_analyses} analyses · ${opMetrics.cost?.est_per_analysis_usd}/ea (est.)</p>
+                        </div>
+                        <div className="p-4 bg-dark-800/40 rounded-xl">
+                            <p className="text-xs text-dark-400 uppercase tracking-wide">Pipeline health</p>
+                            <p className="text-2xl font-mono font-bold text-primary-400 mt-1 tabular-nums">
+                                {opMetrics.pipeline_health?.overall_success_rate}%
+                            </p>
+                            <p className="text-xs text-dark-400 mt-1">avg {opMetrics.pipeline_health?.avg_pipeline_ms} ms/analysis</p>
+                        </div>
+                    </div>
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-sm">
+                            <thead>
+                                <tr className="text-left text-xs text-dark-400 border-b border-dark-700">
+                                    <th className="py-2">Agent</th><th>Runs</th><th>Success</th><th>Avg time</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {(opMetrics.pipeline_health?.agents || []).map((ag) => (
+                                    <tr key={ag.agent} className="border-b border-dark-800">
+                                        <td className="py-2 font-medium">{ag.agent.replace(/_/g, ' ')}</td>
+                                        <td className="text-dark-300 tabular-nums">{ag.runs}</td>
+                                        <td className="text-primary-400 tabular-nums">{ag.success_rate}%</td>
+                                        <td className="text-dark-300 font-mono tabular-nums">{ag.avg_ms != null ? `${ag.avg_ms} ms` : '—'}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                    <p className="text-[11px] text-dark-500 mt-3">{opMetrics.cost?.note} Timings are real wall-clock from the pipeline audit log.</p>
+                </div>
+            )}
 
             {/* Stat Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">

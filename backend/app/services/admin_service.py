@@ -79,6 +79,81 @@ class AdminService:
             conversion_rate=30.0,  # placeholder — expand later
         )
 
+    async def get_operator_metrics(self) -> dict:
+        """Operator-console observability (build-3): LLM config, usage, an honest
+        cost ESTIMATE, and pipeline health computed from REAL audit logs."""
+        from app.config import settings
+
+        total_analyses = (
+            await self.db.execute(select(func.count(AnalysisResult.id)))
+        ).scalar() or 0
+
+        testing = bool(getattr(settings, "TESTING", False))
+        provider = getattr(settings, "LLM_PROVIDER", "gemini")
+        model = {
+            "openai": getattr(settings, "OPENAI_MODEL", "gpt-4o-mini"),
+            "anthropic": getattr(settings, "ANTHROPIC_MODEL", ""),
+            "gemini": getattr(settings, "GEMINI_MODEL", ""),
+        }.get(provider, provider)
+
+        # Honest cost estimate. Rationale is 1 short LLM call/analysis; gpt-4o-mini
+        # ≈ $0.0002/call at this token size. When TESTING, the LLM is MOCKED → $0.
+        per_call_usd = 0.0 if testing else 0.0002
+        est_total_usd = round(total_analyses * per_call_usd, 4)
+
+        # Pipeline health from real agent_pipeline_log across recent analyses.
+        rows = (await self.db.execute(
+            select(AnalysisResult.agent_pipeline_log)
+            .where(AnalysisResult.agent_pipeline_log.isnot(None))
+            .order_by(AnalysisResult.created_at.desc())
+            .limit(200)
+        )).scalars().all()
+
+        agent_stats: dict[str, dict] = {}
+        pipeline_ms_total, pipeline_runs = 0.0, 0
+        for log in rows:
+            if not isinstance(log, list):
+                continue
+            pipeline_runs += 1
+            for e in log:
+                if not isinstance(e, dict):
+                    continue
+                name = e.get("agent", "?")
+                s = agent_stats.setdefault(name, {"runs": 0, "ok": 0, "ms_sum": 0.0, "ms_n": 0})
+                s["runs"] += 1
+                if e.get("success"):
+                    s["ok"] += 1
+                ms = e.get("execution_ms")
+                if isinstance(ms, (int, float)):
+                    s["ms_sum"] += ms
+                    s["ms_n"] += 1
+                    pipeline_ms_total += ms
+
+        agents = [
+            {
+                "agent": name,
+                "runs": st["runs"],
+                "success_rate": round(st["ok"] / st["runs"] * 100, 1) if st["runs"] else 0,
+                "avg_ms": round(st["ms_sum"] / st["ms_n"], 1) if st["ms_n"] else None,
+            }
+            for name, st in sorted(agent_stats.items())
+        ]
+        total_runs = sum(a["runs"] for a in agents)
+        total_ok = sum(int(a["success_rate"] * a["runs"] / 100) for a in agents)
+
+        return {
+            "llm": {"provider": provider, "model": model,
+                    "mode": "mocked (TESTING=1, $0)" if testing else "live"},
+            "usage": {"total_analyses": total_analyses, "analyses_with_logs": pipeline_runs},
+            "cost": {"est_per_analysis_usd": per_call_usd, "est_total_usd": est_total_usd,
+                     "note": "Illustrative estimate; LLM is mocked under TESTING."},
+            "pipeline_health": {
+                "overall_success_rate": round(total_ok / total_runs * 100, 1) if total_runs else 0,
+                "avg_pipeline_ms": round(pipeline_ms_total / pipeline_runs, 1) if pipeline_runs else 0,
+                "agents": agents,
+            },
+        }
+
     async def get_all_users(
         self, skip: int = 0, limit: int = 50
     ) -> list[User]:

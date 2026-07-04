@@ -34,3 +34,11 @@ export function getUsers(skip = 0, limit = 50) {
 export function getAnalyses() {
     return api.get('/admin/analyses');
 }
+
+/**
+ * Get operator observability (LLM config, cost estimate, pipeline health).
+ * @returns {Promise<import('axios').AxiosResponse>}
+ */
+export function getOperatorMetrics() {
+    return api.get('/admin/operator-metrics');
+}

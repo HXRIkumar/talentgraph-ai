@@ -33,6 +33,19 @@ async def get_analytics(
 
 
 @router.get(
+    "/operator-metrics",
+    summary="Operator observability: LLM config, cost estimate, pipeline health",
+)
+async def operator_metrics(
+    db: AsyncSession = Depends(get_db),
+    _admin: User = Depends(require_admin),
+):
+    """Operator console observability (build-3) — real usage/cost/pipeline-health."""
+    service = AdminService(db)
+    return await service.get_operator_metrics()
+
+
+@router.get(
     "/users",
     response_model=list[UserResponse],
     summary="List all users",

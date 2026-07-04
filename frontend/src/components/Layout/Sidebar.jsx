@@ -33,7 +33,7 @@ const navItems = [
     { to: '/career', icon: TrendingUp, label: 'Career Trajectory' },
     { to: '/workforce', icon: Users, label: 'Workforce' },
     { to: '/lab', icon: FlaskConical, label: 'AI Lab' },
-    { to: '/admin', icon: Shield, label: 'Admin', adminOnly: true },
+    { to: '/admin', icon: Shield, label: 'Operator', adminOnly: true },
 ];
 
 const Sidebar = React.memo(function Sidebar() {
