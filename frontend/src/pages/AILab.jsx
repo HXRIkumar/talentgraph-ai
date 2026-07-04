@@ -96,16 +96,28 @@ export default function AILab() {
 
     const a = currentAnalysis;
 
-    // ─── Decision breakdown metrics ──────────────────────────────────────
-    const decisionMetrics = a
-        ? [
-            { label: 'Skills Match', value: 35, icon: Zap, color: '#1D9E75' },
-            { label: 'Project Quality', value: 25, icon: Award, color: '#26B487' },
-            { label: 'Experience Depth', value: 20, icon: TrendingUp, color: '#4DC29C' },
-            { label: 'Education Fit', value: 10, icon: Brain, color: '#80D4B8' },
-            { label: 'Formatting', value: 10, icon: FileText, color: '#B3E6D4' },
-        ]
-        : [];
+    // ─── Decision breakdown metrics — REAL ATS component scores (no fabrication) ──
+    const decisionMetrics = (() => {
+        const comp = a?.career_predictions?.component_scores;
+        if (!comp) return [];
+        const MAX = { skills: 25, projects: 25, experience: 10, objectives: 25, formatting: 15 };
+        const META = {
+            skills: { label: 'Skills', icon: Zap, color: '#1D9E75' },
+            projects: { label: 'Projects', icon: Award, color: '#26B487' },
+            experience: { label: 'Experience', icon: TrendingUp, color: '#4DC29C' },
+            objectives: { label: 'Objectives', icon: Brain, color: '#80D4B8' },
+            formatting: { label: 'Formatting', icon: FileText, color: '#B3E6D4' },
+        };
+        return Object.keys(META)
+            .filter((k) => comp[k] != null)
+            .map((k) => ({ ...META[k], value: Math.round((Number(comp[k]) / MAX[k]) * 100) }));
+    })();
+
+    // ─── REAL per-agent pipeline timings from the audit log (no fake animation) ──
+    const pipelineAgents = (a?.agent_pipeline_log || []).filter((e) => e && e.agent);
+    const prettyAgent = (name) =>
+        String(name).replace(/_/g, ' ').replace(/\bagent\b/i, '').trim()
+            .replace(/\b\w/g, (c) => c.toUpperCase()) || 'Agent';
 
     // ─── Career predictions ──────────────────────────────────────────────
     const careerPredictions = (() => {
@@ -155,7 +167,7 @@ export default function AILab() {
                         <div className="text-center z-10">
                             <Loader2 className="w-16 h-16 text-primary-400 animate-spin mx-auto mb-4" />
                             <p className="text-lg font-semibold text-primary-400">{analysisProgress}</p>
-                            <p className="text-sm text-dark-400 mt-2">Processing through 5 AI agents...</p>
+                            <p className="text-sm text-dark-400 mt-2">Processing through the multi-agent pipeline...</p>
                         </div>
                     ) : a ? (
                         <div className="text-center">
@@ -188,6 +200,30 @@ export default function AILab() {
                 {/* Pipeline Steps */}
                 <div className="glass-card p-6">
                     <h3 className="text-lg font-semibold mb-5">Agent Pipeline</h3>
+
+                    {/* When an analysis is complete, show the REAL per-agent timings */}
+                    {!isAnalyzing && pipelineAgents.length > 0 ? (
+                        <div className="space-y-3">
+                            {pipelineAgents.map((e, i) => {
+                                const failed = e.success === false;
+                                return (
+                                    <div key={i} className="flex items-center gap-4 p-3 rounded-lg bg-dark-800/30">
+                                        <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${failed ? 'bg-red-500/20 text-red-400' : 'bg-primary-500/20 text-primary-400'}`}>
+                                            <CheckCircle className="w-5 h-5" />
+                                        </div>
+                                        <div className="flex-1">
+                                            <p className="text-sm font-medium text-dark-200">{prettyAgent(e.agent)}</p>
+                                            <p className="text-xs text-dark-500">{failed ? 'failed' : 'completed'}</p>
+                                        </div>
+                                        <span className={`text-xs font-mono tabular-nums ${failed ? 'text-red-400' : 'text-primary-400'}`}>
+                                            {e.execution_ms != null ? `${Math.round(e.execution_ms)} ms` : '—'}
+                                        </span>
+                                    </div>
+                                );
+                            })}
+                            <p className="text-[11px] text-dark-500 pt-1">Real wall-clock timings from the pipeline audit log.</p>
+                        </div>
+                    ) : (
                     <div className="space-y-4">
                         {PIPELINE_STEPS.map(({ key, label, icon: Icon }, i) => {
                             const isDone = activeStep > i || (!isAnalyzing && a);
@@ -233,6 +269,7 @@ export default function AILab() {
                             );
                         })}
                     </div>
+                    )}
                 </div>
             </div>
 
