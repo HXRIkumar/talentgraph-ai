@@ -62,7 +62,8 @@ services:
     volumes:
       - ./backend:/app
       - ./uploads:/app/uploads
-    command: uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+    # Alembic is the single source of truth for the schema: migrate, then serve.
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --reload --host 0.0.0.0 --port 8000"
 
   # ─── Frontend (Vite dev server) ────────────────────────────
   frontend:

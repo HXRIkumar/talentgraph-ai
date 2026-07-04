@@ -17,7 +17,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.config import settings
-from app.database import Base, check_db_health, engine
+from app.database import check_db_health, engine
 from app.models import (  # noqa: F401
     user, resume, job_description, analysis, talent, workforce,
 )
@@ -50,10 +50,9 @@ async def lifespan(app: FastAPI):
     os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
     logger.info("Upload directory ready: %s", settings.UPLOAD_DIR)
 
-    # Create tables (safe no-op if they already exist)
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-    logger.info("Database tables created/verified")
+    # Schema is owned by Alembic (single source of truth) — migrations run at
+    # container start (compose command: `alembic upgrade head && uvicorn …`).
+    # No create_all here; that previously collided with Alembic on a fresh DB.
 
     yield
 

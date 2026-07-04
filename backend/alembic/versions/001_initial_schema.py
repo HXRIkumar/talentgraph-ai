@@ -34,7 +34,9 @@ def upgrade() -> None:
         sa.Column("created_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()),
         sa.Column("updated_at", sa.DateTime(timezone=True), nullable=True, server_default=sa.func.now()),
     )
-    op.create_index("ix_users_email", "users", ["email"], unique=True)
+    # NOTE: email already has index=True above (creates ix_users_email). A second
+    # explicit create_index here duplicated it and crashed `alembic upgrade head`
+    # on a fresh DB (create_all had masked this). Removed. Same for the FKs below.
 
     # ── resumes ──────────────────────────────────────────────────────────
     op.create_table(
@@ -47,7 +49,6 @@ def upgrade() -> None:
         sa.Column("extracted_text", sa.Text(), nullable=True),
         sa.Column("uploaded_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()),
     )
-    op.create_index("ix_resumes_user_id", "resumes", ["user_id"])
 
     # ── job_descriptions ─────────────────────────────────────────────────
     op.create_table(
@@ -94,7 +95,6 @@ def upgrade() -> None:
         # Timestamp
         sa.Column("created_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()),
     )
-    op.create_index("ix_analysis_results_resume_id", "analysis_results", ["resume_id"])
 
 
 def downgrade() -> None:
