@@ -275,3 +275,15 @@ Backend suite **57 passed**; frontend `npm run build` ✓, eslint `no-undef` 0 e
 
 ## ✅ Build v2 summary
 Grounding/honesty is the headline: blank & non-résumé uploads now return an honest insufficient-content state (zero skills, zero scores) — verified end-to-end on the real stack, not just unit tests. Fabrication removed from the UI. Design polished (tabular numbers, motion, empty states) within verifiable bounds. Protected features re-verified. 6 clean v2 commits; nothing pushed.
+
+---
+
+# RECOVERY SESSION (2026-06-28) — verify-by-running
+
+**Phase 0 (truth):** Installed Playwright; `qa_browser.py` renders every route headless with the console captured → all 8 routes render clean, no framer-motion crash, no blank screens. `qa_grounding_browser.py` → blank upload shows the honest insufficient panel (zero fabrication); strong → real analysis. `pytest` 57 passed; live adversarial harness green. Wrote `STATE_OF_TRUTH.md`. (commit 7555567)
+
+**R1 fixes — each verified in the real browser:**
+- admin analytics field-contract mismatch → live KPIs (Total Applications 31, Avg Score 38) + populated Score Distribution (commit 4b6d754).
+- AI Lab: replaced fake step animation with REAL per-agent timings from the audit log; replaced hardcoded decision metrics with REAL component_scores (commit 1615111).
+
+**Not done this session (documented in STATE_OF_TRUTH.md + answer-this.md, no unverified "done" claims):** build-3 consumer/operator restructure (large), skill-targeted learning, create_all→Alembic reconcile, deployment/push (human-only).

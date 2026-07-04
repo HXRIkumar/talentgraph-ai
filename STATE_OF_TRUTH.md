@@ -34,9 +34,10 @@ The frontend **container** now has `framer-motion` in its `node_modules`. Every 
 ## Tests [V]
 `pytest` → **57 passed**. Adversarial grounding harness green. No frontend unit/E2E tests existed before this session (added Playwright route + grounding harnesses now).
 
-## Confirmed BROKEN (with visual proof) [V]
-1. **Admin KPIs** — "Total Applications: 0" and "Avg Score: 0" cards, despite "Applications Over Time" showing ~22 and "Top Missing Sections" populated. Root cause: the backend `admin_service.get_analytics()` returns correct numbers (`total_applications`, `avg_resume_score`); the **frontend reads mismatched field names** → renders 0. (R1 fix.)
-2. **Admin "Score Distribution"** — empty dashed panel. Same field-contract mismatch (`score_distribution` dict vs whatever the chart reads). (R1 fix.)
+## Was BROKEN → NOW FIXED (verified in browser this session) [V]
+1. **Admin KPIs** — root cause was a frontend/backend field-name mismatch (frontend read `total_analyses`/`average_resume_score`/`score_histogram`; API returns `total_applications`/`avg_resume_score`/`score_distribution`). **Fixed** → verified in browser: Total Applications **31**, Avg Score **38**, counts update live after new analyses. (commit `4b6d754`)
+2. **Admin Score Distribution** — was empty; the `score_distribution` dict wasn't transformed to the chart array. **Fixed** → verified: populated histogram. (commit `4b6d754`)
+3. **AI Lab fabrication** — was a fake `setInterval` step animation + hardcoded decision metrics (35/25/20/10/10). **Fixed** → real per-agent timings from `agent_pipeline_log` (Parser 10ms, Skill Analyzer 14ms, …) + real ATS `component_scores` (Skills 88%, Experience 90%, Formatting 73%). Verified in browser. (commit `1615111`)
 
 ## Not yet re-verified this session [R/?]
 - **AI Lab** career-path + **real per-agent pipeline timings** (recovery says fake instant "5 done") — route renders [V] but the timing/career-path correctness is **not yet inspected** [?].
@@ -44,10 +45,13 @@ The frontend **container** now has `framer-motion` in its `node_modules`. Every 
 - **Skill-targeted learning** — Dashboard shows labelled illustrative learning [R]; not yet tied to real résumé gaps [?].
 - **Dashboard latest-analysis panel** for a user who has an analysis — the admin's own dashboard showed the empty state; needs confirmation whether that's correct (no analysis for that view) or a fetch bug [?].
 
-## Not started [V]
-- Build-3 (consumer/operator restructure) — admin/employee split still present.
-- create_all → Alembic reconciliation; package-lock already renamed to `talentgraph-ai-frontend` [V, done in v2].
-- Deployment / GitHub push of recovery work.
+## Remaining work (honest — NOT done this session) [V]
+- **AI Lab per-agent timings for the new talent nodes** show "–" (Skill Intelligence/Career Trajectory/Transparency/Learning/Aggregator don't emit `execution_ms`). Honest (not fabricated), but could be instrumented. Career-prediction confidence shows low % (real legacy overlap score, not fake).
+- **react-dropzone**: functions (upload verified in browser); visual "polish" not specifically reworked.
+- **Skill-targeted learning** tied to real résumé gaps: Dashboard shows labelled-illustrative learning; not yet gap-specific.
+- **Build-3 (consumer/operator restructure)**: NOT started — admin/employee split still present. This is a large auth/role change; recommended shape in PROJECT_RECOVERY.md §14 (consumer app + single operator console; keep Workforce as an operator batch capability; remove org/multi-tenancy cosplay). Deferred to keep from shipping an unverified restructure that could regress protected features.
+- **create_all → Alembic** single-source reconciliation — not done (both still run; `alembic stamp head` workaround). package-lock already renamed to `talentgraph-ai-frontend` [V].
+- **Deployment / GitHub push** of recovery work — human-only (see answer-this.md).
 
 ## Protected features (must not regress) — status
 Talent Graph (click-to-explain) [V rendered], Career Trajectory [V route], Workforce [V route], Score Radar / Key Impact Map [on Analysis page, /analysis/:id rendered V]. Endpoints re-verified over API this session (adjacency 8+explainability, trajectory Backend→Senior, workforce 20/6-mobility/evidence).
