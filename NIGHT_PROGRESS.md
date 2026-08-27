@@ -100,4 +100,24 @@ frontend/src/App.jsx
 Verify: `cd backend && .venv/bin/python -m pytest -q` -> 67 passed in 0.67s;
 `cd frontend && npm run build` -> built in 1.89s; `npx eslint` clean on all three
 files. Component tests for the boundary are queued for task 14.
+Commit: 83e46b5
+
+## Task 7 — The no-op loops — DONE
+Pass: 1
+What changed: `analysis_service.analyze` held two loops whose entire body was
+`break`, followed by five locals hardcoded to 0 — so `objectives_score` through
+`experience_score` were persisted as 0 on every analysis ever run, and the API
+schema exposed those zeros. Deleted both loops and populated the five columns
+from the data that already existed in the payload:
+`career_predictions["component_scores"]`, the ATS evaluator's real per-component
+scores. Non-numeric or absent values fall back to 0, which is the honest value
+when the ATS agent produced no scores (insufficient content).
+Took the "populate the columns" branch, so no migration was needed; the columns
+were not dropped and no existing revision was touched. Historical rows keep their
+zeros.
+Files: backend/app/services/analysis_service.py,
+backend/tests/test_component_score_persistence.py (new, 3 tests)
+Verify: `cd backend && .venv/bin/python -m pytest -q` -> 70 passed in 0.70s
+(67 + 3 new). Confirmed the new tests fail against the old code: stashing
+analysis_service.py gives 2 failed / 1 passed.
 Commit: pending (recorded in the next entry)

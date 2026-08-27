@@ -99,23 +99,27 @@ class AnalysisService:
             )
 
         # ── Map PipelineResult → AnalysisResult ─────────────────────────
-        component_scores = {}
-        for entry in pipeline_result.agent_pipeline_log:
-            if entry.get("agent") == "ats_evaluator_agent" and entry.get("success"):
-                break
+        # The ATS evaluator's real per-component scores travel in the talent
+        # bundle under career_predictions["component_scores"]. Two loops used to
+        # stand here that only ever `break`, leaving all five columns at 0 for
+        # every analysis ever persisted.
+        component_scores = (pipeline_result.career_predictions or {}).get(
+            "component_scores"
+        ) or {}
 
-        # Extract component scores from the pipeline output
-        # The ATS evaluator stores these in the pipeline result
-        objectives_score = 0
-        skills_score = 0
-        projects_score = 0
-        formatting_score = 0
-        experience_score = 0
+        def _component(name: str) -> int:
+            """Read one component score, defaulting to 0 when the ATS agent
+            produced none (e.g. insufficient content)."""
+            try:
+                return int(component_scores.get(name) or 0)
+            except (TypeError, ValueError):
+                return 0
 
-        # Walk the pipeline log to find ats scores
-        for log_entry in pipeline_result.agent_pipeline_log:
-            if log_entry.get("agent") == "ats_evaluator_agent":
-                break
+        objectives_score = _component("objectives")
+        skills_score = _component("skills")
+        projects_score = _component("projects")
+        formatting_score = _component("formatting")
+        experience_score = _component("experience")
 
         analysis = AnalysisResult(
             resume_id=resume_id,
