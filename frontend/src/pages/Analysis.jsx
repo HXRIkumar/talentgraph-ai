@@ -7,7 +7,7 @@
  * - Areas to Improve (amber warnings)
  * - Recent activity feed with colored dots
  * - AI Feedback card (monospace font)
- * - Radar chart (5 axes: Skills, Projects, Experience, Education, Formatting)
+ * - Radar chart over the real ATS component scores (empty state when absent)
  *
  * @module pages/Analysis
  */
@@ -22,6 +22,14 @@ import {
     CheckCircle, AlertTriangle, Loader2, TrendingUp,
     Shield, Brain, Target, ArrowLeft, Sparkles,
 } from 'lucide-react';
+
+// Maximum points the ATS evaluator assigns per component (ats_evaluator_agent.py).
+// Used only to normalise a real score into a percentage — never to invent one.
+const COMPONENT_MAX = { objectives: 25, skills: 25, projects: 25, formatting: 15, experience: 10 };
+const COMPONENT_LABEL = {
+    objectives: 'Objectives', skills: 'Skills', projects: 'Projects',
+    formatting: 'Formatting', experience: 'Experience',
+};
 
 export default function Analysis() {
     const { id } = useParams();
@@ -82,14 +90,17 @@ export default function Analysis() {
     const strengths = a.strengths ?? a.present_skills ?? [];
     const improvements = a.improvements ?? a.missing_skills ?? [];
 
-    // ─── Radar chart data ────────────────────────────────────────────────
-    const radarData = [
-        { axis: 'Skills', value: a.resume_score ? Math.min(a.resume_score + 5, 100) : 50 },
-        { axis: 'Projects', value: a.ai_confidence ? a.ai_confidence * 100 : 45 },
-        { axis: 'Experience', value: a.ats_score ? Math.min(a.ats_score - 5, 100) : 40 },
-        { axis: 'Education', value: a.resume_score ? Math.min(a.resume_score - 10, 100) : 55 },
-        { axis: 'Formatting', value: a.ats_score ?? 60 },
-    ];
+    // ─── Radar chart data — REAL ATS component scores only ───────────────
+    // Every axis is a component the ATS evaluator actually scored, normalised to
+    // a percentage of that component's maximum. No arithmetic on other scores,
+    // no fallback numbers: an axis with no source value is not rendered.
+    const comp = a.career_predictions?.component_scores ?? {};
+    const radarData = Object.keys(COMPONENT_MAX)
+        .filter((k) => comp[k] != null)
+        .map((k) => ({
+            axis: COMPONENT_LABEL[k],
+            value: Math.round((Number(comp[k]) / COMPONENT_MAX[k]) * 100),
+        }));
 
     // ─── Feedback ────────────────────────────────────────────────────────
     const feedback = a.feedback_text || a.feedback || '';
@@ -190,6 +201,16 @@ export default function Analysis() {
                 {/* Radar Chart */}
                 <div className="glass-card p-6">
                     <h3 className="text-lg font-semibold mb-4">Score Radar</h3>
+                    {radarData.length === 0 ? (
+                        <div className="h-[220px] flex flex-col items-center justify-center text-center px-4">
+                            <AlertTriangle className="w-6 h-6 text-dark-500 mb-2" />
+                            <p className="text-sm text-dark-400">No component scores available</p>
+                            <p className="text-xs text-dark-500 mt-1">
+                                This analysis did not record per-component ATS scores, so there is
+                                nothing to plot.
+                            </p>
+                        </div>
+                    ) : (
                     <ResponsiveContainer width="100%" height={220}>
                         <RadarChart data={radarData} cx="50%" cy="50%" outerRadius="70%">
                             <PolarGrid stroke="#334155" />
@@ -211,6 +232,7 @@ export default function Analysis() {
                             />
                         </RadarChart>
                     </ResponsiveContainer>
+                    )}
                 </div>
             </div>
 
