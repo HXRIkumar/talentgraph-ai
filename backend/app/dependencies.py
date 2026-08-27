@@ -2,7 +2,7 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
-from app.utils.security import decode_access_token
+from app.utils.security import TOKEN_TYPE_ACCESS, decode_access_token
 from app.models.user import User
 from sqlalchemy import select
 
@@ -19,9 +19,15 @@ async def get_current_user(
     )
     try:
         payload = decode_access_token(token)
+        # A refresh token is signed with the same key and would otherwise decode
+        # cleanly here, letting a 7-day token stand in for a 30-minute one.
+        if payload.get("type") != TOKEN_TYPE_ACCESS:
+            raise credentials_exception
         user_id: str = payload.get("sub")
         if user_id is None:
             raise credentials_exception
+    except HTTPException:
+        raise
     except Exception:
         raise credentials_exception
 

@@ -27,4 +27,22 @@ an em dash.
 Files: frontend/src/pages/AILab.jsx
 Verify: `cd backend && .venv/bin/python -m pytest -q` -> 57 passed in 0.63s;
 `cd frontend && npm run build` -> built in 1.86s
+Commit: 28d4d22
+
+## Task 3 — Refresh tokens must not authenticate — DONE
+Pass: 1
+What changed: `get_current_user` never inspected the token's `type` claim, so a
+7-day refresh token authenticated anywhere a 30-minute access token did (both are
+signed with the same key and algorithm). Access tokens now carry an explicit
+`type: access` claim and the dependency rejects anything else with 401. Named
+constants TOKEN_TYPE_ACCESS / TOKEN_TYPE_REFRESH replace the bare strings.
+Note: tokens minted before this change carry no `type` claim and no longer
+authenticate; with a 30-minute access lifetime that window is small, and the
+test suite pins the behaviour.
+Files: backend/app/dependencies.py, backend/app/utils/security.py,
+backend/tests/test_token_type.py (new, 6 tests)
+Verify: `cd backend && .venv/bin/python -m pytest -q` -> 63 passed in 0.66s
+(baseline 57 + 6 new). Confirmed the new tests fail without the fix: stashing the
+two source files gives 3 failed / 3 passed, and the HTTP refresh-token case falls
+through to a DB query, proving the token was previously accepted.
 Commit: pending (recorded in the next entry)
