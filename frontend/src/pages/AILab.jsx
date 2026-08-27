@@ -306,7 +306,17 @@ export default function AILab() {
                     <div className="space-y-4">
                         {careerPredictions.map((pred, i) => {
                             const role = typeof pred === 'string' ? pred : pred?.role || pred?.title;
-                            const confidence = typeof pred === 'string' ? 90 - i * 15 : (pred?.confidence ?? (90 - i * 15));
+                            // UNIT: career_prediction_agent.py returns `confidence` as a
+                            // fraction in 0.0–1.0. The bar and label are percentages, so the
+                            // conversion happens here, at the render boundary — never in the
+                            // backend. A prediction with no confidence gets no bar and no
+                            // number rather than a placeholder.
+                            const confidenceFraction =
+                                typeof pred === 'string' || pred?.confidence == null
+                                    ? null
+                                    : Number(pred.confidence);
+                            const confidencePct =
+                                confidenceFraction == null ? null : confidenceFraction * 100;
                             return (
                                 <div key={i} className="flex items-center gap-4">
                                     <div className="w-8 h-8 rounded-lg bg-primary-500/10 flex items-center justify-center text-sm font-mono font-bold text-primary-400">
@@ -314,15 +324,17 @@ export default function AILab() {
                                     </div>
                                     <div className="flex-1">
                                         <p className="text-sm font-medium mb-1">{role}</p>
-                                        <div className="w-full h-2 bg-dark-800 rounded-full overflow-hidden">
-                                            <div
-                                                className="h-full rounded-full bg-primary-500 transition-all duration-700"
-                                                style={{ width: `${confidence}%` }}
-                                            />
-                                        </div>
+                                        {confidencePct != null && (
+                                            <div className="w-full h-2 bg-dark-800 rounded-full overflow-hidden">
+                                                <div
+                                                    className="h-full rounded-full bg-primary-500 transition-all duration-700"
+                                                    style={{ width: `${confidencePct}%` }}
+                                                />
+                                            </div>
+                                        )}
                                     </div>
                                     <span className="text-sm font-mono text-primary-400">
-                                        {Math.round(confidence)}%
+                                        {confidencePct == null ? '—' : `${Math.round(confidencePct)}%`}
                                     </span>
                                 </div>
                             );
