@@ -3,7 +3,7 @@
  *
  * Features:
  * - Scan animation (CSS beam over resume)
- * - 5-agent pipeline status with checkmark/spinner
+ * - Agent pipeline: indeterminate while running, real per-agent timings after
  * - Poll GET /analysis/result/{id} every 2s while analyzing
  * - AI Decision Breakdown: 5 metric cards
  * - Career Path Predictions with confidence bars
@@ -37,24 +37,13 @@ export default function AILab() {
         currentAnalysis, isAnalyzing, analysisProgress,
         uploadAndAnalyze, pollAnalysis,
     } = useAnalysisStore();
-    const [activeStep, setActiveStep] = useState(-1);
     const [analysisId, setAnalysisId] = useState(null);
     const cleanupRef = useRef(null);
 
-    // Simulate pipeline step progression
-    useEffect(() => {
-        if (!isAnalyzing) {
-            setActiveStep(-1);
-            return;
-        }
-        let step = 0;
-        const timer = setInterval(() => {
-            setActiveStep(step);
-            step++;
-            if (step >= PIPELINE_STEPS.length) clearInterval(timer);
-        }, 800);
-        return () => clearInterval(timer);
-    }, [isAnalyzing]);
+    // There is deliberately no simulated step progression here. The pipeline
+    // reports nothing until it finishes — per-agent `execution_ms` only exists in
+    // the audit log of a completed run — so while a run is in flight the UI shows
+    // an indeterminate "in progress" state and claims no per-step completion.
 
     // Poll for result
     useEffect(() => {
@@ -149,7 +138,7 @@ export default function AILab() {
             <div>
                 <h1 className="text-2xl font-bold font-display">AI Lab</h1>
                 <p className="text-dark-400 mt-1">
-                    Watch the multi-agent pipeline analyze your resume in real-time
+                    Upload a résumé and see the multi-agent pipeline&apos;s real per-agent timings
                 </p>
             </div>
 
@@ -225,49 +214,31 @@ export default function AILab() {
                         </div>
                     ) : (
                     <div className="space-y-4">
-                        {PIPELINE_STEPS.map(({ key, label, icon: Icon }, i) => {
-                            const isDone = activeStep > i || (!isAnalyzing && a);
-                            const isActive = activeStep === i && isAnalyzing;
-                            return (
-                                <div
-                                    key={key}
-                                    className={`flex items-center gap-4 p-3 rounded-lg transition-all duration-300 ${isActive
-                                            ? 'bg-primary-500/10 border border-primary-500/30'
-                                            : isDone
-                                                ? 'bg-dark-800/30'
-                                                : 'bg-dark-800/10'
-                                        }`}
-                                >
-                                    <div
-                                        className={`w-9 h-9 rounded-lg flex items-center justify-center ${isDone
-                                                ? 'bg-primary-500/20 text-primary-400'
-                                                : isActive
-                                                    ? 'bg-primary-500/20 text-primary-400'
-                                                    : 'bg-dark-800 text-dark-500'
-                                            }`}
-                                    >
-                                        {isDone ? (
-                                            <CheckCircle className="w-5 h-5" />
-                                        ) : isActive ? (
-                                            <Loader2 className="w-5 h-5 animate-spin" />
-                                        ) : (
-                                            <Icon className="w-5 h-5" />
-                                        )}
-                                    </div>
-                                    <div className="flex-1">
-                                        <p className={`text-sm font-medium ${isDone || isActive ? 'text-dark-200' : 'text-dark-500'}`}>
-                                            {label}
-                                        </p>
-                                        <p className="text-xs text-dark-500">
-                                            {isDone ? 'Completed' : isActive ? 'Processing...' : 'Waiting'}
-                                        </p>
-                                    </div>
-                                    <span className={`text-xs font-mono ${isDone ? 'text-primary-400' : 'text-dark-600'}`}>
-                                        {isDone ? '✓' : `0${i + 1}`}
-                                    </span>
+                        {isAnalyzing && (
+                            <div className="flex items-center gap-3 p-3 rounded-lg bg-primary-500/10 border border-primary-500/30">
+                                <Loader2 className="w-5 h-5 text-primary-400 animate-spin flex-shrink-0" />
+                                <p className="text-sm text-primary-300">
+                                    Pipeline running — per-agent timings appear when it completes.
+                                </p>
+                            </div>
+                        )}
+                        {PIPELINE_STEPS.map(({ key, label, icon: Icon }) => (
+                            <div key={key} className="flex items-center gap-4 p-3 rounded-lg bg-dark-800/10">
+                                <div className="w-9 h-9 rounded-lg flex items-center justify-center bg-dark-800 text-dark-500">
+                                    <Icon className="w-5 h-5" />
                                 </div>
-                            );
-                        })}
+                                <div className="flex-1">
+                                    <p className="text-sm font-medium text-dark-400">{label}</p>
+                                </div>
+                            </div>
+                        ))}
+                        <p className="text-[11px] text-dark-500 pt-1">
+                            {isAnalyzing
+                                ? 'The pipeline does not report intermediate progress, so no step is marked complete until the real audit log arrives.'
+                                : a
+                                    ? 'This analysis recorded no per-agent audit log, so no timings can be shown.'
+                                    : 'The agents that run on upload, in order.'}
+                        </p>
                     </div>
                     )}
                 </div>

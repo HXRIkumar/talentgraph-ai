@@ -45,4 +45,21 @@ Verify: `cd backend && .venv/bin/python -m pytest -q` -> 63 passed in 0.66s
 (baseline 57 + 6 new). Confirmed the new tests fail without the fix: stashing the
 two source files gives 3 failed / 3 passed, and the HTTP refresh-token case falls
 through to a DB query, proving the token was previously accepted.
+Commit: 61b6db5
+
+## Task 4 — The fake pipeline animation — DONE
+Pass: 1
+What changed: Deleted the `setInterval(800ms)` that marched a fabricated
+`activeStep` through five hardcoded labels, marking agents "Completed" that may
+never have run. The pipeline reports nothing until it finishes (per-agent
+`execution_ms` exists only in a completed run's audit log), so the in-flight UI
+is now an honest indeterminate state: one spinner, the agent list shown as
+neutral/queued, and a caption saying no step is marked complete until the real
+audit log arrives. The completed state still renders the real per-agent timings.
+Also removed the branch that marked every step done whenever an analysis existed
+even with no audit log, and corrected the page's "in real-time" claim in both the
+header copy and the module docstring.
+Files: frontend/src/pages/AILab.jsx
+Verify: `cd backend && .venv/bin/python -m pytest -q` -> 63 passed in 0.74s;
+`cd frontend && npm run build` -> built in 2.38s; `npx eslint` clean on the file.
 Commit: pending (recorded in the next entry)
