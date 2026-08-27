@@ -62,4 +62,23 @@ header copy and the module docstring.
 Files: frontend/src/pages/AILab.jsx
 Verify: `cd backend && .venv/bin/python -m pytest -q` -> 63 passed in 0.74s;
 `cd frontend && npm run build` -> built in 2.38s; `npx eslint` clean on the file.
+Commit: 5a086e1
+
+## Task 5 — One SECRET_KEY source — DONE
+Pass: 1
+What changed: `utils/security.py` read `os.getenv("SECRET_KEY",
+"fallback-secret-key-change-in-production")`, bypassing pydantic settings, so a
+process that loaded `.env` through pydantic but not into `os.environ` signed
+every JWT with a string published in this repo. SECRET_KEY / ALGORITHM /
+ACCESS_TOKEN_EXPIRE_MINUTES now come from `config.settings` only; no module reads
+them from the environment directly. Added `config.check_secret_key`, which raises
+RuntimeError when ENVIRONMENT is production and SECRET_KEY is still the
+`.env.example` placeholder, and called it first thing in the FastAPI lifespan.
+The guarded value is exactly the one in `backend/.env.example`, so it catches the
+copy-paste case.
+Files: backend/app/config.py, backend/app/utils/security.py, backend/app/main.py,
+backend/tests/test_secret_key.py (new, 4 tests)
+Verify: `cd backend && .venv/bin/python -m pytest -q` -> 67 passed in 0.68s
+(63 + 4 new). Tests cover both branches: production+default raises,
+production+real key passes, development+default passes.
 Commit: pending (recorded in the next entry)

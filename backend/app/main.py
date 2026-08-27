@@ -16,7 +16,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.config import settings
+from app.config import check_secret_key, settings
 from app.database import check_db_health, engine
 from app.models import (  # noqa: F401
     user, resume, job_description, analysis, talent, workforce,
@@ -41,12 +41,17 @@ async def lifespan(app: FastAPI):
     """Application lifespan — startup and shutdown.
 
     Startup:
+        - Refuse to boot production with the default signing key
         - Create upload directory
         - Create DB tables (dev convenience — Alembic handles migrations)
     Shutdown:
         - Dispose the async engine connection pool
+
+    Raises:
+        RuntimeError: In production with the placeholder SECRET_KEY.
     """
     # Startup
+    check_secret_key()
     os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
     logger.info("Upload directory ready: %s", settings.UPLOAD_DIR)
 

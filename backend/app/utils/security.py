@@ -1,4 +1,3 @@
-import os
 import warnings
 warnings.filterwarnings("ignore", ".*error reading bcrypt version.*")
 
@@ -7,11 +6,16 @@ from typing import Optional
 from jose import JWTError, jwt
 from passlib.context import CryptContext
 
+from app.config import settings
+
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto", bcrypt__rounds=12)
 
-SECRET_KEY = os.getenv("SECRET_KEY", "fallback-secret-key-change-in-production")
-ALGORITHM = os.getenv("ALGORITHM", "HS256")
-ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30"))
+# Read through pydantic settings only. Reading os.getenv here meant a process
+# that loaded .env via pydantic but not into the environment signed JWTs with a
+# hardcoded fallback string.
+SECRET_KEY = settings.SECRET_KEY
+ALGORITHM = settings.ALGORITHM
+ACCESS_TOKEN_EXPIRE_MINUTES = settings.ACCESS_TOKEN_EXPIRE_MINUTES
 
 def hash_password(password: str) -> str:
     return pwd_context.hash(password[:72])

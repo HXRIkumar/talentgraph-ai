@@ -2,6 +2,10 @@
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# The placeholder shipped in .env.example. It is public, so any JWT signed with
+# it is forgeable; `check_secret_key` refuses to start production with it.
+DEFAULT_SECRET_KEY = "your-super-secret-jwt-key-min-32-chars"
+
 
 class Settings(BaseSettings):
     """Application settings loaded from environment variables."""
@@ -20,7 +24,10 @@ class Settings(BaseSettings):
     DATABASE_URL: str = "postgresql+asyncpg://user:password@localhost:5434/smart_resume_db"
 
     # ─── JWT ───
-    SECRET_KEY: str = "your-super-secret-jwt-key-min-32-chars"
+    # Single source of truth for the signing key. Nothing may read SECRET_KEY
+    # from the environment directly; a process that loads .env through pydantic
+    # but not into os.environ would otherwise sign with a public string.
+    SECRET_KEY: str = DEFAULT_SECRET_KEY
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
 
@@ -69,3 +76,19 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+
+
+def check_secret_key(config: Settings | None = None) -> None:
+    """Refuse to run production with the public placeholder signing key.
+
+    Raises:
+        RuntimeError: If ENVIRONMENT is production and SECRET_KEY is the default.
+    """
+    config = config or settings
+    if config.is_production and config.SECRET_KEY == DEFAULT_SECRET_KEY:
+        raise RuntimeError(
+            "SECRET_KEY is still the public default from .env.example. "
+            "Generate one (e.g. `python -c \'import secrets; "
+            "print(secrets.token_urlsafe(48))\'`) and set SECRET_KEY before "
+            "starting in production."
+        )
