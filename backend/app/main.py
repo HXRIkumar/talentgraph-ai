@@ -15,9 +15,11 @@ from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from slowapi.errors import RateLimitExceeded
 
 from app.config import check_secret_key, settings
 from app.database import check_db_health, engine
+from app.rate_limit import limiter, rate_limit_exceeded_handler
 from app.models import (  # noqa: F401
     user, resume, job_description, analysis, talent, workforce,
 )
@@ -82,6 +84,13 @@ app = FastAPI(
     docs_url="/docs",
     redoc_url="/redoc",
 )
+
+
+# ─── Rate Limiting ───────────────────────────────────────────────────────────
+# Per-route limits are declared with @limiter.limit(...) in the routers.
+
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, rate_limit_exceeded_handler)
 
 
 # ─── CORS Middleware ─────────────────────────────────────────────────────────

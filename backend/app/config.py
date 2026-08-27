@@ -66,6 +66,16 @@ class Settings(BaseSettings):
     # backend uses redis:6379 (service name, internal port; set via compose).
     REDIS_URL: str = "redis://localhost:6381"
 
+    # ─── Rate limiting ───
+    # slowapi limit strings ("<count>/<period>"). Deliberately conservative:
+    # login is a credential-guessing surface and upload runs the whole agent
+    # pipeline, so both are cheap to abuse and expensive to serve. Counters live
+    # in Redis (REDIS_URL) so they are shared across workers; if Redis is
+    # unreachable the limiter degrades to per-process in-memory counters.
+    RATE_LIMIT_ENABLED: bool = True
+    RATE_LIMIT_LOGIN: str = "5/minute"
+    RATE_LIMIT_UPLOAD: str = "10/minute"
+
     # ─── General ───
     ENVIRONMENT: str = "development"
     FRONTEND_URL: str = "http://localhost:5173"

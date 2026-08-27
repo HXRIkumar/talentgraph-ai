@@ -3,15 +3,19 @@
 Handles user registration, email/password login, Google OAuth,
 token refresh, profile retrieval, and logout.
 
-Rate limiting: Add slowapi limiter — 5 requests/minute on /login
+Both login endpoints are rate limited per client IP at
+`settings.RATE_LIMIT_LOGIN`. The JSON variant is what the SPA calls, so limiting
+only the form endpoint would leave the real credential-guessing surface open.
 """
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import settings
 from app.database import get_db
 from app.dependencies import get_current_active_user
+from app.rate_limit import limiter
 from app.models.user import User
 from app.schemas.auth import (
     GoogleAuthRequest,
@@ -50,15 +54,20 @@ async def register(
 
 
 # ─── POST /login ────────────────────────────────────────────────────────────
-# Rate limiting: Add slowapi limiter — 5 requests/minute on /login
 
 @router.post(
     "/login",
     response_model=TokenResponse,
     summary="Login with email/password",
-    description="Authenticate with email and password. Accepts both JSON body and OAuth2 form data.",
+    description=(
+        "Authenticate with email and password. Accepts both JSON body and OAuth2 "
+        "form data. Rate limited per client IP (see RATE_LIMIT_LOGIN)."
+    ),
+    responses={429: {"description": "Too many login attempts from this IP"}},
 )
+@limiter.limit(settings.RATE_LIMIT_LOGIN)
 async def login(
+    request: Request,
     form_data: OAuth2PasswordRequestForm = Depends(),
     db: AsyncSession = Depends(get_db),
 ) -> TokenResponse:
@@ -67,8 +76,12 @@ async def login(
     Also compatible with Swagger UI's "Authorize" button.
     The 'username' field is used as the email address.
 
+    Args:
+        request: Required by the rate limiter to derive the client key.
+
     Raises:
         HTTPException 401: Invalid credentials.
+        HTTPException 429: Rate limit exceeded.
     """
     service = AuthService(db)
     return await service.login(email=form_data.username, password=form_data.password)
@@ -78,17 +91,27 @@ async def login(
     "/login/json",
     response_model=TokenResponse,
     summary="Login with JSON body",
-    description="Alternative JSON-body login for frontend consumption.",
+    description=(
+        "Alternative JSON-body login for frontend consumption. Rate limited per "
+        "client IP (see RATE_LIMIT_LOGIN)."
+    ),
+    responses={429: {"description": "Too many login attempts from this IP"}},
 )
+@limiter.limit(settings.RATE_LIMIT_LOGIN)
 async def login_json(
+    request: Request,
     data: dict,
     db: AsyncSession = Depends(get_db),
 ) -> TokenResponse:
     """Authenticate user with JSON body {email, password}.
 
+    Args:
+        request: Required by the rate limiter to derive the client key.
+
     Raises:
         HTTPException 401: Invalid credentials.
         HTTPException 422: Missing email or password fields.
+        HTTPException 429: Rate limit exceeded.
     """
     email = data.get("email")
     password = data.get("password")
