@@ -81,4 +81,23 @@ backend/tests/test_secret_key.py (new, 4 tests)
 Verify: `cd backend && .venv/bin/python -m pytest -q` -> 67 passed in 0.68s
 (63 + 4 new). Tests cover both branches: production+default raises,
 production+real key passes, development+default passes.
+Commit: 35ff5eb
+
+## Task 6 — React error boundary — DONE
+Pass: 1
+What changed: The app had no error boundary, so any render throw unmounted the
+tree and left a blank page with the error only in the console. Added
+`components/ErrorBoundary.jsx` exporting a class boundary plus a
+`RouteErrorBoundary` that keys on `location.pathname`. Two are mounted: the root
+one in `main.jsx` (outside the router, as a backstop — its fallback uses a plain
+anchor since router components are unavailable there) and a route-level one
+inside `Layout` in both `ProtectedRoute` and `AdminRoute`, so a page that throws
+keeps the shell and navigation usable. The fallback shows the actual error
+message, a "Try again" reset button, and a link back to the dashboard; it also
+clears itself automatically when the route changes.
+Files: frontend/src/components/ErrorBoundary.jsx (new), frontend/src/main.jsx,
+frontend/src/App.jsx
+Verify: `cd backend && .venv/bin/python -m pytest -q` -> 67 passed in 0.67s;
+`cd frontend && npm run build` -> built in 1.89s; `npx eslint` clean on all three
+files. Component tests for the boundary are queued for task 14.
 Commit: pending (recorded in the next entry)

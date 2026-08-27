@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { useAuthStore } from './store/authStore.js'
 import Layout from './components/Layout/Layout.jsx'
+import { RouteErrorBoundary } from './components/ErrorBoundary.jsx'
 import Login from './pages/Login.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import TalentGraph from './pages/TalentGraph.jsx'
@@ -13,14 +14,15 @@ import AdminDashboard from './pages/AdminDashboard.jsx'
 const ProtectedRoute = ({ children }) => {
     const { isAuthenticated } = useAuthStore()
     if (!isAuthenticated) return <Navigate to="/login" replace />
-    return <Layout>{children}</Layout>
+    // Boundary sits inside Layout so a page that throws keeps the nav usable.
+    return <Layout><RouteErrorBoundary>{children}</RouteErrorBoundary></Layout>
 }
 
 const AdminRoute = ({ children }) => {
     const { isAuthenticated, user } = useAuthStore()
     if (!isAuthenticated) return <Navigate to="/login" replace />
     if (user?.role !== 'admin') return <Navigate to="/dashboard" replace />
-    return <Layout>{children}</Layout>
+    return <Layout><RouteErrorBoundary>{children}</RouteErrorBoundary></Layout>
 }
 
 function App() {
