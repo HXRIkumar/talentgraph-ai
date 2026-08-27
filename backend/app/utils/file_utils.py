@@ -29,6 +29,27 @@ def get_file_extension(filename: str) -> str:
     return ext.lower().lstrip(".")
 
 
-def validate_pdf(filename: str) -> bool:
-    """Check if a filename has a PDF extension."""
-    return get_file_extension(filename) == "pdf"
+# Every PDF begins with this signature (PDF 1.7 §7.5.2). An extension and a
+# client-supplied Content-Type are both trivially forged, so the bytes decide.
+PDF_MAGIC = b"%PDF-"
+
+
+def validate_pdf(content: bytes) -> bool:
+    """Check that the file's own bytes identify it as a PDF.
+
+    The signature is required at offset 0. Readers tolerate leading junk, but
+    accepting it here would let any file smuggle a PDF header into its first
+    kilobyte and pass.
+
+    Args:
+        content: The uploaded file's bytes.
+
+    Returns:
+        True if the content starts with the PDF signature.
+    """
+    return content.startswith(PDF_MAGIC)
+
+
+def max_upload_bytes() -> int:
+    """Configured upload ceiling in bytes (`MAX_FILE_SIZE_MB`)."""
+    return settings.MAX_FILE_SIZE_MB * 1024 * 1024

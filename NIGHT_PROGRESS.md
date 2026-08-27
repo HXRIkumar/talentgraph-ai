@@ -120,4 +120,26 @@ backend/tests/test_component_score_persistence.py (new, 3 tests)
 Verify: `cd backend && .venv/bin/python -m pytest -q` -> 70 passed in 0.70s
 (67 + 3 new). Confirmed the new tests fail against the old code: stashing
 analysis_service.py gives 2 failed / 1 passed.
+Commit: e2860a8
+
+## Task 8 — Magic-byte upload validation — DONE
+Pass: 1
+What changed: `validate_pdf` checked only the filename extension. It now takes
+the uploaded bytes and requires the `%PDF-` signature at offset 0 (leading junk
+is rejected: allowing it would let any file smuggle a header into its first
+kilobyte). `resume_service.upload_resume` validates in order — declared type,
+then size against `max_upload_bytes()`, then the actual signature — so a rejected
+upload never reaches disk. `InvalidFileTypeError` now returns 415 Unsupported
+Media Type instead of 400 (the request is well-formed; the payload's media type
+is the problem); `FileTooLargeError` already returned 413. Both are declared in
+the route's OpenAPI `responses`, and the route description no longer hardcodes
+"10MB" as if it were fixed.
+Files: backend/app/utils/file_utils.py, backend/app/utils/exceptions.py,
+backend/app/services/resume_service.py, backend/app/routers/resume.py,
+backend/tests/test_upload_validation.py (new, 6 tests)
+Verify: `cd backend && .venv/bin/python -m pytest -q` -> 76 passed in 1.22s
+(70 + 6 new). Tests cover a renamed PNG declared as application/pdf (415), a
+non-PDF extension (415), an oversized real PDF (413), a valid PDF (201, written
+to disk), and the signature check in isolation. Every test points UPLOAD_DIR at
+a tmp directory, so nothing is written into `backend/uploads/`.
 Commit: pending (recorded in the next entry)

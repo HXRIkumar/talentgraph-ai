@@ -20,9 +20,15 @@ router = APIRouter()
     status_code=status.HTTP_201_CREATED,
     summary="Upload a resume PDF",
     description=(
-        "Upload a single PDF file (max 10MB). "
-        "The file is saved to the server and a database record is created."
+        "Upload a single PDF file. The file must be a real PDF — its contents "
+        "are checked against the `%PDF-` signature, not just its extension — and "
+        "must not exceed the configured size limit (`MAX_FILE_SIZE_MB`, 10MB by "
+        "default). It is then saved to the server and a database record created."
     ),
+    responses={
+        413: {"description": "File exceeds the configured size limit"},
+        415: {"description": "File is not a PDF (by extension, declared type, or signature)"},
+    },
 )
 async def upload_resume(
     file: UploadFile = File(

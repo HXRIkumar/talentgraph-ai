@@ -16,6 +16,7 @@ from app.utils.exceptions import (
     ResumeNotFoundError,
     UnauthorizedResumeAccess,
 )
+from app.utils.file_utils import max_upload_bytes, validate_pdf
 
 
 class ResumeService:
@@ -41,10 +42,11 @@ class ResumeService:
             The created Resume ORM instance.
 
         Raises:
-            InvalidFileTypeError: If file is not a PDF.
-            FileTooLargeError: If file exceeds MAX_FILE_SIZE_MB.
+            InvalidFileTypeError: 415, if the file is not a PDF by extension,
+                declared type, or its own magic bytes.
+            FileTooLargeError: 413, if the file exceeds MAX_FILE_SIZE_MB.
         """
-        # ── Validate file type ───────────────────────────────────────────
+        # ── Validate the declared type ───────────────────────────────────
         content_type = file.content_type or ""
         filename = file.filename or "resume.pdf"
 
@@ -53,9 +55,18 @@ class ResumeService:
 
         # ── Read and validate size ───────────────────────────────────────
         content = await file.read()
-        max_bytes = settings.MAX_FILE_SIZE_MB * 1024 * 1024
-        if len(content) > max_bytes:
+        if len(content) > max_upload_bytes():
             raise FileTooLargeError(max_mb=settings.MAX_FILE_SIZE_MB)
+
+        # ── Validate the actual bytes ────────────────────────────────────
+        # The extension and Content-Type above are both client-supplied; only
+        # the file signature says what this really is. Renaming an executable to
+        # .pdf used to be enough to get it written to disk.
+        if not validate_pdf(content):
+            raise InvalidFileTypeError(
+                detail="File is not a PDF — its contents do not start with the "
+                       "%PDF- signature, whatever the extension says."
+            )
 
         # ── Generate unique filename and save ────────────────────────────
         safe_original = filename.replace(" ", "_")

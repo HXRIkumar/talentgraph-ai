@@ -79,12 +79,16 @@ class UnauthorizedResumeAccess(HTTPException):
 
 
 class InvalidFileTypeError(HTTPException):
-    """400 — uploaded file is not a PDF."""
+    """415 — uploaded file is not a PDF.
 
-    def __init__(self):
+    Unsupported Media Type rather than Bad Request: the request itself is
+    well-formed, the payload's media type is the problem.
+    """
+
+    def __init__(self, detail: str = "Only PDF files are accepted. Please upload a .pdf file."):
         super().__init__(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Only PDF files are accepted. Please upload a .pdf file.",
+            status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+            detail=detail,
         )
 
 
