@@ -67,6 +67,24 @@ function RoleCard({ role }) {
     );
 }
 
+/**
+ * Why the server says it inferred no role, quoted rather than re-narrated.
+ *
+ * The backend distinguishes "no skills were supplied" from "skills were
+ * supplied and scored 0 readiness against all 82 roles" and ships the reason on
+ * `current_readiness.explainability.method`. This page used to hardcode "Add
+ * some skills above", which is the wrong story for the second case — and the
+ * second case is the one that reaches a user, because `load()` never fires
+ * without skills. The empty state has no more right to invent its explanation
+ * than a chart has to invent its numbers.
+ * @param {object} data trajectory payload
+ * @returns {string} the served reason, or a neutral fallback if it is absent
+ */
+export function noRoleMessage(data) {
+    return data?.current_readiness?.explainability?.method
+        || 'No current role could be inferred from these skills.';
+}
+
 export default function CareerTrajectory() {
     const { skills: initialSkills, latest, isDemo } = useLatestSkills();
     const [skills, setSkills] = useState(initialSkills);
@@ -111,8 +129,8 @@ export default function CareerTrajectory() {
             {data && !loading && !data.current_role && (
                 <EmptyState
                     icon={TrendingUp}
-                    title="No trajectory to show yet"
-                    message="Add some skills above (or upload a résumé) and we’ll infer a current role and ranked next roles — each with its interpretable readiness."
+                    title="No role to report"
+                    message={noRoleMessage(data)}
                 />
             )}
 

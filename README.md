@@ -242,7 +242,7 @@ Every score carries the explainability contract:
 - **Embeddings** — `all-MiniLM-L6-v2` (sentence-transformers), local CPU. Real vectors, real cosine similarities.
 - **Skill graph** — literal top-k of those cosine similarities (k=8, threshold 0.35): ~2,800 edges over 712 skills.
 - **`learn_probability`** — explicit weighted sum: `0.60·mean_cosine_to_held + 0.25·support_factor + 0.15·prerequisite_factor`.
-- **Role readiness** — interpretable weighted overlap vs a role's core skills (held = full credit, missing-but-adjacent = 0.4×, missing = gap). Readiness equals the sum of positive contributions.
+- **Role readiness** — interpretable weighted overlap vs a role's core skills (held = full credit, missing-but-adjacent = 0.4×, missing = gap). Readiness equals the sum of positive contributions. A role at 0.0 readiness — not one core skill held or adjacent — is never named as a "best-fit current role": skills that match nothing in the catalogue return no role and no trajectory, with the reason on the payload. Ranking zeros by title similarity, or by the order roles happen to sit in the JSON file, is not an inference.
 - **Skill extraction** — grounded: every reported skill appears verbatim in the résumé text; the content gate rejects non-résumé input.
 
 **Illustrative / synthetic (labelled as such in-app and in API provenance):**

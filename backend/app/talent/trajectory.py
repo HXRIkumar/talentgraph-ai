@@ -162,14 +162,25 @@ def _title_similarity(recent_title: str, role_title: str) -> float:
     return len(a & b) / len(a | b)
 
 
-def _empty_role() -> RoleReadiness:
-    """Honest zero-state when there are no skills to score (grounding)."""
+NO_SKILLS_METHOD = "no skills provided — nothing to score"
+NO_FIT_METHOD = (
+    "every role in the catalogue scored 0 readiness — not one core skill of any "
+    "role is held or adjacent to a held skill, so there is no best fit to report"
+)
+
+
+def _empty_role(method: str = NO_SKILLS_METHOD) -> RoleReadiness:
+    """Honest zero-state when there is no role to report (grounding).
+
+    Two ways to reach it, and the caller says which: no skills were supplied, or
+    skills were supplied and scored zero against every role.
+    """
     return RoleReadiness(
         role="", family="", readiness=0.0, horizon_months=0,
         present_core=[], adjacent_core=[], missing_core=[],
         explainability=decompose(
             value=0.0, label="No role inferred",
-            contributors=[], method="no skills provided — nothing to score",
+            contributors=[], method=method,
             data_provenance=store.roles_provenance(),
         ),
     )
@@ -191,8 +202,20 @@ def infer_current_role(held: list[str], recent_title: str | None = None) -> Role
         else:
             blend = rr.readiness
         scored.append((blend, rr))
-    scored.sort(key=lambda x: x[0], reverse=True)
-    return scored[0][1]
+
+    # A role with 0.0 readiness is not a fit and must never be named as one.
+    # readiness is 0.0 exactly when neither `present_core` nor `adjacent_core`
+    # holds a single entry — nothing about this person matched that role at all.
+    # Ranking those alongside the rest hands the answer to whatever breaks the
+    # tie: a title string the user typed, or, when every score is 0.0, the
+    # catalogue's array order. A baker's skills used to come back as "Backend
+    # Engineer, 0% match" purely because Backend Engineer is the first object in
+    # roles.json.
+    fits = [s for s in scored if s[1].readiness > 0.0]
+    if not fits:
+        return _empty_role(NO_FIT_METHOD)
+    fits.sort(key=lambda x: x[0], reverse=True)
+    return fits[0][1]
 
 
 def next_roles(held: list[str], recent_title: str | None = None, top_n: int = 5) -> TrajectoryResult:
