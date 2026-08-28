@@ -63,15 +63,22 @@ services:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-sra_user}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-smart_resume}
       REDIS_URL: redis://redis:6379/0
       ENVIRONMENT: production
-    # Every request now arrives via the nginx proxy, so without --proxy-headers
+    # Alembic is the single source of truth for the schema: migrate, then serve
+    # — the same order as the dev compose. Without this a fresh prod database
+    # has zero tables and every request 500s. `upgrade head` is a no-op on an
+    # already-current database, and && means a failed migration stops the
+    # container instead of serving against a half-built schema.
+    #
+    # Every request arrives via the nginx proxy, so without --proxy-headers
     # uvicorn sees the proxy's container IP as the client and the per-IP rate
     # limits become one shared bucket for the whole internet. forwarded-allow-ips
     # is wide because the proxy's IP is assigned by Docker at runtime; this is
     # safe only because the backend publishes no port — nothing outside the
     # compose network can reach it to spoof X-Forwarded-For.
     command: >
+      sh -c "alembic upgrade head &&
       uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1
-      --proxy-headers --forwarded-allow-ips="*"
+      --proxy-headers --forwarded-allow-ips='*'"
     volumes:
       - uploads_data:/app/uploads
     healthcheck:
