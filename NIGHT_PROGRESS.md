@@ -451,3 +451,40 @@ The numeric claims were re-derived from the committed artifacts, not taken on
 trust: 712 skills, 82 roles, 20 synthetic personas and 20 rendered PDFs all
 check out; the edge count and the resolution rate did not.
 Commit: c9e4ede
+
+## Task 17 — Honest operator metrics — DONE
+Pass: 2  Time: 06:43
+What changed: Two numbers, handled differently because they are different kinds
+of number.
+`conversion_rate` was `30.0,  # placeholder — expand later` — a literal invented
+figure served from an analytics endpoint. It is computable, so it is now
+computed: distinct owners of an analysed résumé over all registered users, one
+decimal, and 0.0 when there are no users rather than a guess. A conversion rate
+is meaningless without a definition, so the response carries
+`conversion_rate_basis` stating it in words, and the schema field descriptions
+say the same.
+The LLM cost genuinely cannot be computed here — no token usage is recorded —
+so it is labelled instead of faked. The rate moved out of the service into
+`settings.LLM_COST_PER_ANALYSIS_USD` (documented as an assumption, not a
+measurement), the payload gained `is_estimate: true` and a `basis` string
+spelling out the assumption and the arithmetic, and the operator console now
+shows an amber "Estimate" badge beside the figure and prints the basis under the
+table. Under TESTING the LLM is mocked and the basis says the cost is 0 because
+no calls are made.
+While in the same function: `overall_success_rate` summed
+`int(success_rate * runs / 100)` across agents — re-deriving a count from an
+already-rounded percentage, which silently loses runs. It now sums the raw
+counters.
+Files: backend/app/services/admin_service.py, backend/app/config.py,
+backend/app/schemas/analysis.py, frontend/src/pages/AdminDashboard.jsx,
+backend/tests/test_integration_api.py, RELEASE_NOTES.md
+Verify: `cd backend && .venv/bin/python -m pytest -q` -> 114 passed in 15.38s
+(113 + 1 new); `cd frontend && npm test` -> 24 passed; `npm run build` -> built
+in 2.42s; `npx eslint src` clean; `qa_provenance.py` -> OK. The new integration
+test registers a user, has them upload and analyse, and asserts the rate moves
+and equals the ratio recomputed independently from the database — so it would
+fail against any constant.
+Noted, not touched: `admin_service.py` carries five pre-existing unused imports
+(`datetime`, `timezone`, `UUID`, `extract`, `UserResponse`). They are ruff
+errors but predate this work.
+Commit: f982f7f
