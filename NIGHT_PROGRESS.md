@@ -168,4 +168,4 @@ upload limit, per-route keying (exhausting login does not lock out upload), and
 all three storage branches — TESTING, Redis reachable, Redis unreachable. The
 limiter stays disabled under TESTING so the suite is order-independent; the
 tests enable it explicitly and reset its storage around each case.
-Commit: da783a3
+Commit: 813989f
