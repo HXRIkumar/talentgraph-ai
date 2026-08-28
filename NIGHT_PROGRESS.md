@@ -716,3 +716,45 @@ Verify: `cd backend && .venv/bin/python -m pytest -q` -> 140 passed in 14.02s;
 `cd frontend && npm test` -> 29 passed in 4 files (24 + 5); `npm run build` ->
 built in 3.03s; `npx eslint src` clean.
 Commit: ea59828
+
+## Task 19 — Onwards (pass 5) — DONE
+Pass: 6  Time: 07:31
+What changed: Closed the gap left by pass 3's own fix, and swept the rest of the
+UI for the same defect class.
+
+Pass 3 found the pipeline metric shipping as "AI Confidence" and relabelled it.
+That fix had a backend test asserting `ai_confidence == 1.0` for a non-résumé
+with the reason written down — but nothing pinned the *label*, which was the
+actual defect. Extracted `buildKpis(analysis)` as a pure exported function,
+matching the pattern the earlier fixes established here (`buildRadarData` in
+ScoreRadar, `confidencePercent` in CareerPredictionRow), and tested the
+contract: the pipeline metric is never labelled a confidence, the fraction
+converts at the render boundary, and a measured 0 renders "0%" while an absent
+field renders "N/A".
+
+Verified the guard is not vacuous rather than assuming it: restoring the old
+label fails four of the five tests. A checker that can be green for the wrong
+reason is the failure mode this project keeps rediscovering.
+
+Swept the rest of the frontend for the absent-rendered-as-zero signature that
+produced both of tonight's findings — every `?? 0` and `Number(x) || 0` feeding
+a displayed value. Clean: `CareerTrajectory`'s `readiness ?? 0` and
+`WhyPanel`'s `value ?? 0` are defensive on fields the backend always emits
+(`trajectory.py:140` and `explain.py:107` both set them unconditionally, and
+`_empty_role()` sets an honest 0.0), and the remaining hits are counts, where
+zero is the true value. Left alone deliberately — a defensive `?? 0` on a
+guaranteed field claims nothing.
+
+Also audited every user-visible metric label against its source, which is what
+turned up the ScoreBreakdown bug in pass 4. The admin cards, operator console
+and AI Lab component labels all name the field they render.
+Files: frontend/src/pages/Analysis.jsx, frontend/src/pages/Analysis.test.jsx
+Verify: `cd backend && .venv/bin/python -m pytest -q` -> 140 passed in 9.39s;
+`qa_provenance.py` -> OK, 92 source files, 0 allowlist entries;
+`cd frontend && npm test` -> 34 passed in 5 files (29 + 5); `npm run build` ->
+built in 2.26s; `npx eslint src` clean.
+Stopping the task-19 loop here. Three passes tonight each found something real
+(R7's schema defaults, the mislabelled confidence, the zeroed component
+scores); the fourth sweep came back clean, which is the signal to stop rather
+than to keep looking.
+Commit: e8b76f2
