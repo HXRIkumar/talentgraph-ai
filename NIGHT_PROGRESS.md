@@ -262,3 +262,60 @@ docstring: `text[]` stored as JSON, and a `to_char` shim registered as a Python
 function that implements only the one format the service uses and raises on
 anything else.
 Commit: 95c9f82
+
+## Task 13 — THE BIG ONE: provenance enforcement in CI — DONE
+Pass: 2  Time: 06:26
+What changed: Added `backend/scripts/qa_provenance.py`, a required CI job that
+reads the frontend source and fails the build when a displayed number cannot be
+traced to the API payload. It builds on the existing `scripts/qa_*.py` family
+but is deliberately static: the Playwright harnesses need the whole stack up, so
+they cannot gate a push, and this one is pure stdlib and runs in seconds.
+
+Four rules, each named after a shape fabrication actually took in this repo:
+  R1 fabricated-arithmetic  — a displayed value adds/subtracts a constant.
+                              Scaling (`* 100`) and clamps (`Math.min(x, 100)`)
+                              are exempt and tested as exempt: task 2's fix is a
+                              unit conversion, and a bound is not a value.
+  R2 fabricated-fallback    — a non-zero constant stands in for missing data
+                              (`?? 60`, `: 50`). Falling back to 0 or to a
+                              string is honest; 60 is a claim.
+  R3 hardcoded-unit-literal — a `%` or `ms` number written into rendered text.
+  R4 timer-driven-progress  — a timer increments a counter and feeds it to a
+                              state setter. Polling that stores *fetched* data
+                              on a timer is not flagged, and that distinction is
+                              tested — otherwise the rule would ban polling.
+
+`tests/test_provenance.py` (16 tests) pins the checker against the code that
+actually shipped, pasted out of the two pre-fix revisions, so the claim "it
+would have caught them" is verified rather than asserted. Run against those two
+historical files in full it reports 8 violations in the radar (3x R1, 5x R2)
+and 1 in AI Lab (R4). Against the current tree: clean, 33 files.
+
+It immediately found a third fabrication nobody had listed: `AdminDashboard.jsx`
+plotted `count: item.count || 1`, inventing a tally of 1 for any row without
+one — a bar reading "one résumé is missing this section" that no analysis
+produced. Rows with no numeric count are now dropped instead of drawn.
+
+Adversarial grounding: added a `keyword_stuffed` fixture — a wall of technology
+names and buzzwords with no sections, dates or contact details, the oldest ATS
+trick — asserted to produce `insufficient_content`, zero skills, zero scores,
+no adjacency and no trajectory. The blank and non-résumé cases already existed;
+all three now sit together. The new case also asserts >100 words, so it is
+provably rejected for having no structure rather than for being short.
+
+CI: new `provenance` job, and `docker-build` now needs it, which is how a job is
+made required in this workflow.
+Files: backend/scripts/qa_provenance.py (new),
+backend/tests/test_provenance.py (new, 16 tests), backend/tests/qa_fixtures.py,
+backend/tests/test_grounding.py, frontend/src/pages/AdminDashboard.jsx,
+.github/workflows/ci.yml, README.md
+Verify: `cd backend && .venv/bin/python -m pytest -q` -> 112 passed in 7.76s
+(95 + 16 provenance + 1 grounding); `.venv/bin/python scripts/qa_provenance.py`
+-> PROVENANCE OK, exit 0; `cd frontend && npm run build` -> built in 2.38s;
+ruff clean on the new Python, eslint on AdminDashboard.jsx shows only its
+pre-existing unused-variable warning.
+Honest limits, stated in the script's own docstring: this is a syntactic check,
+not a proof. It reasons about four shapes and will not catch fabrication that
+takes a fifth. It is a regression test for a class of bug, and it is paired
+with the grounding harness, which guards the other end of the pipe.
+Commit: db8e39c
