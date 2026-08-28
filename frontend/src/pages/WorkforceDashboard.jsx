@@ -123,7 +123,15 @@ export default function WorkforceDashboard() {
 
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                         <StatCard label="Headcount" value={agg.headcount} />
-                        <StatCard label="Promotion-ready" value={agg.promotion_ready?.count ?? 0} sub="top next-role readiness ≥ 70%" />
+                        <StatCard
+                            label="Promotion-ready"
+                            value={agg.promotion_ready?.count ?? 0}
+                            sub={
+                                agg.promotion_ready?.threshold_pct != null
+                                    ? `top next-role readiness ≥ ${agg.promotion_ready.threshold_pct}%`
+                                    : 'top next-role readiness above the configured threshold'
+                            }
+                        />
                         <StatCard label="Distinct skills" value={Object.keys(agg.skill_distribution || {}).length} />
                         <StatCard label="Target roles" value={(agg.target_roles || []).length} />
                     </div>

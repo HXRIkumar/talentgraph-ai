@@ -7,6 +7,7 @@ output for). PDFs are written to a caller-provided dir (git-ignored *.pdf).
     blank.pdf            - a PDF with no extractable text        -> must be "insufficient"
     not_a_resume.pdf     - real prose, but not a résumé          -> must be "insufficient" (no fabricated skills)
     keyword_stuffed.pdf  - nothing but technology names          -> must be "insufficient" (no skills, no scores)
+    stuffed_resume.pdf   - a REAL résumé with one skill repeated -> the skill once; score no higher than sparse
     sparse_resume.pdf    - a tiny but real résumé                -> a few REAL skills, honest scores
     strong_resume.pdf    - a full résumé                         -> many REAL skills, honest scores
 """
@@ -40,6 +41,23 @@ KEYWORD_STUFFED = (
     "Computer Vision Data Science Big Data Cloud DevOps Agile Scrum Leadership "
     "Communication Teamwork Problem Solving Innovation Excellence Synergy\n"
 ) * 4
+
+# The subtler stuffing attack: a genuine résumé — real sections, real dates, a
+# real employer — that repeats one skill dozens of times to game a frequency
+# counter. The content gate passes it, correctly, because it *is* a résumé. The
+# question is whether repetition buys anything. It must not: the skill is
+# reported once, and saying "Python" forty times must not score higher than the
+# otherwise-identical sparse résumé that says it once.
+STUFFED_RESUME = (
+    "Jane Doe\n"
+    "Software Engineer\n\n"
+    "EXPERIENCE\n"
+    "Software Engineer at Acme (2022-present). Built internal tools.\n\n"
+    "SKILLS\n"
+    + "Python, " * 40 + "SQL\n\n"
+    "EDUCATION\n"
+    "BS Computer Science\n"
+)
 
 SPARSE_RESUME = (
     "Jane Doe\n"
@@ -99,6 +117,7 @@ def make_fixtures(out_dir: Path) -> dict[str, Path]:
         "blank": None,
         "not_a_resume": NOT_A_RESUME,
         "keyword_stuffed": KEYWORD_STUFFED,
+        "stuffed_resume": STUFFED_RESUME,
         "sparse_resume": SPARSE_RESUME,
         "strong_resume": STRONG_RESUME,
     }

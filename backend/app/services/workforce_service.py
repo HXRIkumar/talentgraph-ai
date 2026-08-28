@@ -123,7 +123,14 @@ def aggregate(profiles: list[dict], target_roles: Optional[list[str]] = None) ->
         "skill_distribution": dict(counter),
         "top_skill_gaps": top_gaps,
         "mobility_candidates": mobility,
-        "promotion_ready": {"count": len(promotion), "people": promotion},
+        # The threshold travels with the count: the UI used to label this
+        # "readiness >= 70%" from a hardcoded string, which was correct only for
+        # as long as nobody changed PROMOTION_THRESHOLD.
+        "promotion_ready": {
+            "count": len(promotion),
+            "people": promotion,
+            "threshold_pct": round(PROMOTION_THRESHOLD * 100),
+        },
         "role_potential": role_potential,
         "people": [
             {"name": p["name"], "current_role": p["current_role"],

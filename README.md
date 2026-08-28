@@ -20,13 +20,14 @@ So TalentGraph AI has a **content-sufficiency gate** and **evidence-grounded ext
 - Every extracted skill must be **provably present in the résumé text**; ambiguous single-token matches (`C`, `R`, `Go`) are dropped unless corroborated.
 - Every number shown is either computed by a documented, interpretable function, or **clearly labelled illustrative / synthetic**. Provenance travels with every response.
 
-This is verified by an **adversarial QA harness** (`blank` / `not_a_resume` / `keyword_stuffed` / `sparse_resume` / `strong_resume`) that runs the real pipeline end-to-end — see [`backend/tests/test_grounding.py`](backend/tests/test_grounding.py).
+This is verified by an **adversarial QA harness** (`blank` / `not_a_resume` / `keyword_stuffed` / `stuffed_resume` / `sparse_resume` / `strong_resume`) that runs the real pipeline end-to-end — see [`backend/tests/test_grounding.py`](backend/tests/test_grounding.py).
 
 | Upload | What it returns |
 |---|---|
 | blank PDF | `insufficient_content` · 0 skills · 0 scores |
 | a recipe (non-résumé) | `insufficient_content` · 0 skills (no `C`/`Go`/`R` false positives) |
 | pure keyword stuffing | `insufficient_content` · 0 skills · 0 scores — a wall of technology names is not a person |
+| a real résumé repeating one skill 40× | the skill **once**, and no higher a score than the same résumé saying it once |
 | a sparse résumé | the real skills it contains (`Python`, `SQL`), honest scores |
 | a full résumé | the full grounded skill set + trajectory + adjacency |
 
@@ -41,9 +42,10 @@ It exists because the claim above was, for a while, not true. The score radar
 computed its axes as arithmetic on two unrelated scores (`resume_score + 5`,
 `ats_score - 5`) and fell back to 50/45/40/55/60 when the payload was empty, and
 the AI Lab marched a `setInterval` across five agents that had not reported
-anything. Both passed review. Both shipped. The gate flags four shapes —
+anything. Both passed review. Both shipped. The gate flags five shapes —
 constant arithmetic on a displayed value, non-zero fallbacks, hardcoded `%`/`ms`
-literals in rendered text, and timer-driven progress — and
+literals in rendered text, timer-driven progress, and numeric literals passed to
+value-bearing JSX props — and
 [`backend/tests/test_provenance.py`](backend/tests/test_provenance.py) pins it
 against the exact code that shipped, so the check is known to catch the bugs
 that motivated it rather than merely claimed to.

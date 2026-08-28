@@ -180,3 +180,35 @@ def test_stripping_comments_preserves_line_numbers():
     stripped = prov._strip_comments(src)
     assert len(stripped.splitlines()) == len(src.splitlines())
     assert prov._check_value_expressions("x.jsx", stripped)[0].line == 3
+
+# ─── R5: numeric literals in value props ─────────────────────────────────────
+
+def test_a_hardcoded_value_prop_is_caught():
+    """The shape the radar would have taken if it had been a component."""
+    assert _rules(prov._check_value_props("x.jsx", "<ScoreCard value={82} />")) == {"R5"}
+    assert _rules(prov._check_value_props("x.jsx", "<Bar percent={40} />")) == {"R5"}
+
+
+def test_a_sourced_value_prop_passes():
+    src = "<ScoreCard value={stats?.total_users ?? 0} />"
+    assert prov._check_value_props("x.jsx", src) == []
+
+
+def test_a_zero_value_prop_is_honest():
+    assert prov._check_value_props("x.jsx", "<ScoreCard value={0} />") == []
+
+
+def test_layout_dimensions_are_not_claims():
+    """`width` is a data-driven CSS percentage as an object key and a pixel
+    dimension as a JSX prop. R5 must not confuse the two, or every chart axis
+    in the app becomes a fabrication."""
+    assert prov._check_value_props("x.jsx", "<YAxis width={110} />") == []
+    assert prov._check_value_props("x.jsx", "<ResponsiveContainer height={280} />") == []
+    # ...but the object-key form is still checked by R2.
+    assert _rules(prov._check_value_expressions("x.jsx", "{ width: 110 }")) == {"R2"}
+
+
+def test_a_unit_literal_in_a_jsx_expression_is_caught():
+    """{'35%'} renders exactly like >35%< and used to slip past."""
+    assert _rules(prov._check_unit_literals("x.jsx", "<span>{'35%'}</span>")) == {"R3"}
+    assert prov._check_unit_literals("x.jsx", "<span>{`${pct}%`}</span>") == []

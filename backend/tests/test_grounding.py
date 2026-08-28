@@ -94,6 +94,44 @@ def test_strong_resume_skills_are_grounded(fixtures):
         assert skill.lower() in raw_lower, f"{skill} not in résumé text"
 
 
+def test_repetition_buys_nothing(fixtures):
+    """A real résumé that says "Python" forty times must not out-score the
+    otherwise-identical one that says it once.
+
+    This is the stuffing attack the content gate cannot catch, because the
+    document genuinely is a résumé. The defence has to be that frequency is not
+    an input to the score and that the skill list is a set.
+    """
+    stuffed = _analyze(fixtures["stuffed_resume"])
+    sparse = _analyze(fixtures["sparse_resume"])
+
+    assert stuffed["content_status"] == STATUS_OK
+    # Reported once, not forty times.
+    assert stuffed["present_skills"] == sorted(set(stuffed["present_skills"]))
+    assert set(stuffed["present_skills"]) == {"Python", "SQL"}
+    # And it wins nothing for the repetition.
+    assert stuffed["resume_score"] <= sparse["resume_score"]
+    assert stuffed["ats_score"] <= sparse["ats_score"]
+
+
+def test_the_same_resume_analyses_the_same_way_twice(fixtures):
+    """No randomness anywhere in the scoring path.
+
+    The v1 UI generated skill proficiency with `65 + Math.random() * 30`. This
+    asserts the other end: two runs over the same bytes agree exactly, so any
+    number a user sees is a property of their résumé and not of when they
+    clicked.
+    """
+    first = _analyze(fixtures["strong_resume"])
+    second = _analyze(fixtures["strong_resume"])
+
+    assert first["present_skills"] == second["present_skills"]
+    assert first["resume_score"] == second["resume_score"]
+    assert first["ats_score"] == second["ats_score"]
+    assert first["adjacency"] == second["adjacency"]
+    assert first["trajectory"]["next_roles"] == second["trajectory"]["next_roles"]
+
+
 # ─── Unit-level guards ────────────────────────────────────────────────────────
 
 def test_assess_content_classifies():

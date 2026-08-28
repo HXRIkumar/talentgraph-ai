@@ -37,6 +37,20 @@ def test_aggregate_counts_and_evidence():
     assert sum(agg["skill_distribution"].values()) == total_occurrences
 
 
+def test_promotion_ready_ships_the_threshold_it_used():
+    """The UI labels this count "readiness >= N%". N has to come from the same
+    place the count does, or the label is true only until someone retunes
+    PROMOTION_THRESHOLD."""
+    profiles = wf.build_profiles_from_skillsets(wf.load_sample_profiles())
+    agg = wf.aggregate(profiles)
+    ready = agg["promotion_ready"]
+
+    assert ready["threshold_pct"] == round(wf.PROMOTION_THRESHOLD * 100)
+    assert ready["count"] == len(ready["people"])
+    for person in ready["people"]:
+        assert person["readiness"] * 100 >= ready["threshold_pct"]
+
+
 def test_target_role_focuses_mobility():
     profiles = wf.build_profiles_from_skillsets(wf.load_sample_profiles())
     agg = wf.aggregate(profiles, target_roles=["DevOps Engineer"])

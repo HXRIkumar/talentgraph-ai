@@ -48,6 +48,13 @@ THE FOUR RULES
       to a state setter — i.e. progress is a function of elapsed time rather
       than of work reported by the server. Polling that stores *fetched* data on
       a timer is fine and is not flagged.
+
+  R5 hardcoded-value-prop
+      A numeric literal is passed straight to a value-bearing JSX prop:
+      `<ScoreCard value={82} />`, `<ReadinessBar value={0.7} />`. Same claim as
+      R2, made through a prop instead of an object key — the shape the radar
+      would have taken if it had been a component from the start. Zero is
+      allowed, for the same reason it is allowed in R2.
 """
 
 from __future__ import annotations
@@ -171,9 +178,12 @@ def _check_value_expressions(rel: str, source: str) -> list[Violation]:
                 f"{match.group('key')}: {expr}",
             ))
 
+        # `{ value: 50 }` on one line leaves a trailing brace on the captured
+        # expression; strip closers before asking "is this just a number?".
+        bare = expr.rstrip(" \t,;)}]")
         fallbacks = [float(n) for n in _NONZERO_FALLBACK.findall(probe)]
         if any(n != 0 for n in fallbacks) or (
-            _BARE_NUMBER.match(expr) and float(expr) != 0
+            _BARE_NUMBER.match(bare) and float(bare) != 0
         ):
             out.append(Violation(
                 rel, lineno, "R2", "fabricated-fallback",
@@ -184,21 +194,48 @@ def _check_value_expressions(rel: str, source: str) -> list[Violation]:
 
 # ─── R3: unit literals in rendered text ──────────────────────────────────────
 
-# Text between JSX tags, or a quoted string, carrying a number with a unit.
+# Text between JSX tags, carrying a number with a unit.
 _JSX_TEXT = re.compile(r">(?P<text>[^<>{}]*\d[^<>{}]*)<")
+# A string literal inside a JSX expression container: {'35%'} / {"120 ms"}.
+_JSX_STRING_EXPR = re.compile(r"\{\s*(?P<q>['\"])(?P<text>[^'\"]*\d[^'\"]*)(?P=q)\s*\}")
 _UNIT_LITERAL = re.compile(r"(?<![\w.$])\d+(?:\.\d+)?\s*(?:%|ms\b)")
 
 
 def _check_unit_literals(rel: str, source: str) -> list[Violation]:
     out: list[Violation] = []
     for lineno, raw in enumerate(source.splitlines(), start=1):
-        for text_match in _JSX_TEXT.finditer(raw):
-            text = text_match.group("text")
-            hit = _UNIT_LITERAL.search(text)
-            if hit:
-                out.append(Violation(
-                    rel, lineno, "R3", "hardcoded-unit-literal", text.strip(),
-                ))
+        for pattern in (_JSX_TEXT, _JSX_STRING_EXPR):
+            for text_match in pattern.finditer(raw):
+                text = text_match.group("text")
+                if _UNIT_LITERAL.search(text):
+                    out.append(Violation(
+                        rel, lineno, "R3", "hardcoded-unit-literal", text.strip(),
+                    ))
+    return out
+
+
+# ─── R5: numeric literals passed to value-bearing JSX props ──────────────────
+
+# `width` is deliberately absent: as an object key it is a CSS percentage driven
+# by data (`style={{ width: `${pct}%` }}`), but as a JSX prop it is a layout
+# dimension in pixels — `<YAxis width={110} />` claims nothing about anyone.
+VALUE_PROPS = tuple(k for k in VALUE_KEYS if k != "width")
+
+_VALUE_PROP_LITERAL = re.compile(
+    r"\b(?P<prop>" + "|".join(VALUE_PROPS) + r")\s*=\s*\{\s*(?P<num>\d+(?:\.\d+)?)\s*\}",
+    re.IGNORECASE,
+)
+
+
+def _check_value_props(rel: str, source: str) -> list[Violation]:
+    out: list[Violation] = []
+    for lineno, raw in enumerate(source.splitlines(), start=1):
+        for hit in _VALUE_PROP_LITERAL.finditer(raw):
+            if float(hit.group("num")) == 0:
+                continue
+            out.append(Violation(
+                rel, lineno, "R5", "hardcoded-value-prop", hit.group(0),
+            ))
     return out
 
 
@@ -252,6 +289,7 @@ def scan() -> list[Violation]:
         violations += _check_value_expressions(rel, source)
         violations += _check_unit_literals(rel, source)
         violations += _check_timer_progress(rel, source)
+        violations += _check_value_props(rel, source)
     return [v for v in violations if not _allowed(v)]
 
 
