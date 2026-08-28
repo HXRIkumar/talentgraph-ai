@@ -5,6 +5,15 @@
 
 > Supersedes optimistic prior "done" claims. Everything below marked [V] was observed this session.
 
+> **Superseded in part (overnight pass, 2026-08-28).** This document is a
+> snapshot of 2026-06-28 and is not maintained. Two things it did not catch:
+> the Score Radar was still computing its axes as arithmetic on unrelated
+> scores, and the AI Lab was still animating a fabricated pipeline. Both are
+> fixed, and the class is now blocked in CI by
+> `backend/scripts/qa_provenance.py`. The suite is 113 backend tests and 24
+> frontend component tests, not the 57 quoted below. See `NIGHT_PROGRESS.md`
+> for what the overnight pass changed and what it could not verify.
+
 ## Stack — RUNNING [V]
 `docker compose ps`: backend :8000 (healthy, `db_connected:true`), frontend :5173, postgres :5434, redis :6381 — all up. Seed users exist (`admin@talentgraph.ai/Admin123!`). Git HEAD `3365fd4`; working tree had only `skill_graph.json` (seed-regenerated) + the recovery docs untracked.
 

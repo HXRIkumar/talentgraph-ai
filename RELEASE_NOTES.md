@@ -5,7 +5,8 @@
 An explainable talent-intelligence platform: upload a résumé → grounded skill profile, embedding-based skill graph, adjacent skills, career trajectories, and a transparent "why" behind every score. Multi-agent (LangGraph) pipeline. Consumer app + single operator console.
 
 ### Highlights
-- **Grounded & honest by design.** Blank / non-résumé uploads return an honest `insufficient_content` state — zero skills, zero scores — instead of fabricating. Every extracted skill is provably present in the résumé text. Verified end-to-end in the browser and via an adversarial harness (blank / not_a_resume / sparse / strong).
+- **Grounded & honest by design.** Blank / non-résumé / keyword-stuffed uploads return an honest `insufficient_content` state — zero skills, zero scores — instead of fabricating. Every extracted skill is provably present in the résumé text. Verified end-to-end in the browser and via an adversarial harness (blank / not_a_resume / keyword_stuffed / sparse / strong).
+- **The honesty claim is enforced, not asserted.** `backend/scripts/qa_provenance.py` is a required CI job that reads the frontend source and fails the build when a UI surface renders a number with no traceable source in the API payload. It exists because the claim was, for a while, false — see below.
 - **Adjacent Skill Intelligence** — MiniLM cosine skill graph; documented `learn_probability`.
 - **Career Trajectory** — interpretable readiness + labelled horizon heuristic.
 - **Per-score explainability** — value, weighted contributors with evidence, method, grounded rationale (LLM guarded against inventing factors), provenance.
@@ -17,20 +18,29 @@ An explainable talent-intelligence platform: upload a résumé → grounded skil
 ### Fixed in the recovery pass
 - Resolved the `framer-motion` runtime import failure (all routes render — verified headless).
 - Admin/operator analytics no longer read stale field names → live KPIs + populated score distribution.
-- AI Lab de-fabricated: real per-agent timings + real component metrics (was a fake animation + hardcoded numbers).
+- AI Lab decision metrics de-fabricated: real ATS component scores replaced the hardcoded 35/25/20/10/10.
 - **Alembic is now the single schema source** — fixed a duplicate-index migration crash that broke a clean-clone `alembic upgrade head`; compose migrates then serves.
 - Case-sensitivity import fix (`EmptyState` under `UI/`); package-lock renamed `talentgraph-ai-frontend`; CPU-only torch; Docker host-port remaps (pg 5434, redis 6381).
 
+### Fixed in the overnight pass (2026-08-28)
+The two panels the recovery pass believed it had fixed, and had not:
+- **Score Radar** now reads the real ATS `component_scores` and renders an explicit empty state when they are absent. It previously computed its axes as arithmetic on two unrelated scores (`resume_score + 5`, `ats_score - 5`, `resume_score - 10`) with fallbacks of 50/45/40/55/60, including an "Education" axis with no source at all.
+- **AI Lab pipeline** no longer runs a `setInterval` that marches five hardcoded labels across the screen and marks agents "Completed" that have reported nothing. While a run is in flight the UI says so and claims no per-step completion; the real per-agent timings appear when the audit log does.
+Also: refresh tokens can no longer authenticate as access tokens; one `SECRET_KEY` source with a production startup guard; PDF uploads validated by signature with explicit 413/415; per-IP rate limits on login and upload; the five per-component score columns are persisted from real data instead of two no-op loops writing zeros; React error boundaries; integration tests through the real HTTP stack against a real database; and frontend component tests.
+
 ### Data & methodology (honest)
-Real/computed: MiniLM embeddings, cosine skill graph, interpretable scores, evidence-grounded extraction. Illustrative/labelled: the 712-skill / 82-role ontology (ESCO/O*NET-inspired, not proprietary-trained), horizon heuristic, 20 synthetic demo résumés. No fabricated data, no fake metrics.
+Real/computed: MiniLM embeddings, cosine skill graph, interpretable scores, evidence-grounded extraction. Illustrative/labelled: the 712-skill / 82-role ontology (ESCO/O*NET-inspired, not proprietary-trained), horizon heuristic, 20 synthetic demo résumés.
 
 ### Known limitations
-- New talent graph-nodes report "–" for per-agent timing (not instrumented).
+- New talent graph-nodes report "—" for per-agent timing (not instrumented).
 - LLM cost is an estimate + observability, not an enforced spend cap.
-- Not deployed; recovery commits are local until the human pushes.
+- `/admin/analytics` still returns a hardcoded `conversion_rate` of 30.0. It is a placeholder, not a measurement.
+- Not deployed; commits are local until the human pushes.
 
 ### Run locally
 `cp .env.example .env` → `docker compose up --build` → `make seed`. App at http://localhost:5173 (admin@talentgraph.ai / Admin123!). See README.md.
 
 ### Verification
-57 backend tests pass; adversarial grounding harness green; Playwright headless renders all 8 routes clean; grounding + admin + AI Lab + operator console verified in the browser (screenshots).
+113 backend tests and 24 frontend component tests pass; the adversarial grounding harness and the provenance gate are green; Playwright headless renders all 8 routes clean; grounding + admin + AI Lab + operator console verified in the browser (screenshots).
+
+The browser verification above dates from the recovery pass. The overnight pass had no Docker daemon available, so its changes were verified by the test suites, the provenance gate, `npm run build` and static parsing of the compose and CI files — not against a running stack. Anything that needs Postgres or a live container is called out in `NIGHT_PROGRESS.md`.
