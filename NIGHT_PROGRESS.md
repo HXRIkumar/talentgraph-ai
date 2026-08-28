@@ -488,3 +488,30 @@ Noted, not touched: `admin_service.py` carries five pre-existing unused imports
 (`datetime`, `timezone`, `UUID`, `extract`, `UserResponse`). They are ruff
 errors but predate this work.
 Commit: f982f7f
+
+## Task 18 — /analysis/run returns the wrong status — DONE
+Pass: 2  Time: 06:45
+What changed: Took the 200 branch, as the queue recommends. The endpoint
+answered `202 Accepted` and documented "the pipeline runs as a background task;
+this endpoint returns immediately" — but a `BackgroundTasks` was injected and
+never used, and `service.analyze` was awaited inline, so the response was only
+written after the work had finished. It now returns 200 with the completed
+record, the unused `BackgroundTasks` and its import are gone, and the OpenAPI
+description states plainly that the call is synchronous and holds the request
+open. It also records what the endpoint used to claim, so anyone who wrote a
+poller against the 202 can see why it never observed a transition. Added 403 and
+404 to the documented responses, which the service already raised.
+The axios timeout mattered here: the client's 30s default would have failed a
+request the server was still serving. `runAnalysis` now passes 120s for this one
+call, matching `proxy_read_timeout 120s` in `frontend/nginx.conf`, so the
+browser and the proxy give up at the same moment.
+`CODEBASE_MAP.md` said `(202)`; corrected. `scripts/qa_e2e.py` already accepted
+200, so it needed no change.
+Files: backend/app/routers/analysis.py, frontend/src/api/analysis.js,
+backend/tests/test_integration_api.py, CODEBASE_MAP.md
+Verify: `cd backend && .venv/bin/python -m pytest -q` -> 114 passed in 19.18s;
+`cd frontend && npm test` -> 24 passed; `npm run build` -> built in 5.42s;
+`npx eslint src` clean; ruff clean on the router; `qa_provenance.py` -> OK. The
+two integration tests that exercise `/analysis/run` were tightened from
+`in (200, 202)` to `== 200`.
+Commit: 5021c62
