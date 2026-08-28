@@ -197,3 +197,23 @@ Docker is not running on this machine, so `nginx -t` could not be run; the
 compose file was parsed with PyYAML and the CSP line checked for balanced
 quotes and terminator.
 Commit: c4ddf08
+
+## Task 11 — Prod migrations — DONE
+Pass: 2  Time: 06:48
+What changed: `docker-compose.prod.yml` had no migration step, so a fresh
+production database started with zero tables and every request 500'd. The
+backend command is now `sh -c "alembic upgrade head && uvicorn ..."`, the same
+order as the dev compose. `&&` rather than `;` on purpose: a failed migration
+should stop the container, not serve against a half-built schema. `upgrade head`
+is a no-op once the database is current, so restarts are safe. No migration file
+was touched — 001 and 002 are untouched and this adds no revision.
+Files: docker-compose.prod.yml
+Verify: `cd backend && .venv/bin/python -m pytest -q` -> 83 passed in 3.55s.
+The command itself was verified rather than eyeballed: PyYAML parse + `shlex`
+split gives argv `['sh', '-c', "alembic upgrade head && uvicorn app.main:app
+--host 0.0.0.0 --port 8000 --workers 1 --proxy-headers --forwarded-allow-ips=
+'*'"]`, and `sh -n` accepts the inner script. Docker is not running on this
+machine, so the migration could not be executed end to end against a real
+container; `alembic/env.py` already sets the URL from `settings.DATABASE_URL`,
+which compose injects.
+Commit: 4d20e00
