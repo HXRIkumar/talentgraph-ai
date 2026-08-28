@@ -668,4 +668,4 @@ built in 3.06s; `npx eslint src` clean; ruff clean on all touched files;
 `ci.yml` parses under yaml.safe_load.
 No migration touched: the `ai_confidence` column comment is model-level and
 appears in no applied revision (001 declares the column without one).
-Commit: <pending>
+Commit: 0748b77
