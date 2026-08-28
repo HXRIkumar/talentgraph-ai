@@ -6,11 +6,20 @@ predictions with confidence, match percentage, and growth path.
 """
 
 import logging
+import re
 from typing import Any
 
 from app.agents.base_agent import BaseAgent
 
 logger = logging.getLogger(__name__)
+
+_WORD_RE = re.compile(r"[a-z0-9+#]+")
+
+
+def _words(text: str) -> list[str]:
+    """Lowercase word tokens. Punctuation is a separator, so "Product Manager
+    (Technical)" yields three words and none of them carry a bracket."""
+    return _WORD_RE.findall(text.lower())
 
 # ─── Career → Required Skills Mapping (22 roles) ────────────────────────────
 
@@ -189,7 +198,13 @@ class CareerPredictionAgent(BaseAgent):
         career_scores.sort(key=lambda x: (-x["confidence"], -x["match_percentage"]))
 
         # ── Top 3 predictions ────────────────────────────────────────────
-        top_3 = career_scores[:3]
+        # A role with no matching skill is not a prediction. Taking [:3]
+        # unconditionally meant that when nothing matched — a résumé from
+        # outside this map's 22 tech roles — the top three were decided by
+        # CAREER_SKILL_MAP's insertion order and whatever noise the
+        # experience term picked up, and shipped with `matching_skills: []`.
+        # A pastry chef's résumé came back "AI Research Engineer".
+        top_3 = [c for c in career_scores if c["matching_skills"]][:3]
 
         # ── Career growth path ───────────────────────────────────────────
         growth_path = self._compute_growth_path(top_3, present_skills)
@@ -238,10 +253,16 @@ class CareerPredictionAgent(BaseAgent):
         # Base: skill overlap
         skill_score = (match_pct / 100) * 0.70
 
-        # Experience relevance: check if role keywords appear in experience
-        role_words = role.lower().split()
-        exp_lower = experience_text.lower()
-        role_mention_count = sum(1 for w in role_words if w in exp_lower)
+        # Experience relevance: does the experience text actually name the role?
+        # Matched as whole words, never as substrings. `"ai" in exp_lower` is
+        # true for "daily" and "trained", which is how a pastry chef's résumé
+        # earned 0.07 confidence for "AI Research Engineer" — the substring
+        # search found a role the document never mentions. Same lesson the
+        # provenance checker learned about `conversion_rate` containing
+        # "version", here in the number a user is shown.
+        role_words = _words(role)
+        exp_words = set(_words(experience_text))
+        role_mention_count = sum(1 for w in role_words if w in exp_words)
         exp_score = min(role_mention_count / max(len(role_words), 1), 1.0) * 0.20
 
         # Threshold bonus: having >= 5 matching skills shows depth
