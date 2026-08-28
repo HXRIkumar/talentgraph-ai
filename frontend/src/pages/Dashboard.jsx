@@ -88,12 +88,18 @@ export default function Dashboard() {
 
     // ── REAL data (no fabrication) ───────────────────────────────────────────
     const comp = cp.component_scores || {};
+    // Only the components the payload actually carries. `pctOf(undefined, 25)`
+    // is 0, so mapping over every known key turned a component the analysis
+    // never recorded into a measured zero — while ScoreRadar, on this page and
+    // from this same object, correctly declines to plot it.
     const scoreBreakdown = hasResult
-        ? Object.keys(COMPONENT_MAX).map((k) => ({
-            label: k.charAt(0).toUpperCase() + k.slice(1),
-            value: pctOf(comp[k], COMPONENT_MAX[k]),
-            color: COMPONENT_COLOR[k],
-        }))
+        ? Object.keys(COMPONENT_MAX)
+            .filter((k) => comp[k] != null)
+            .map((k) => ({
+                label: k.charAt(0).toUpperCase() + k.slice(1),
+                value: pctOf(comp[k], COMPONENT_MAX[k]),
+                color: COMPONENT_COLOR[k],
+            }))
         : [];
     const presentSkills = hasResult ? (latest?.present_skills ?? []) : [];
     const missingSkills = hasResult ? (latest?.missing_skills ?? []) : [];

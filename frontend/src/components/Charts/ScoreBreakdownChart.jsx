@@ -1,24 +1,38 @@
 /**
- * Score breakdown component — 5 horizontal progress bars.
+ * Score breakdown component — one horizontal progress bar per component score.
  *
- * Displays: Objectives, Skills, Projects, Formatting, Experience scores.
+ * Displays whichever of Objectives, Skills, Projects, Formatting and Experience
+ * the payload actually carries. It used to fall back to all five at 0%, which
+ * reads as "you scored zero on every dimension" rather than "we have no
+ * component scores" — the same claim the radar was fixed to stop making, in the
+ * component sitting next to it on the same page and reading the same object.
+ * Absent data now renders an explicit empty state, matching ScoreRadar.
  *
  * @param {{ scores: { label: string, value: number, color?: string }[] }} props
  * @module components/Charts/ScoreBreakdownChart
  */
 
 import React from 'react';
-
-const defaultScores = [
-    { label: 'Objectives', value: 0, color: '#1D9E75' },
-    { label: 'Skills', value: 0, color: '#26B487' },
-    { label: 'Projects', value: 0, color: '#4DC29C' },
-    { label: 'Formatting', value: 0, color: '#80D4B8' },
-    { label: 'Experience', value: 0, color: '#B3E6D4' },
-];
+import { AlertTriangle } from 'lucide-react';
 
 const ScoreBreakdownChart = React.memo(function ScoreBreakdownChart({ scores }) {
-    const data = scores?.length ? scores : defaultScores;
+    const data = scores ?? [];
+
+    if (data.length === 0) {
+        return (
+            <div className="glass-card p-6">
+                <h3 className="text-lg font-semibold mb-5">Score Breakdown</h3>
+                <div className="h-[220px] flex flex-col items-center justify-center text-center px-4">
+                    <AlertTriangle className="w-6 h-6 text-dark-500 mb-2" />
+                    <p className="text-sm text-dark-400">No component scores available</p>
+                    <p className="text-xs text-dark-500 mt-1">
+                        This analysis did not record per-component ATS scores, so there is
+                        nothing to break down.
+                    </p>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="glass-card p-6">
