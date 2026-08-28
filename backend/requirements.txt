@@ -30,3 +30,7 @@ fpdf2==2.7.9
 ruff==0.2.2
 bcrypt==4.0.1
 email-validator==2.1.0
+# Rate limiting (login + upload). Redis is the shared counter store so limits
+# hold across workers; slowapi falls back to in-memory when Redis is down.
+slowapi==0.1.10
+redis==8.1.0

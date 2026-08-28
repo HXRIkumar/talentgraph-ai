@@ -142,4 +142,30 @@ Verify: `cd backend && .venv/bin/python -m pytest -q` -> 76 passed in 1.22s
 non-PDF extension (415), an oversized real PDF (413), a valid PDF (201, written
 to disk), and the signature check in isolation. Every test points UPLOAD_DIR at
 a tmp directory, so nothing is written into `backend/uploads/`.
-Commit: pending (recorded in the next entry)
+Commit: 7e5c74b
+
+## Task 9 — Rate limiting — DONE
+Pass: 2  Time: 06:20
+What changed: Pass 1 had landed the limiter module, the config values and the
+two `/auth/login*` limits but stopped before the rest, and slowapi/redis were
+never added to `requirements.txt` — so a fresh `pip install -r requirements.txt`
+would have failed at import. Completed the task: pinned `slowapi==0.1.10` and
+`redis==8.1.0`, applied `RATE_LIMIT_UPLOAD` to `POST /resume/upload` (the
+expensive surface — it writes to disk and runs the agent pipeline) with 429 in
+its OpenAPI `responses`, and documented the three settings in `.env.example` and
+a README section. Redis (already provisioned in both compose files, `REDIS_URL`
+already injected, and until now imported by nothing) is the counter store;
+an unreachable Redis degrades to in-memory counters with a logged warning rather
+than failing requests or blocking boot. Defaults are conservative: 5/minute for
+login, 10/minute for upload.
+Files: backend/requirements.txt, backend/app/routers/resume.py,
+backend/.env.example, README.md, backend/tests/test_rate_limit.py (new, 7 tests)
+Verify: `cd backend && .venv/bin/python -m pytest -q` -> 83 passed in 1.20s
+(76 + 7 new); ruff clean on the touched files. Confirmed the upload test fails
+against the old code: stashing `routers/resume.py` gives 1 failed / 6 passed.
+Tests cover the login limit (wrong credentials still consume the budget), the
+upload limit, per-route keying (exhausting login does not lock out upload), and
+all three storage branches — TESTING, Redis reachable, Redis unreachable. The
+limiter stays disabled under TESTING so the suite is order-independent; the
+tests enable it explicitly and reset its storage around each case.
+Commit: da783a3

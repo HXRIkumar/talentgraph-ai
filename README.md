@@ -133,6 +133,25 @@ cd backend && TESTING=1 .venv/bin/python -m pytest -q     # 57 tests incl. the g
 | GET  | `/talent/fairness` | The scoring allowlist + governance statement |
 | POST | `/workforce/demo` · `/workforce/batch` | Org-level aggregate over the synthetic set / uploaded PDFs |
 
+### Rate limiting
+
+Two endpoints are limited per client IP — login, because it is the
+credential-guessing surface, and upload, because every accepted file is written
+to disk and run through the whole agent pipeline.
+
+| Setting | Default | Applies to |
+|---|---|---|
+| `RATE_LIMIT_LOGIN` | `5/minute` | `POST /auth/login`, `POST /auth/login/json` |
+| `RATE_LIMIT_UPLOAD` | `10/minute` | `POST /resume/upload` |
+| `RATE_LIMIT_ENABLED` | `true` | kill switch for the whole limiter |
+
+Counters live in Redis (`REDIS_URL`) so a limit means the same thing across
+every worker. If Redis is unreachable the limiter degrades to per-process
+in-memory counters and logs a warning rather than failing requests or blocking
+startup — a weaker limit beats an outage. Limits are disabled under `TESTING=1`
+so the suite stays order-independent. Over-limit requests get `429` with the
+same JSON envelope (`detail` + `request_id`) as every other error.
+
 Every score carries the explainability contract:
 
 ```json
