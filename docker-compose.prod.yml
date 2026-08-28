@@ -8,7 +8,7 @@ services:
   # ─── PostgreSQL (no external port) ──────────────────────────
   postgres:
     image: postgres:15-alpine
-    container_name: sra-postgres-prod
+    container_name: talentgraph-postgres-prod
     restart: always
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-smart_resume}
@@ -31,7 +31,7 @@ services:
   # ─── Redis ─────────────────────────────────────────────────
   redis:
     image: redis:7-alpine
-    container_name: sra-redis-prod
+    container_name: talentgraph-redis-prod
     restart: always
     command: redis-server --maxmemory 128mb --maxmemory-policy allkeys-lru
     healthcheck:
@@ -50,7 +50,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: sra-backend-prod
+    container_name: talentgraph-backend-prod
     restart: always
     depends_on:
       postgres:
@@ -104,7 +104,7 @@ services:
       args:
         VITE_API_URL: ${VITE_API_URL:-/api}
         VITE_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-placeholder}
-    container_name: sra-frontend-prod
+    container_name: talentgraph-frontend-prod
     restart: always
     depends_on:
       backend:

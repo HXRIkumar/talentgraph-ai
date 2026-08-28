@@ -147,7 +147,7 @@ nothing mocked but the LLM. It uses a throwaway SQLite file by default; point it
 at Postgres to run the same file against the real types:
 
 ```bash
-TEST_DATABASE_URL=postgresql+asyncpg://user:password@localhost:5434/smart_resume_db \
+TEST_DATABASE_URL=postgresql+asyncpg://sra_user:sra_password@localhost:5434/smart_resume \
   .venv/bin/python -m pytest -q tests/test_integration_api.py
 ```
 

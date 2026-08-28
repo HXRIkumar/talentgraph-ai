@@ -138,26 +138,26 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Build backend image
-        run: docker build -t sra-backend:ci ./backend
+        run: docker build -t talentgraph-backend:ci ./backend
 
       - name: Build frontend image
-        run: docker build -t sra-frontend:ci ./frontend
+        run: docker build -t talentgraph-frontend:ci ./frontend
 
       - name: Verify backend starts
         run: |
-          docker run -d --name sra-backend-check \
+          docker run -d --name talentgraph-backend-check \
             -e DATABASE_URL=sqlite+aiosqlite:///./test.db \
             -e SECRET_KEY=ci-test-secret \
             -e GEMINI_API_KEY=ci-test-key \
             -p 8000:8000 \
-            sra-backend:ci
+            talentgraph-backend:ci
           sleep 5
-          curl -f http://localhost:8000/health || (docker logs sra-backend-check && exit 1)
-          docker stop sra-backend-check
+          curl -f http://localhost:8000/health || (docker logs talentgraph-backend-check && exit 1)
+          docker stop talentgraph-backend-check
 
       - name: Verify frontend starts
         run: |
-          docker run -d --name sra-frontend-check -p 8080:80 sra-frontend:ci
+          docker run -d --name talentgraph-frontend-check -p 8080:80 talentgraph-frontend:ci
           sleep 3
-          curl -f http://localhost:8080/ || (docker logs sra-frontend-check && exit 1)
-          docker stop sra-frontend-check
+          curl -f http://localhost:8080/ || (docker logs talentgraph-frontend-check && exit 1)
+          docker stop talentgraph-frontend-check

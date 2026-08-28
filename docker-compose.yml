@@ -8,7 +8,7 @@ services:
   # ─── PostgreSQL ─────────────────────────────────────────────
   postgres:
     image: postgres:15-alpine
-    container_name: sra-postgres
+    container_name: talentgraph-postgres
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-smart_resume}
@@ -29,7 +29,7 @@ services:
   # ─── Redis ─────────────────────────────────────────────────
   redis:
     image: redis:7-alpine
-    container_name: sra-redis
+    container_name: talentgraph-redis
     restart: unless-stopped
     ports:
       # host 6381 -> container 6379 (6379/6380 are taken by other projects on this Mac)
@@ -45,7 +45,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: sra-backend
+    container_name: talentgraph-backend
     restart: unless-stopped
     depends_on:
       postgres:
@@ -68,7 +68,7 @@ services:
   # ─── Frontend (Vite dev server) ────────────────────────────
   frontend:
     image: node:20-alpine
-    container_name: sra-frontend
+    container_name: talentgraph-frontend
     working_dir: /app
     restart: unless-stopped
     depends_on:

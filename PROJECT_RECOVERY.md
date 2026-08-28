@@ -162,7 +162,7 @@ TalentGraph AI/                 (local folder name has a space — cosmetic risk
 ├── Makefile                    [R]
 ├── .env / .env.example         [V] (.env present, gitignored)
 ├── README.md                   [R] (rewritten for TalentGraph)
-├── build.md / build-v1.md      [V] (planning docs)
+├── build.md                    [V] (planning doc)
 ├── answer-this.md, BUILD_LOG.md, DECISIONS.md, CODEBASE_MAP.md   [R]
 ├── INTERVIEW_KIT.md, DEPLOY.md [R]
 ├── ANALYSIS_TRACE.md           [R — v2 Phase 0]
@@ -335,7 +335,7 @@ Blockers:
 ## 13. Recovery Plan (phased)
 
 ### Phase 1 — Recover context (inspect, don't trust)
-- Read this doc + `build.md`, `build-v1.md`, `BUILD_LOG.md`, `DECISIONS.md`, `answer-this.md`, `ANALYSIS_TRACE.md`, `QA_REPORT.md`.
+- Read this doc + `build.md`, `BUILD_LOG.md`, `DECISIONS.md`, `answer-this.md`, `ANALYSIS_TRACE.md`, `QA_REPORT.md`.
 - `git log --oneline`, `git status`, `git diff` — establish the true current state.
 - Bring the stack up; resolve the framer-motion dep; **open every page in a browser with the console open** and record what actually renders vs breaks (produce `STATE_OF_TRUTH.md`).
 - Run the backend suite + the adversarial QA harness; record real pass/fail.

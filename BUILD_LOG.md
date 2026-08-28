@@ -8,7 +8,7 @@ All timestamps are the human's local date (build ran 2026-06-19, overnight).
 ## 2026-06-19 — Phase 0: Ingest & baseline ✅
 
 **Done**
-- Cloned `Smart-Resume-Analyzer-AI-Powered-Multi-Agent-Platform`; flattened the nested `smart-resume-analyzer/` package to the repo root (git history preserved; moves recorded as renames). Kept the original GitHub landing README as `README_LEGACY.md`.
+- Cloned `Smart-Resume-Analyzer-AI-Powered-Multi-Agent-Platform`; flattened the nested `smart-resume-analyzer/` package to the repo root (git history preserved; moves recorded as renames). Kept the original GitHub landing README as `README_LEGACY.md` (removed later in the rename cleanup; still in git history).
 - Probed environment: **Docker daemon unavailable** → fell back to local `uvicorn`/`pytest` verification (build.md §Phase 0 sanctions this). System Python is 3.14 (no ML wheels); created a **python3.11** venv at `backend/.venv`.
 - Created local `.env` (gitignored): placeholders only, `GEMINI_API_KEY` blank, `TESTING=1`, `LLM_PROVIDER=gemini`.
 - Installed base `backend/requirements.txt` into the venv cleanly (fastapi, sqlalchemy, spacy, sklearn, google-generativeai, pdfplumber, pytest…).

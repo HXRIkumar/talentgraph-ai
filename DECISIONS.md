@@ -11,10 +11,12 @@
 # DECISIONS.md — TalentGraph AI (Build v2)
 
 Defaults chosen during the v2 (QA-driven correctness + design) pass. One line each.
-v1 decisions are archived in [`DECISIONS-v1.md`](DECISIONS-v1.md).
+v1 decisions were archived in `DECISIONS-v1.md`, which was removed in the
+rename cleanup along with the other `*-v1.md` files and `README_LEGACY.md`.
+They remain in git history.
 
 ## v2 transition
-- [v2] The v2 `build.md` / `answer-this.md` §6 weren't on disk (build.md == build-v1.md; answer-this reset to template). Proceeded using the **prompt** as the authoritative spec; logged the gap in `answer-this.md` BLOCKERS. Committed the user's archive files (`*-v1.md`).
+- [v2] The v2 `build.md` / `answer-this.md` §6 weren't on disk (build.md == build-v1.md; answer-this reset to template). Proceeded using the **prompt** as the authoritative spec; logged the gap in `answer-this.md` BLOCKERS. Committed the user's archive files (`*-v1.md`; since removed — see git history).
 - [v2] Phase order: did **Phase 0 (harness) → Phase 2 (grounding) → Phase 1 (design)** rather than 0→1→2, because the prompt makes grounding the #1 non-negotiable that "comes before any visual work."
 
 ## v2 Phase 0 — QA harness + housekeeping
