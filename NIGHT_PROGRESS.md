@@ -515,3 +515,52 @@ Verify: `cd backend && .venv/bin/python -m pytest -q` -> 114 passed in 19.18s;
 two integration tests that exercise `/analysis/run` were tightened from
 `in (200, 202)` to `== 200`.
 Commit: 5021c62
+
+## Task 19 — Onwards — DONE (one pass)
+Pass: 2  Time: 06:49
+What changed: The three things task 19 names, and nothing invented beyond them.
+
+Tightened the provenance check:
+- New rule **R5 hardcoded-value-prop** — a numeric literal passed to a
+  value-bearing JSX prop (`<ScoreCard value={82} />`). That is the same claim R2
+  catches as an object key, made through a prop instead; it is the shape the
+  radar would have taken had it been a component from the start. Writing the
+  rule surfaced its own false positive: `width` is a data-driven CSS percentage
+  as an object key but a pixel dimension as a JSX prop, and the first version
+  flagged `<YAxis width={110} />`. The fix was to narrow the rule, not to
+  allowlist the code — a checker that needs exemptions for correct code trains
+  people to add exemptions. Both halves are now tested.
+- **R3** also reads string literals inside JSX expression containers, so
+  `{'35%'}` is caught where `>35%<` already was.
+- Fixed a real gap in **R2**: `{ value: 50 }` on a single line left a trailing
+  brace on the captured expression, so a bare hardcoded literal slipped through.
+
+Extended the grounding harness with two invariants the content-sufficiency gate
+structurally cannot express, because both inputs *are* résumés:
+- **Repetition buys nothing.** New `stuffed_resume` fixture: the sparse résumé
+  with "Python" repeated forty times. Asserted that the skill is reported once
+  and that neither score exceeds the sparse résumé's. Verified against the real
+  pipeline: identical skills and identical 32/55 either way.
+- **Determinism.** Two runs over the same bytes must agree exactly on skills,
+  both scores, adjacency and trajectory. The v1 UI generated skill proficiency
+  with `65 + Math.random() * 30`; this pins the other end, so any number a user
+  sees is a property of their résumé and not of when they clicked.
+
+Raised coverage where a number could drift silently: `promotion_ready` now ships
+the `threshold_pct` it actually used, and the workforce dashboard renders that
+instead of the hardcoded string "top next-role readiness >= 70%". The label was
+correct today — `PROMOTION_THRESHOLD` is 0.70 — and would have quietly become
+false the first time anyone retuned it. A test asserts the shipped threshold
+matches the constant and that every listed person clears it.
+Files: backend/scripts/qa_provenance.py, backend/tests/test_provenance.py,
+backend/tests/qa_fixtures.py, backend/tests/test_grounding.py,
+backend/app/services/workforce_service.py, backend/tests/test_workforce.py,
+frontend/src/pages/WorkforceDashboard.jsx, README.md
+Verify: `cd backend && .venv/bin/python -m pytest -q` -> 122 passed in 8.93s
+(114 + 5 provenance + 2 grounding + 1 workforce); `qa_provenance.py` -> OK;
+`cd frontend && npm test` -> 24 passed; `npm run build` -> built in 1.75s;
+`npx eslint src` clean. ruff on the touched files is clean; the one remaining
+ruff error in `tests/` (`test_explain_fairness.py:49` unused `contributors`)
+predates this run and was left alone.
+Stopping here rather than inventing further work, as the queue asks.
+Commit: a69d59c
