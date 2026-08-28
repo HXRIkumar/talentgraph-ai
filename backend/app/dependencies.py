@@ -1,3 +1,5 @@
+import uuid
+
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -26,12 +28,16 @@ async def get_current_user(
         user_id: str = payload.get("sub")
         if user_id is None:
             raise credentials_exception
+        # `sub` is a string; User.id is a UUID column. Postgres happens to cast
+        # the string for us, so this only ever worked by accident of the driver.
+        # Convert explicitly — a malformed sub is a bad token, i.e. a 401.
+        user_uuid = uuid.UUID(user_id)
     except HTTPException:
         raise
     except Exception:
         raise credentials_exception
 
-    result = await db.execute(select(User).where(User.id == user_id))
+    result = await db.execute(select(User).where(User.id == user_uuid))
     user = result.scalar_one_or_none()
     if user is None or not user.is_active:
         raise credentials_exception

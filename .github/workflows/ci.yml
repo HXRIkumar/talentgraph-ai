@@ -56,6 +56,11 @@ jobs:
         working-directory: ./backend
         env:
           DATABASE_URL: postgresql+asyncpg://test_user:test_password@localhost:5432/test_smart_resume
+          # tests/test_integration_api.py falls back to SQLite when this is
+          # unset (the local default). Pointing it at the postgres:15 service
+          # is the whole reason that service exists: it is where `text[]`,
+          # native uuid and `to_char` are the real thing rather than a shim.
+          TEST_DATABASE_URL: postgresql+asyncpg://test_user:test_password@localhost:5432/test_smart_resume
           SECRET_KEY: test-secret-key-for-ci
           GEMINI_API_KEY: test-key
           ENVIRONMENT: test

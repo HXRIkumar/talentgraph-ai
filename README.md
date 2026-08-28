@@ -116,8 +116,21 @@ Demo login after `make seed`: **admin@talentgraph.ai** / **Admin123!** (or regis
 ### Tests
 
 ```bash
-cd backend && TESTING=1 .venv/bin/python -m pytest -q     # 57 tests incl. the grounding harness
+cd backend && TESTING=1 .venv/bin/python -m pytest -q     # incl. the grounding harness
 ```
+
+`tests/test_integration_api.py` drives the real HTTP stack against a real
+database — register, login, upload, `/analysis/run`, admin analytics — with
+nothing mocked but the LLM. It uses a throwaway SQLite file by default; point it
+at Postgres to run the same file against the real types:
+
+```bash
+TEST_DATABASE_URL=postgresql+asyncpg://user:password@localhost:5434/smart_resume_db \
+  .venv/bin/python -m pytest -q tests/test_integration_api.py
+```
+
+CI sets `TEST_DATABASE_URL` to a `postgres:15` service container, so every push
+runs these against Postgres rather than the SQLite approximation.
 
 ---
 

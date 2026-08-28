@@ -7,12 +7,20 @@ and the full agent pipeline audit trail.
 import uuid
 from datetime import datetime
 
+from sqlalchemy import JSON as PORTABLE_JSON
 from sqlalchemy import DateTime, Float, ForeignKey, Integer, Text, func
 from sqlalchemy.dialects.postgresql import ARRAY, JSON, UUID
 from sqlalchemy import String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
+
+# `text[]` on Postgres, which is what production runs and what migration 001
+# created. SQLite has no array type, so there it is stored as JSON — that keeps
+# this table creatable in the integration tests, which run against SQLite
+# locally and against a real postgres:15 in CI. Postgres DDL and behaviour are
+# unchanged: a variant only applies to the dialect it names.
+SKILL_LIST = ARRAY(String).with_variant(PORTABLE_JSON(), "sqlite")
 
 
 class AnalysisResult(Base):
@@ -84,12 +92,12 @@ class AnalysisResult(Base):
 
     # ─── Skills (PostgreSQL ARRAY) ───────────────────────────────────────
     present_skills: Mapped[list[str] | None] = mapped_column(
-        ARRAY(String),
+        SKILL_LIST,
         nullable=True,
         default=list,
     )
     missing_skills: Mapped[list[str] | None] = mapped_column(
-        ARRAY(String),
+        SKILL_LIST,
         nullable=True,
         default=list,
     )
@@ -122,12 +130,12 @@ class AnalysisResult(Base):
 
     # ─── Strengths & Improvements (PostgreSQL ARRAY) ─────────────────────
     strengths: Mapped[list[str] | None] = mapped_column(
-        ARRAY(String),
+        SKILL_LIST,
         nullable=True,
         default=list,
     )
     improvements: Mapped[list[str] | None] = mapped_column(
-        ARRAY(String),
+        SKILL_LIST,
         nullable=True,
         default=list,
     )

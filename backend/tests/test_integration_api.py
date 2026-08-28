@@ -1,0 +1,346 @@
+"""End-to-end tests through the real HTTP stack against a real database.
+
+The rest of the suite runs DB-free with `get_current_user` overridden, so until
+now nothing covered a *successful* login, the upload happy path, `/analysis/run`
+or admin analytics — the four flows a user actually performs. These tests
+override nothing but `get_db`: tokens are minted by the real login endpoint and
+presented in a real Authorization header, and every row is really written.
+
+Which database:
+    TEST_DATABASE_URL unset  -> SQLite file in a tmp dir (local default)
+    TEST_DATABASE_URL set    -> that URL (CI points it at a postgres:15 service)
+
+SQLite is an approximation, deliberately a thin one — `analysis_results` carries
+its Postgres `text[]` columns as JSON there (see models/analysis.py) and
+`to_char` is registered as a Python function below. Both gaps are exactly why
+the CI job runs this same file against real Postgres.
+"""
+
+import asyncio
+import os
+import uuid
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import event, select, update
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+from sqlalchemy.pool import NullPool
+
+from app.config import settings
+from app.database import Base, get_db
+from app.main import app
+from app.models.user import User, UserRole
+from tests.qa_fixtures import make_fixtures
+
+# `app.main` imports every model, so Base.metadata already holds the whole
+# schema by the time these fixtures call create_all. (Importing `app.models`
+# here would rebind the name `app` from the FastAPI instance to the package.)
+
+# The login used by every account these tests create. Long enough for the
+# 8-character minimum in UserCreate; it never leaves this file.
+FIXTURE_LOGIN = "Integration123!"
+
+
+def _sqlite_to_char(value, fmt):
+    """Stand-in for Postgres `to_char(timestamp, 'YYYY-MM')`.
+
+    AdminService groups analyses by month with `func.to_char`, which SQLite does
+    not have. SQLite stores the timestamp as an ISO string, so the first seven
+    characters are already 'YYYY-MM'. Only the one format the service uses is
+    supported — anything else should fail loudly rather than quietly return
+    something plausible.
+    """
+    if value is None:
+        return None
+    if fmt != "YYYY-MM":
+        raise ValueError(f"sqlite to_char shim only implements 'YYYY-MM', got {fmt!r}")
+    return str(value)[:7]
+
+
+@pytest.fixture(scope="module")
+def engine(tmp_path_factory):
+    """Engine + schema. NullPool because the fixture's event loop is not the
+    TestClient's, so no connection may be reused across loops."""
+    url = os.getenv("TEST_DATABASE_URL") or (
+        f"sqlite+aiosqlite:///{tmp_path_factory.mktemp('itdb') / 'integration.db'}"
+    )
+    eng = create_async_engine(url, poolclass=NullPool)
+
+    if eng.dialect.name == "sqlite":
+        @event.listens_for(eng.sync_engine, "connect")
+        def _register_to_char(dbapi_connection, _record):
+            dbapi_connection.create_function("to_char", 2, _sqlite_to_char)
+
+    async def _create():
+        async with eng.begin() as conn:
+            await conn.run_sync(Base.metadata.drop_all)
+            await conn.run_sync(Base.metadata.create_all)
+
+    asyncio.run(_create())
+    yield eng
+    asyncio.run(eng.dispose())
+
+
+@pytest.fixture
+def client(engine, tmp_path, monkeypatch):
+    """A TestClient wired to the test database. Auth is NOT overridden."""
+    monkeypatch.setattr(settings, "UPLOAD_DIR", str(tmp_path / "uploads"))
+    os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
+
+    Session = async_sessionmaker(engine, expire_on_commit=False)
+
+    async def _get_db():
+        async with Session() as session:
+            try:
+                yield session
+                await session.commit()
+            except Exception:
+                await session.rollback()
+                raise
+
+    app.dependency_overrides[get_db] = _get_db
+    try:
+        yield TestClient(app)
+    finally:
+        app.dependency_overrides.clear()
+
+
+@pytest.fixture(scope="module")
+def pdfs(tmp_path_factory):
+    return make_fixtures(tmp_path_factory.mktemp("pdfs"))
+
+
+# ─── Helpers ─────────────────────────────────────────────────────────────────
+
+def _register(client, email: str) -> dict:
+    r = client.post(
+        "/auth/register",
+        json={"email": email, "password": FIXTURE_LOGIN, "full_name": "Integration User"},
+    )
+    assert r.status_code == 201, r.text
+    return r.json()
+
+
+def _login(client, email: str) -> str:
+    r = client.post("/auth/login/json", json={"email": email, "password": FIXTURE_LOGIN})
+    assert r.status_code == 200, r.text
+    return r.json()["access_token"]
+
+
+def _auth(token: str) -> dict:
+    return {"Authorization": f"Bearer {token}"}
+
+
+def _unique_email(prefix: str) -> str:
+    return f"{prefix}-{uuid.uuid4().hex[:8]}@example.com"
+
+
+def _upload(client, token: str, path, filename="resume.pdf"):
+    return client.post(
+        "/resume/upload",
+        headers=_auth(token),
+        files={"file": (filename, path.read_bytes(), "application/pdf")},
+    )
+
+
+# ─── Auth: register → login → authenticated request ──────────────────────────
+
+def test_register_then_login_then_me(client):
+    email = _unique_email("login")
+    _register(client, email)
+
+    r = client.post("/auth/login/json", json={"email": email, "password": FIXTURE_LOGIN})
+    assert r.status_code == 200, r.text
+    tokens = r.json()
+    assert tokens["token_type"] == "bearer"
+    assert tokens["access_token"] and tokens["refresh_token"]
+    assert tokens["access_token"] != tokens["refresh_token"]
+
+    me = client.get("/auth/me", headers=_auth(tokens["access_token"]))
+    assert me.status_code == 200, me.text
+    assert me.json()["email"] == email
+    assert me.json()["is_active"] is True
+
+
+def test_login_with_the_wrong_password_is_401(client):
+    email = _unique_email("wrongpw")
+    _register(client, email)
+    r = client.post("/auth/login/json", json={"email": email, "password": "not-it-at-all"})
+    assert r.status_code == 401, r.text
+
+
+def test_duplicate_registration_is_409(client):
+    email = _unique_email("dupe")
+    _register(client, email)
+    r = client.post(
+        "/auth/register",
+        json={"email": email, "password": FIXTURE_LOGIN, "full_name": "Someone Else"},
+    )
+    assert r.status_code == 409, r.text
+
+
+def test_refresh_token_does_not_authenticate_over_http(client):
+    """The type-claim check from task 3, end to end against a real user row."""
+    email = _unique_email("refresh")
+    tokens = _register(client, email)
+    r = client.get("/auth/me", headers=_auth(tokens["refresh_token"]))
+    assert r.status_code == 401, r.text
+
+
+# ─── Upload happy path ───────────────────────────────────────────────────────
+
+def test_upload_persists_a_row_and_a_file(client, pdfs):
+    tokens = _register(client, _unique_email("upload"))
+    token = tokens["access_token"]
+
+    r = _upload(client, token, pdfs["strong_resume"], "my-cv.pdf")
+    assert r.status_code == 201, r.text
+    body = r.json()
+    assert body["original_filename"] == "my-cv.pdf"
+    assert body["file_size_bytes"] == pdfs["strong_resume"].stat().st_size
+
+    listed = client.get("/resume/", headers=_auth(token))
+    assert listed.status_code == 200, listed.text
+    ids = [row["id"] for row in listed.json()]
+    assert body["id"] in ids
+
+    fetched = client.get(f"/resume/{body['id']}", headers=_auth(token))
+    assert fetched.status_code == 200, fetched.text
+    assert os.path.exists(fetched.json()["file_path"])
+
+
+def test_another_user_cannot_read_my_resume(client, pdfs):
+    owner = _register(client, _unique_email("owner"))["access_token"]
+    resume_id = _upload(client, owner, pdfs["sparse_resume"]).json()["id"]
+
+    intruder = _register(client, _unique_email("intruder"))["access_token"]
+    r = client.get(f"/resume/{resume_id}", headers=_auth(intruder))
+    assert r.status_code in (403, 404), r.text
+
+    assert client.get("/resume/", headers=_auth(intruder)).json() == []
+
+
+# ─── /analysis/run ───────────────────────────────────────────────────────────
+
+def test_analysis_run_persists_grounded_results(client, pdfs):
+    """The whole pipeline, over HTTP, into the database, and back out.
+
+    Every asserted number has to come from the résumé: the skills must appear in
+    it, and the five component columns must equal the ATS component scores that
+    travel in the same payload (task 7 — they used to all be persisted as 0).
+    """
+    token = _register(client, _unique_email("analysis"))["access_token"]
+    resume_id = _upload(client, token, pdfs["strong_resume"]).json()["id"]
+
+    r = client.post("/analysis/run", headers=_auth(token), json={"resume_id": resume_id})
+    # 202 today; the pipeline actually runs inline (see task 18).
+    assert r.status_code in (200, 202), r.text
+    analysis = r.json()
+
+    assert analysis["resume_id"] == resume_id
+    assert analysis["resume_score"] > 0 and analysis["ats_score"] > 0
+    assert {"Python", "FastAPI", "Docker"} <= set(analysis["present_skills"])
+
+    components = (analysis["career_predictions"] or {}).get("component_scores") or {}
+    assert components, "the ATS component scores should be in the payload"
+    for name in ("objectives", "skills", "projects", "formatting", "experience"):
+        assert analysis[f"{name}_score"] == int(components[name]), name
+    assert any(analysis[f"{n}_score"] > 0 for n in ("skills", "experience"))
+
+    stored = client.get(f"/analysis/result/{analysis['id']}", headers=_auth(token))
+    assert stored.status_code == 200, stored.text
+    assert stored.json()["present_skills"] == analysis["present_skills"]
+
+    mine = client.get("/analysis/my", headers=_auth(token))
+    assert mine.status_code == 200, mine.text
+    assert analysis["id"] in [row["id"] for row in mine.json()]
+
+
+def test_analysis_run_on_a_non_resume_invents_nothing(client, pdfs):
+    """A recipe, uploaded as a résumé, must produce zeros — not a polite guess."""
+    token = _register(client, _unique_email("nonresume"))["access_token"]
+    resume_id = _upload(client, token, pdfs["not_a_resume"]).json()["id"]
+
+    r = client.post("/analysis/run", headers=_auth(token), json={"resume_id": resume_id})
+    assert r.status_code in (200, 202), r.text
+    analysis = r.json()
+    assert analysis["present_skills"] == []
+    assert analysis["resume_score"] == 0 and analysis["ats_score"] == 0
+
+
+def test_analysis_run_on_someone_elses_resume_is_refused(client, pdfs):
+    owner = _register(client, _unique_email("a-owner"))["access_token"]
+    resume_id = _upload(client, owner, pdfs["sparse_resume"]).json()["id"]
+
+    intruder = _register(client, _unique_email("a-intruder"))["access_token"]
+    r = client.post("/analysis/run", headers=_auth(intruder), json={"resume_id": resume_id})
+    assert r.status_code in (403, 404), r.text
+
+
+# ─── Admin analytics ─────────────────────────────────────────────────────────
+
+def _promote_to_admin(engine, email: str) -> None:
+    Session = async_sessionmaker(engine, expire_on_commit=False)
+
+    async def _run():
+        async with Session() as session:
+            await session.execute(
+                update(User).where(User.email == email).values(role=UserRole.ADMIN)
+            )
+            await session.commit()
+
+    asyncio.run(_run())
+
+
+def _count_users(engine) -> int:
+    Session = async_sessionmaker(engine, expire_on_commit=False)
+
+    async def _run():
+        async with Session() as session:
+            return len((await session.execute(select(User))).scalars().all())
+
+    return asyncio.run(_run())
+
+
+def test_admin_analytics_counts_real_rows(client, engine, pdfs):
+    email = _unique_email("admin")
+    _register(client, email)
+    _promote_to_admin(engine, email)
+    token = _login(client, email)
+
+    r = client.get("/admin/analytics", headers=_auth(token))
+    assert r.status_code == 200, r.text
+    data = r.json()
+
+    assert data["total_users"] == _count_users(engine)
+    assert sum(data["score_distribution"].values()) == data["total_applications"]
+    assert isinstance(data["applications_over_time"], list)
+    for bucket in data["applications_over_time"]:
+        assert len(bucket["month"]) == 7 and bucket["month"][4] == "-"
+
+    users = client.get("/admin/users", headers=_auth(token))
+    assert users.status_code == 200, users.text
+    assert email in [u["email"] for u in users.json()]
+
+
+def test_admin_endpoints_are_closed_to_normal_users(client):
+    token = _register(client, _unique_email("normal"))["access_token"]
+    assert client.get("/admin/analytics", headers=_auth(token)).status_code == 403
+    assert client.get("/admin/users", headers=_auth(token)).status_code == 403
+    assert client.get("/admin/analytics").status_code == 401
+
+
+def test_operator_metrics_reports_the_mocked_llm(client, engine):
+    """Under TESTING the LLM is mocked, so the cost estimate must be exactly 0 —
+    an operator console that reported spend here would be inventing it."""
+    email = _unique_email("operator")
+    _register(client, email)
+    _promote_to_admin(engine, email)
+    token = _login(client, email)
+
+    r = client.get("/admin/operator-metrics", headers=_auth(token))
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["cost"]["est_per_analysis_usd"] == 0.0
+    assert body["cost"]["est_total_usd"] == 0.0
+    assert "mocked" in body["llm"]["mode"]
