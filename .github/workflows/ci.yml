@@ -121,9 +121,12 @@ jobs:
           VITE_API_URL: http://localhost:8000
         run: npm run build
 
-      - name: Run tests
+      # No --passWithNoTests and no `|| echo`: this step used to swallow its own
+      # failure, and vitest was not even a dependency, so it reported success
+      # whatever happened.
+      - name: Run component tests
         working-directory: ./frontend
-        run: npx vitest run --passWithNoTests 2>/dev/null || echo "No test files found — skipping"
+        run: npm test
 
   # ─── Docker Build Check ─────────────────────────────────────
   docker-build:

@@ -33,6 +33,16 @@ def test_it_actually_scans_something():
     assert len(prov._source_files()) > 10
 
 
+def test_component_sources_are_scanned_and_their_tests_are_not():
+    """Test files paste in the fabricated code on purpose. Scanning them would
+    make the gate fail on its own regression fixtures — but the components they
+    cover must still be scanned."""
+    scanned = {p.name for p in prov._source_files()}
+    assert "ScoreRadar.jsx" in scanned
+    assert "ScoreRadar.test.jsx" not in scanned
+    assert not any(name.endswith((".test.jsx", ".test.js")) for name in scanned)
+
+
 # ─── The radar (task 1) — the code that shipped ──────────────────────────────
 
 SHIPPED_RADAR = """

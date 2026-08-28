@@ -154,6 +154,18 @@ TEST_DATABASE_URL=postgresql+asyncpg://user:password@localhost:5434/smart_resume
 CI sets `TEST_DATABASE_URL` to a `postgres:15` service container, so every push
 runs these against Postgres rather than the SQLite approximation.
 
+Frontend component tests (vitest + Testing Library, jsdom):
+
+```bash
+cd frontend && npm test
+```
+
+They cover the two panels that fabricated numbers and the boundary that keeps a
+render throw from blanking the page: the score radar (asserting it renders
+nothing that is not derivable from its props), the confidence bar (asserting
+0.62 reads as 62%, not 1%, and that a missing confidence renders an em dash
+rather than a placeholder), and the error boundary.
+
 ---
 
 ## Key endpoints

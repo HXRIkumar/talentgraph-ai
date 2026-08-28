@@ -112,10 +112,24 @@ def _strip_comments(source: str) -> str:
     return _LINE_COMMENT.sub(_blank, _BLOCK_COMMENT.sub(_blank, source))
 
 
+# Test files are not UI surfaces, and they deliberately contain the fabricated
+# shapes as fixtures — ScoreRadar.test.jsx literally pastes in the old
+# `value: 50` radar to prove the checker catches it. Scanning them would make
+# the gate fail on its own regression tests.
+_TEST_FILE = re.compile(r"\.(test|spec)\.(js|jsx)$")
+
+
+def _is_test_file(path: Path) -> bool:
+    return bool(_TEST_FILE.search(path.name)) or "__tests__" in path.parts
+
+
 def _source_files() -> list[Path]:
     files = [p for p in FRONTEND_SRC.rglob("*.jsx")]
     files += [p for p in FRONTEND_SRC.rglob("*.js")]
-    return sorted(p for p in files if "node_modules" not in p.parts)
+    return sorted(
+        p for p in files
+        if "node_modules" not in p.parts and not _is_test_file(p)
+    )
 
 
 def _rel(path: Path) -> str:
