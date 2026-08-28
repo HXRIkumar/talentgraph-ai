@@ -6,18 +6,27 @@
 
 import api from './client';
 
+// The pipeline runs inline on the server and the response body is the finished
+// analysis, so this one call has to outlive the client's 30s default. 120s
+// matches `proxy_read_timeout` in frontend/nginx.conf, so the browser and the
+// proxy give up at the same moment instead of the browser failing a request the
+// server is still happily serving.
+const ANALYSIS_TIMEOUT_MS = 120_000;
+
 /**
- * Run AI analysis on a resume.
+ * Run AI analysis on a resume. Synchronous: resolves with the completed
+ * analysis (HTTP 200), not with a receipt.
  *
  * @param {string} resumeId - Resume UUID.
  * @param {string|null} [jobId=null] - Optional job description UUID.
- * @returns {Promise<import('axios').AxiosResponse>} 202 with AnalysisResponse.
+ * @returns {Promise<import('axios').AxiosResponse>} 200 with AnalysisResponse.
  */
 export function runAnalysis(resumeId, jobId = null) {
-    return api.post('/analysis/run', {
-        resume_id: resumeId,
-        job_id: jobId,
-    });
+    return api.post(
+        '/analysis/run',
+        { resume_id: resumeId, job_id: jobId },
+        { timeout: ANALYSIS_TIMEOUT_MS },
+    );
 }
 
 /**

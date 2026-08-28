@@ -45,7 +45,7 @@ Base: `base_agent.py` → `BaseAgent` (abstract `async process()`, public `async
 ### Routers (auth dep = `Depends(get_current_user)` unless noted)
 - `/auth`: `POST /register`(201), `POST /login`(OAuth2 form), `POST /login/json`, `POST /google-login`, `POST /refresh`, `GET /me`, `POST /logout`.
 - `/resume`: `POST /upload`(PDF→201), `GET /`, `GET /{id}`, `DELETE /{id}`(204). Files saved to `./uploads/{user_id}/{uuid}_{name}`.
-- `/analysis`: `POST /run`{resume_id, job_id?}(202) → `AnalysisService.analyze` → `AgentPipeline.run` → map to `AnalysisResult` → save. `GET /result/{id}`, `GET /my`.
+- `/analysis`: `POST /run`{resume_id, job_id?}(200, synchronous — the pipeline is awaited inline) → `AnalysisService.analyze` → `AgentPipeline.run` → map to `AnalysisResult` → save. `GET /result/{id}`, `GET /my`.
 - `/job`: `POST /submit`, `GET /`, `DELETE /{id}`.
 - `/admin` (require_admin): `GET /analytics`, `GET /users?skip&limit`, `GET /analyses`.
 

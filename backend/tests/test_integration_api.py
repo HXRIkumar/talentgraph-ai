@@ -233,8 +233,8 @@ def test_analysis_run_persists_grounded_results(client, pdfs):
     resume_id = _upload(client, token, pdfs["strong_resume"]).json()["id"]
 
     r = client.post("/analysis/run", headers=_auth(token), json={"resume_id": resume_id})
-    # 202 today; the pipeline actually runs inline (see task 18).
-    assert r.status_code in (200, 202), r.text
+    # 200, not 202: the pipeline runs inline and the body is the finished record.
+    assert r.status_code == 200, r.text
     analysis = r.json()
 
     assert analysis["resume_id"] == resume_id
@@ -262,7 +262,7 @@ def test_analysis_run_on_a_non_resume_invents_nothing(client, pdfs):
     resume_id = _upload(client, token, pdfs["not_a_resume"]).json()["id"]
 
     r = client.post("/analysis/run", headers=_auth(token), json={"resume_id": resume_id})
-    assert r.status_code in (200, 202), r.text
+    assert r.status_code == 200, r.text
     analysis = r.json()
     assert analysis["present_skills"] == []
     assert analysis["resume_score"] == 0 and analysis["ats_score"] == 0
