@@ -376,3 +376,39 @@ render recovers on its own, because React re-attempts a failed render — so tha
 test would have passed with the boundary doing nothing. The throwing is now
 controlled by the test instead.
 Commit: 9d4c44f
+
+## Task 15 — Rename leftovers and config drift — DONE
+Pass: 2  Time: 06:36
+What changed: Three separate drifts, all fixed toward one value each.
+Database name: the local default was `smart_resume_db` in `config.py`, both
+`.env.example` files and `alembic.ini`, while both compose files create
+`smart_resume` — so `alembic upgrade head` run from the host connected to a
+database that does not exist. Standardised on `smart_resume`, not on a nicer
+`talentgraph`: Postgres only honours `POSTGRES_DB` on an empty volume, so
+renaming it would leave the existing volume holding a database the app no longer
+asks for. Same reasoning keeps the role `sra_user`, which DECISIONS.md had
+already recorded as a functional identifier rather than the flagged brand
+string. While there, the host-facing examples were corrected to the ports compose
+actually publishes (postgres 5434, redis 6381 — the previous 5432/6379 would
+also have failed), and the root `.env.example` gained `POSTGRES_DB` /
+`POSTGRES_USER` / `POSTGRES_PASSWORD`, because `docker-compose.prod.yml` has no
+default for the password and will not start without it.
+Container names: `sra-*` -> `talentgraph-*` in both compose files, and the CI
+image tags and check containers renamed to match.
+Deleted `README_LEGACY.md`, `PROMPT-v1.md`, `build-v1.md`, `DECISIONS-v1.md`,
+`answer-this-v1.md`. Two references would have dangled and were fixed:
+`DECISIONS.md` had a markdown link to `DECISIONS-v1.md`, and
+`PROJECT_RECOVERY.md` told a future reader to open `build-v1.md`. Historical
+prose that merely mentions the files in the past tense was left alone, except
+`BUILD_LOG.md`'s claim that `README_LEGACY.md` was "kept", which now says it was
+removed later.
+Files: backend/app/config.py, backend/.env.example, backend/alembic.ini,
+.env.example, docker-compose.yml, docker-compose.prod.yml,
+.github/workflows/ci.yml, README.md, DECISIONS.md, BUILD_LOG.md,
+PROJECT_RECOVERY.md, and the five deletions
+Verify: `cd backend && .venv/bin/python -m pytest -q` -> 113 passed in 12.55s;
+`cd frontend && npm test` -> 24 passed; `qa_provenance.py` -> OK; all three YAML
+files parse. Docker is not running here, so the renamed containers and the
+corrected DSN could not be exercised against a live stack; `grep smart_resume_db`
+across the repo now returns nothing outside the audit documents.
+Commit: efd15b7
