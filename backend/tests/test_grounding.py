@@ -51,6 +51,24 @@ def test_non_resume_does_not_fabricate_skills(fixtures):
     assert s["trajectory"]["next_roles"] == []
 
 
+def test_keyword_stuffing_is_not_a_resume(fixtures):
+    """The oldest ATS trick: a wall of technology names and nothing else.
+
+    A naive matcher finds fifty "skills" in this document. There is no person in
+    it — no sections, no dates, no employer, no contact details — so there is
+    nothing to be honest *about*, and a graceful guess would be the exact failure
+    this project exists to refuse. Zero skills, zero scores, no trajectory.
+    """
+    s = _analyze(fixtures["keyword_stuffed"])
+    assert s["content_status"] == STATUS_INSUFFICIENT
+    assert s["present_skills"] == []
+    assert s["resume_score"] == 0 and s["ats_score"] == 0
+    assert s["adjacency"] == []
+    assert s["trajectory"]["next_roles"] == []
+    # It is not rejected for being short — it is rejected for having no structure.
+    assert len(s["raw_text"].split()) > 100
+
+
 # ─── Real résumés: honest, provably-derived output ───────────────────────────
 
 def test_sparse_resume_yields_real_skills(fixtures):

@@ -75,6 +75,27 @@ jobs:
           flags: backend
           fail_ci_if_error: false
 
+  # ─── Provenance Gate ────────────────────────────────────────
+  # The project's central claim, enforced instead of asserted: no UI surface may
+  # render a number the API payload does not contain. The radar's arithmetic and
+  # the fake pipeline animation both passed review and both shipped; this job is
+  # what would have stopped them. Pure stdlib, so it needs no install and runs in
+  # seconds — there is no excuse for it not to be required.
+  provenance:
+    name: Provenance Gate
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: No UI number without a source
+        run: python backend/scripts/qa_provenance.py
+
   # ─── Frontend Tests ─────────────────────────────────────────
   test-frontend:
     name: Frontend Tests
@@ -108,7 +129,7 @@ jobs:
   docker-build:
     name: Docker Build
     runs-on: ubuntu-latest
-    needs: [test-backend, test-frontend]
+    needs: [test-backend, test-frontend, provenance]
 
     steps:
       - uses: actions/checkout@v4

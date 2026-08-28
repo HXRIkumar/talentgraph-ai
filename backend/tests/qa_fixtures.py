@@ -4,10 +4,11 @@ Generates four résumé-shaped PDFs so we can verify the analyze pipeline behave
 HONESTLY on each (especially the empty / non-résumé cases that v1 fabricated
 output for). PDFs are written to a caller-provided dir (git-ignored *.pdf).
 
-    blank.pdf          - a PDF with no extractable text          -> must be "insufficient"
-    not_a_resume.pdf   - real prose, but not a résumé            -> must be "insufficient" (no fabricated skills)
-    sparse_resume.pdf  - a tiny but real résumé                  -> a few REAL skills, honest scores
-    strong_resume.pdf  - a full résumé                           -> many REAL skills, honest scores
+    blank.pdf            - a PDF with no extractable text        -> must be "insufficient"
+    not_a_resume.pdf     - real prose, but not a résumé          -> must be "insufficient" (no fabricated skills)
+    keyword_stuffed.pdf  - nothing but technology names          -> must be "insufficient" (no skills, no scores)
+    sparse_resume.pdf    - a tiny but real résumé                -> a few REAL skills, honest scores
+    strong_resume.pdf    - a full résumé                         -> many REAL skills, honest scores
 """
 
 from __future__ import annotations
@@ -23,6 +24,22 @@ NOT_A_RESUME = (
     "cool for an hour before serving. This newsletter is published every Sunday and is "
     "not affiliated with any restaurant, school, or employer."
 )
+
+# Pure keyword stuffing: a wall of technology names and buzzwords with no
+# structure at all — no section headers, no dates, no contact details, no
+# sentences. The oldest trick for gaming an ATS, and the hardest case for an
+# honest analyser, because a naive skill matcher finds fifty "skills" here and
+# would happily report a high score for a document that says nothing about
+# anyone. The correct answer is that this is not a résumé.
+KEYWORD_STUFFED = (
+    "Python Java JavaScript TypeScript Golang Rust Scala Kotlin Swift Ruby PHP "
+    "Perl Haskell Elixir Clojure SQL PostgreSQL MySQL MongoDB Cassandra Redis "
+    "Kafka Spark Hadoop Airflow Docker Kubernetes Terraform Ansible Jenkins AWS "
+    "Azure GCP React Angular Vue Svelte Django Flask FastAPI Spring Rails "
+    "TensorFlow PyTorch Keras Pandas NumPy Machine Learning Deep Learning NLP "
+    "Computer Vision Data Science Big Data Cloud DevOps Agile Scrum Leadership "
+    "Communication Teamwork Problem Solving Innovation Excellence Synergy\n"
+) * 4
 
 SPARSE_RESUME = (
     "Jane Doe\n"
@@ -81,6 +98,7 @@ def make_fixtures(out_dir: Path) -> dict[str, Path]:
     specs = {
         "blank": None,
         "not_a_resume": NOT_A_RESUME,
+        "keyword_stuffed": KEYWORD_STUFFED,
         "sparse_resume": SPARSE_RESUME,
         "strong_resume": STRONG_RESUME,
     }

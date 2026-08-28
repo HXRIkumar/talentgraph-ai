@@ -77,11 +77,14 @@ export default function AdminDashboard() {
     }, [stats]);
 
     const missingSectionsData = useMemo(() => {
+        // The API returns [{section, count}] — a real tally from the analyses.
+        // A row that carries no numeric count is dropped, not plotted as 1: a
+        // bar of height 1 reads as "one résumé is missing this", which would be
+        // a number we made up.
         if (!stats?.top_missing_sections) return [];
-        return stats.top_missing_sections.map((item) => ({
-            section: typeof item === 'string' ? item : item.section || item.name,
-            count: typeof item === 'string' ? 1 : item.count || 1,
-        }));
+        return stats.top_missing_sections
+            .filter((item) => item && typeof item.count === 'number')
+            .map((item) => ({ section: item.section ?? item.name, count: item.count }));
     }, [stats]);
 
     // ─── Filtered/paginated users ────────────────────────────────────────

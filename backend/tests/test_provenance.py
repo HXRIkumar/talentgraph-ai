@@ -1,0 +1,172 @@
+"""The provenance check, checked.
+
+`scripts/qa_provenance.py` fails the build when the frontend renders a number it
+cannot source. A check like that is only worth having if it would have caught the
+bugs that motivated it, so the cases below are the *actual* code that shipped —
+copied from `git show 46813c4^` and `git show 5a086e1^` — asserted to be flagged,
+alongside the honest constructs that replaced them, asserted not to be.
+"""
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+
+import qa_provenance as prov  # noqa: E402
+
+
+def _rules(violations) -> set[str]:
+    return {v.rule for v in violations}
+
+
+# ─── The whole frontend, as it stands ────────────────────────────────────────
+
+def test_the_frontend_renders_no_unsourced_numbers():
+    """The gate itself. If this fails, read the printed violations — each one is
+    a number on screen that the API payload does not contain."""
+    violations = prov.scan()
+    assert violations == [], "\n\n".join(str(v) for v in violations)
+
+
+def test_it_actually_scans_something():
+    """A check that silently scanned zero files would pass forever."""
+    assert len(prov._source_files()) > 10
+
+
+# ─── The radar (task 1) — the code that shipped ──────────────────────────────
+
+SHIPPED_RADAR = """
+    const radarData = [
+        { axis: 'Skills', value: a.resume_score ? Math.min(a.resume_score + 5, 100) : 50 },
+        { axis: 'Projects', value: a.ai_confidence ? a.ai_confidence * 100 : 45 },
+        { axis: 'Experience', value: a.ats_score ? Math.min(a.ats_score - 5, 100) : 40 },
+        { axis: 'Education', value: a.resume_score ? Math.min(a.resume_score - 10, 100) : 55 },
+        { axis: 'Formatting', value: a.ats_score ?? 60 },
+    ];
+"""
+
+HONEST_RADAR = """
+    const radarData = Object.keys(COMPONENT_MAX)
+        .filter((k) => comp[k] != null)
+        .map((k) => ({
+            axis: COMPONENT_LABEL[k],
+            value: Math.round((Number(comp[k]) / COMPONENT_MAX[k]) * 100),
+        }));
+"""
+
+
+def test_the_shipped_radar_is_caught():
+    found = prov._check_value_expressions("pages/Analysis.jsx", SHIPPED_RADAR)
+    assert {"R1", "R2"} <= _rules(found)
+    # Four of the five axes did arithmetic on an unrelated score.
+    assert len([v for v in found if v.rule == "R1"]) >= 3
+    # All five fell back to a fabricated number.
+    assert len([v for v in found if v.rule == "R2"]) == 5
+
+
+def test_the_honest_radar_passes():
+    assert prov._check_value_expressions("pages/Analysis.jsx", HONEST_RADAR) == []
+
+
+def test_a_clamp_is_not_read_as_a_value():
+    """Math.min(x, 100) bounds a value; it does not invent one."""
+    src = "{ value: Math.min(a.ats_score, 100) }"
+    assert prov._check_value_expressions("x.jsx", src) == []
+
+
+def test_unit_conversion_is_not_fabrication():
+    """Task 2's fix: a 0-1 confidence becomes a percentage at the render
+    boundary. Scaling is a unit change, not a new claim."""
+    src = "{ value: Math.round(p.confidence * 100) }"
+    assert prov._check_value_expressions("x.jsx", src) == []
+
+
+def test_a_zero_fallback_is_honest_but_a_number_is_not():
+    assert prov._check_value_expressions("x.jsx", "{ value: a.resume_score ?? 0 }") == []
+    assert _rules(prov._check_value_expressions("x.jsx", "{ value: a.resume_score ?? 60 }")) == {"R2"}
+
+
+def test_a_string_fallback_is_honest():
+    src = "{ value: a.ai_confidence ? `${Math.round(a.ai_confidence * 100)}%` : 'N/A' }"
+    assert prov._check_value_expressions("x.jsx", src) == []
+
+
+# ─── The fake pipeline animation (task 4) — the code that shipped ────────────
+
+SHIPPED_ANIMATION = """
+    useEffect(() => {
+        if (!isAnalyzing) { setActiveStep(-1); return; }
+        let step = 0;
+        const timer = setInterval(() => {
+            setActiveStep(step);
+            step++;
+            if (step >= PIPELINE_STEPS.length) clearInterval(timer);
+        }, 800);
+        return () => clearInterval(timer);
+    }, [isAnalyzing]);
+"""
+
+REAL_POLLING = """
+    pollAnalysis: (id) => {
+        const intervalId = setInterval(async () => {
+            const { data } = await getAnalysisResult(id);
+            set({ currentAnalysis: data });
+            if (data.resume_score > 0) {
+                clearInterval(intervalId);
+                set({ isAnalyzing: false, analysisProgress: 'Complete' });
+            }
+        }, 2000);
+        return () => clearInterval(intervalId);
+    },
+"""
+
+
+def test_the_fake_animation_is_caught():
+    found = prov._check_timer_progress("pages/AILab.jsx", SHIPPED_ANIMATION)
+    assert _rules(found) == {"R4"}
+    assert "step" in found[0].snippet
+
+
+def test_real_polling_is_not_flagged():
+    """Progress driven by data the server returned is not fabricated progress —
+    the rule must distinguish the two or it would ban polling."""
+    assert prov._check_timer_progress("store/analysisStore.js", REAL_POLLING) == []
+
+
+# ─── Unit literals in rendered text ──────────────────────────────────────────
+
+def test_a_hardcoded_percentage_in_rendered_text_is_caught():
+    src = "<span className=\"text-xs\">35%</span>"
+    assert _rules(prov._check_unit_literals("x.jsx", src)) == {"R3"}
+
+
+def test_a_hardcoded_duration_in_rendered_text_is_caught():
+    src = "<div>120 ms</div>"
+    assert _rules(prov._check_unit_literals("x.jsx", src)) == {"R3"}
+
+
+def test_a_rendered_expression_is_not_a_literal():
+    """`{agent.execution_ms} ms` is sourced — the number comes from the payload."""
+    src = "<div>{agent.execution_ms} ms</div>"
+    assert prov._check_unit_literals("x.jsx", src) == []
+
+
+def test_tailwind_classes_are_not_rendered_text():
+    src = '<div className="w-1/2 h-4 opacity-50" style={{ width: `${w}%` }} />'
+    assert prov._check_unit_literals("x.jsx", src) == []
+
+
+# ─── Comments are documentation, not UI ──────────────────────────────────────
+
+def test_comments_are_not_scanned():
+    """This very file, and qa_provenance.py's own docstring, quote the flagged
+    code. A checker that read comments would flag its own explanation."""
+    src = "// value: a.resume_score + 5 was the bug\nconst x = 1;\n"
+    assert prov._check_value_expressions("x.jsx", prov._strip_comments(src)) == []
+
+
+def test_stripping_comments_preserves_line_numbers():
+    src = "/* a\n b */\n{ value: a.score ?? 60 }\n"
+    stripped = prov._strip_comments(src)
+    assert len(stripped.splitlines()) == len(src.splitlines())
+    assert prov._check_value_expressions("x.jsx", stripped)[0].line == 3
