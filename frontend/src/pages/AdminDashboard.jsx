@@ -152,11 +152,18 @@ export default function AdminDashboard() {
                             <p className="text-xs text-dark-400 mt-1">mode: {opMetrics.llm?.mode}</p>
                         </div>
                         <div className="p-4 bg-dark-800/40 rounded-xl">
-                            <p className="text-xs text-dark-400 uppercase tracking-wide">Est. LLM cost</p>
+                            <div className="flex items-center gap-2">
+                                <p className="text-xs text-dark-400 uppercase tracking-wide">LLM cost</p>
+                                {opMetrics.cost?.is_estimate && (
+                                    <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                                        Estimate
+                                    </span>
+                                )}
+                            </div>
                             <p className="text-2xl font-mono font-bold text-primary-400 mt-1 tabular-nums">
                                 ${opMetrics.cost?.est_total_usd?.toFixed?.(4) ?? opMetrics.cost?.est_total_usd}
                             </p>
-                            <p className="text-xs text-dark-400 mt-1">{opMetrics.usage?.total_analyses} analyses · ${opMetrics.cost?.est_per_analysis_usd}/ea (est.)</p>
+                            <p className="text-xs text-dark-400 mt-1">{opMetrics.usage?.total_analyses} analyses · ${opMetrics.cost?.est_per_analysis_usd}/ea assumed</p>
                         </div>
                         <div className="p-4 bg-dark-800/40 rounded-xl">
                             <p className="text-xs text-dark-400 uppercase tracking-wide">Pipeline health</p>
@@ -185,7 +192,7 @@ export default function AdminDashboard() {
                             </tbody>
                         </table>
                     </div>
-                    <p className="text-[11px] text-dark-500 mt-3">{opMetrics.cost?.note} Timings are real wall-clock from the pipeline audit log.</p>
+                    <p className="text-[11px] text-dark-500 mt-3">{opMetrics.cost?.basis} Timings are real wall-clock from the pipeline audit log.</p>
                 </div>
             )}
 

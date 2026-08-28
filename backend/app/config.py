@@ -76,6 +76,14 @@ class Settings(BaseSettings):
     RATE_LIMIT_LOGIN: str = "5/minute"
     RATE_LIMIT_UPLOAD: str = "10/minute"
 
+    # ─── Cost estimation ───
+    # An assumption, not a measurement: the operator console multiplies this by
+    # the analysis count to show an ESTIMATE. Token usage is not recorded, so
+    # nothing here is derived from real spend. Default is roughly one short
+    # gpt-4o-mini rationale call. Under TESTING the LLM is mocked and the
+    # console reports exactly 0.
+    LLM_COST_PER_ANALYSIS_USD: float = 0.0002
+
     # ─── General ───
     ENVIRONMENT: str = "development"
     FRONTEND_URL: str = "http://localhost:5173"

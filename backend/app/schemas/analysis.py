@@ -123,4 +123,15 @@ class AdminAnalyticsResponse(BaseModel):
         description="Histogram buckets for resume scores",
     )
     top_missing_sections: list[dict[str, Any]] = Field(default_factory=list)
-    conversion_rate: float = 30.0
+    conversion_rate: float = Field(
+        default=0.0,
+        description=(
+            "Percentage of registered users with at least one completed "
+            "analysis. Counted, not estimated — but meaningless without the "
+            "definition, so it ships with conversion_rate_basis."
+        ),
+    )
+    conversion_rate_basis: str = Field(
+        default="",
+        description="What conversion_rate measures, in words.",
+    )

@@ -20,6 +20,11 @@ from app.schemas.user import UserResponse
 
 logger = logging.getLogger(__name__)
 
+# Shipped alongside the number so it cannot be read as something else.
+CONVERSION_RATE_BASIS = (
+    "Percentage of registered users with at least one completed analysis."
+)
+
 
 class AdminService:
     """Admin-level analytics queries and user management."""
@@ -67,6 +72,9 @@ class AdminService:
         # ── Top missing sections ─────────────────────────────────────────
         top_missing_sections = await self._get_top_missing_sections()
 
+        # ── Conversion ───────────────────────────────────────────────────
+        conversion_rate = await self._get_conversion_rate(total_users)
+
         return AdminAnalyticsResponse(
             total_users=total_users,
             total_resumes=total_resumes,
@@ -76,8 +84,32 @@ class AdminService:
             applications_over_time=applications_over_time,
             score_distribution=score_distribution,
             top_missing_sections=top_missing_sections,
-            conversion_rate=30.0,  # placeholder — expand later
+            conversion_rate=conversion_rate,
+            conversion_rate_basis=CONVERSION_RATE_BASIS,
         )
+
+    async def _get_conversion_rate(self, total_users: int) -> float:
+        """Share of registered users who have completed at least one analysis.
+
+        This used to be the literal 30.0, with a `# placeholder — expand later`
+        beside it — an invented number served from an analytics endpoint. It is
+        now counted: distinct owners of an analysed résumé, over all users. The
+        definition travels with the number in `conversion_rate_basis`, because a
+        conversion rate means nothing without one.
+
+        Returns:
+            Percentage, one decimal. 0.0 when there are no users — not a guess.
+        """
+        if not total_users:
+            return 0.0
+        converted = (
+            await self.db.execute(
+                select(func.count(func.distinct(Resume.user_id)))
+                .select_from(AnalysisResult)
+                .join(Resume, Resume.id == AnalysisResult.resume_id)
+            )
+        ).scalar() or 0
+        return round(converted / total_users * 100, 1)
 
     async def get_operator_metrics(self) -> dict:
         """Operator-console observability (build-3): LLM config, usage, an honest
@@ -96,10 +128,23 @@ class AdminService:
             "gemini": getattr(settings, "GEMINI_MODEL", ""),
         }.get(provider, provider)
 
-        # Honest cost estimate. Rationale is 1 short LLM call/analysis; gpt-4o-mini
-        # ≈ $0.0002/call at this token size. When TESTING, the LLM is MOCKED → $0.
-        per_call_usd = 0.0 if testing else 0.0002
+        # An ESTIMATE, and labelled as one everywhere it appears — this is not a
+        # bill. The rate is a configured assumption (LLM_COST_PER_ANALYSIS_USD),
+        # not a measurement: no token counts are recorded, so nothing here is
+        # derived from actual usage. Under TESTING the LLM is mocked, so the
+        # honest number is exactly zero.
+        per_call_usd = 0.0 if testing else settings.LLM_COST_PER_ANALYSIS_USD
         est_total_usd = round(total_analyses * per_call_usd, 4)
+        cost_basis = (
+            "Mocked LLM under TESTING — no calls are made, so the cost is 0."
+            if testing
+            else (
+                f"ESTIMATE, not measured: {total_analyses} analyses x a configured "
+                f"${per_call_usd}/analysis (LLM_COST_PER_ANALYSIS_USD), assuming one "
+                f"short rationale call per analysis. Token usage is not recorded, so "
+                f"this tracks the assumption, not the bill."
+            )
+        )
 
         # Pipeline health from real agent_pipeline_log across recent analyses.
         rows = (await self.db.execute(
@@ -138,15 +183,19 @@ class AdminService:
             }
             for name, st in sorted(agent_stats.items())
         ]
-        total_runs = sum(a["runs"] for a in agents)
-        total_ok = sum(int(a["success_rate"] * a["runs"] / 100) for a in agents)
+        # Counted from the raw stats, not re-derived from the rounded per-agent
+        # percentages above — that round-trip silently lost runs.
+        total_runs = sum(st["runs"] for st in agent_stats.values())
+        total_ok = sum(st["ok"] for st in agent_stats.values())
 
         return {
             "llm": {"provider": provider, "model": model,
                     "mode": "mocked (TESTING=1, $0)" if testing else "live"},
             "usage": {"total_analyses": total_analyses, "analyses_with_logs": pipeline_runs},
-            "cost": {"est_per_analysis_usd": per_call_usd, "est_total_usd": est_total_usd,
-                     "note": "Illustrative estimate; LLM is mocked under TESTING."},
+            "cost": {"is_estimate": True,
+                     "est_per_analysis_usd": per_call_usd,
+                     "est_total_usd": est_total_usd,
+                     "basis": cost_basis},
             "pipeline_health": {
                 "overall_success_rate": round(total_ok / total_runs * 100, 1) if total_runs else 0,
                 "avg_pipeline_ms": round(pipeline_ms_total / pipeline_runs, 1) if pipeline_runs else 0,

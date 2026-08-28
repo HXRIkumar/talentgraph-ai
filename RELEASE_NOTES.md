@@ -14,6 +14,7 @@ An explainable talent-intelligence platform: upload a résumé → grounded skil
 - **Operator Console** — usage, an honest cost estimate, LLM config, and pipeline health with **real per-agent timings** from the audit log.
 - **Multi-agent pipeline** (LangGraph) wrapping the original deterministic agents as tools.
 - **LLM provider factory** — openai (gpt-4o-mini) / gemini / anthropic via `LLM_PROVIDER`; deterministic mock under `TESTING=1`.
+- **Operator numbers say what they are.** `conversion_rate` is counted (share of registered users with at least one completed analysis) and ships with its own definition. The LLM cost is flagged `is_estimate`, badged **Estimate** in the console, and states its assumption: a configured per-analysis rate, not measured token usage.
 
 ### Fixed in the recovery pass
 - Resolved the `framer-motion` runtime import failure (all routes render — verified headless).
@@ -26,15 +27,14 @@ An explainable talent-intelligence platform: upload a résumé → grounded skil
 The two panels the recovery pass believed it had fixed, and had not:
 - **Score Radar** now reads the real ATS `component_scores` and renders an explicit empty state when they are absent. It previously computed its axes as arithmetic on two unrelated scores (`resume_score + 5`, `ats_score - 5`, `resume_score - 10`) with fallbacks of 50/45/40/55/60, including an "Education" axis with no source at all.
 - **AI Lab pipeline** no longer runs a `setInterval` that marches five hardcoded labels across the screen and marks agents "Completed" that have reported nothing. While a run is in flight the UI says so and claims no per-step completion; the real per-agent timings appear when the audit log does.
-Also: refresh tokens can no longer authenticate as access tokens; one `SECRET_KEY` source with a production startup guard; PDF uploads validated by signature with explicit 413/415; per-IP rate limits on login and upload; the five per-component score columns are persisted from real data instead of two no-op loops writing zeros; React error boundaries; integration tests through the real HTTP stack against a real database; and frontend component tests.
+Also: the operator console's `conversion_rate` is counted instead of returned as a literal 30.0, and the LLM cost estimate is labelled as an estimate in both the payload and the UI; refresh tokens can no longer authenticate as access tokens; one `SECRET_KEY` source with a production startup guard; PDF uploads validated by signature with explicit 413/415; per-IP rate limits on login and upload; the five per-component score columns are persisted from real data instead of two no-op loops writing zeros; React error boundaries; integration tests through the real HTTP stack against a real database; and frontend component tests.
 
 ### Data & methodology (honest)
-Real/computed: MiniLM embeddings, cosine skill graph, interpretable scores, evidence-grounded extraction. Illustrative/labelled: the 712-skill / 82-role ontology (ESCO/O*NET-inspired, not proprietary-trained), horizon heuristic, 20 synthetic demo résumés.
+Real/computed: MiniLM embeddings, cosine skill graph, interpretable scores, evidence-grounded extraction, platform analytics. Illustrative/labelled: the 712-skill / 82-role ontology (ESCO/O*NET-inspired, not proprietary-trained), horizon heuristic, 20 synthetic demo résumés, the LLM cost estimate. Every number is one or the other, and the labelled ones say so where they are rendered.
 
 ### Known limitations
 - New talent graph-nodes report "—" for per-agent timing (not instrumented).
 - LLM cost is an estimate + observability, not an enforced spend cap.
-- `/admin/analytics` still returns a hardcoded `conversion_rate` of 30.0. It is a placeholder, not a measurement.
 - Not deployed; commits are local until the human pushes.
 
 ### Run locally

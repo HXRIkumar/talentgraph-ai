@@ -292,6 +292,25 @@ def _promote_to_admin(engine, email: str) -> None:
     asyncio.run(_run())
 
 
+def _count_converted_users(engine) -> int:
+    """Distinct users owning at least one analysed résumé."""
+    Session = async_sessionmaker(engine, expire_on_commit=False)
+
+    async def _run():
+        from app.models.analysis import AnalysisResult
+        from app.models.resume import Resume
+        from sqlalchemy import distinct, func
+
+        async with Session() as session:
+            return (await session.execute(
+                select(func.count(distinct(Resume.user_id)))
+                .select_from(AnalysisResult)
+                .join(Resume, Resume.id == AnalysisResult.resume_id)
+            )).scalar() or 0
+
+    return asyncio.run(_run())
+
+
 def _count_users(engine) -> int:
     Session = async_sessionmaker(engine, expire_on_commit=False)
 
@@ -330,6 +349,34 @@ def test_admin_endpoints_are_closed_to_normal_users(client):
     assert client.get("/admin/analytics").status_code == 401
 
 
+def test_conversion_rate_is_counted_not_invented(client, engine, pdfs):
+    """It used to be the literal 30.0, with `# placeholder — expand later`
+    beside it. It is now the share of users who have completed an analysis, and
+    the number has to move when that share does."""
+    email = _unique_email("conversion")
+    _register(client, email)
+    _promote_to_admin(engine, email)
+    token = _login(client, email)
+
+    before = client.get("/admin/analytics", headers=_auth(token)).json()
+    assert before["conversion_rate"] != 30.0 or before["total_users"] == 0
+    assert "at least one completed analysis" in before["conversion_rate_basis"]
+
+    # One more user, who uploads and analyses: converted count +1.
+    fresh = _register(client, _unique_email("converts"))["access_token"]
+    resume_id = _upload(client, fresh, pdfs["sparse_resume"]).json()["id"]
+    client.post("/analysis/run", headers=_auth(fresh), json={"resume_id": resume_id})
+
+    after = client.get("/admin/analytics", headers=_auth(token)).json()
+    assert after["conversion_rate"] > before["conversion_rate"], (before, after)
+    assert 0.0 <= after["conversion_rate"] <= 100.0
+
+    # And it is the real ratio, not a coincidence.
+    converted = _count_converted_users(engine)
+    expected = round(converted / after["total_users"] * 100, 1)
+    assert after["conversion_rate"] == expected
+
+
 def test_operator_metrics_reports_the_mocked_llm(client, engine):
     """Under TESTING the LLM is mocked, so the cost estimate must be exactly 0 —
     an operator console that reported spend here would be inventing it."""
@@ -344,3 +391,6 @@ def test_operator_metrics_reports_the_mocked_llm(client, engine):
     assert body["cost"]["est_per_analysis_usd"] == 0.0
     assert body["cost"]["est_total_usd"] == 0.0
     assert "mocked" in body["llm"]["mode"]
+    # The number is flagged as an estimate and says what it assumes.
+    assert body["cost"]["is_estimate"] is True
+    assert "no calls are made" in body["cost"]["basis"]
