@@ -21,26 +21,16 @@ import {
     Shield, Brain, Target, ArrowLeft, Sparkles,
 } from 'lucide-react';
 
-export default function Analysis() {
-    const { id } = useParams();
-    const { currentAnalysis, fetchAnalysis, isLoading } = useAnalysisStore();
-
-    useEffect(() => {
-        if (id) fetchAnalysis(id);
-    }, [id, fetchAnalysis]);
-
-    if (isLoading || !currentAnalysis) {
-        return (
-            <div className="flex items-center justify-center h-64">
-                <Loader2 className="w-8 h-8 text-primary-400 animate-spin" />
-            </div>
-        );
-    }
-
-    const a = currentAnalysis;
-
-    // ─── KPI data ────────────────────────────────────────────────────────
-    const kpis = [
+/**
+ * The four KPI cards, as data. Exported so the labels can be held to what the
+ * numbers behind them actually measure — the defect this guards was a label,
+ * not a value, and no static rule can see one.
+ *
+ * @param {object} a An analysis payload.
+ * @returns {{label: string, value: number|string, suffix?: string}[]}
+ */
+export function buildKpis(a) {
+    return [
         {
             label: 'Resume Score',
             value: a.resume_score ?? 0,
@@ -76,6 +66,28 @@ export default function Analysis() {
             color: 'amber',
         },
     ];
+}
+
+export default function Analysis() {
+    const { id } = useParams();
+    const { currentAnalysis, fetchAnalysis, isLoading } = useAnalysisStore();
+
+    useEffect(() => {
+        if (id) fetchAnalysis(id);
+    }, [id, fetchAnalysis]);
+
+    if (isLoading || !currentAnalysis) {
+        return (
+            <div className="flex items-center justify-center h-64">
+                <Loader2 className="w-8 h-8 text-primary-400 animate-spin" />
+            </div>
+        );
+    }
+
+    const a = currentAnalysis;
+
+    // ─── KPI data ────────────────────────────────────────────────────────
+    const kpis = buildKpis(a);
 
     const colorMap = {
         primary: { bg: 'bg-primary-500/10', text: 'text-primary-400', border: 'border-primary-500/20' },
