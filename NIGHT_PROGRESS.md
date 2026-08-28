@@ -669,3 +669,50 @@ built in 3.06s; `npx eslint src` clean; ruff clean on all touched files;
 No migration touched: the `ai_confidence` column comment is model-level and
 appears in no applied revision (001 declares the column without one).
 Commit: 0748b77
+
+## Task 19 — Onwards (pass 4) — DONE
+Pass: 5  Time: 07:22
+What changed: Audited the rest of the UI for the class pass 3 turned up — a
+number with an honest source and a label that overstates it — and found task 1's
+bug alive in the component next to the one task 1 fixed.
+
+`Dashboard` renders `ScoreRadar` and `ScoreBreakdownChart` side by side in the
+same grid, from the same `career_predictions.component_scores` object, and they
+disagreed about what a missing key means. The radar declines to plot it (task
+1). The breakdown mapped over all five known keys through
+`pctOf(comp[k], max)` — and `Math.round(((Number(undefined) || 0) / 25) * 100)`
+is 0 — so a component the analysis never recorded rendered as a bar reading
+"0%". The component then compounded it: an empty `scores` array fell back to
+`defaultScores`, five labelled bars at 0%.
+
+Reachable, not hypothetical. `graph.py:130` only fills `component_scores` when
+the ATS agent succeeds, so an agent failure leaves it `{}` while the content is
+sufficient and `hasResult` stays true. In that state the radar said "No
+component scores available" and the chart beside it reported zero on five
+dimensions.
+
+A labelled zero is not an empty state. "Objectives 0%" says a dimension was
+measured and came out at zero; that is a different claim from having no
+component scores, and it is the claim the radar was rewritten to stop making.
+Fixed both ends: the Dashboard maps only keys present in the payload, and the
+chart renders the radar's explicit empty state instead of substituting zeros.
+
+Why no new rule for it: R2 and R5 exempt zero on purpose, because a measured
+zero is the honest value for a non-résumé, and a rule that stopped exempting it
+would fire on every correct empty state in the app. The distinction here is
+absent-vs-zero, which is a property of the call site rather than of the
+literal — so the defence is the component test, not the gate. Five tests pin the
+contract, including that a genuinely measured 0 still renders as a bar.
+
+The rest of the audit was clean: the admin cards, the operator console and the
+AI Lab component labels all name the field they render
+(`total_applications` -> "Total Applications", `success_rate` -> "Success"), and
+the pipeline-health card already says "pipeline", which is what it measures.
+Files: frontend/src/pages/Dashboard.jsx,
+frontend/src/components/Charts/ScoreBreakdownChart.jsx,
+frontend/src/components/Charts/ScoreBreakdownChart.test.jsx
+Verify: `cd backend && .venv/bin/python -m pytest -q` -> 140 passed in 14.02s;
+`qa_provenance.py` -> OK, 92 source files, 0 allowlist entries;
+`cd frontend && npm test` -> 29 passed in 4 files (24 + 5); `npm run build` ->
+built in 3.03s; `npx eslint src` clean.
+Commit: ea59828
