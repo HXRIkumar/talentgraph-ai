@@ -412,3 +412,42 @@ files parse. Docker is not running here, so the renamed containers and the
 corrected DSN could not be exercised against a live stack; `grep smart_resume_db`
 across the repo now returns nothing outside the audit documents.
 Commit: efd15b7
+
+## Task 16 — Fix the lying docs — DONE
+Pass: 2  Time: 06:39
+What changed: Went through both files claim by claim against the code.
+`BUILD_LOG.md` is a dated append-only log, so the corrections are inline notes
+rather than edits — silently rewriting the record of what was believed at the
+time would be its own fabrication. Five claims did not hold:
+- "Score Radar / Key Impact Map: fed by `/analysis/result` which qa_e2e
+  confirmed returns real component scores" — the API returned them; the radar
+  did not read them. Verifying the endpoint was not verifying the panel, and
+  that is exactly how the bug survived a QA pass that was looking for it.
+- "AI Lab: replaced fake step animation with REAL per-agent timings ... (commit
+  1615111)" — only the second half happened. `git show 1615111 --
+  frontend/src/pages/AILab.jsx` touches neither `setInterval` nor `activeStep`;
+  the commit message said it removed the animation and it did not.
+- "Fabrication removed from the UI" — not true when written.
+- "2819 edges, avg degree 8.0" — the committed `skill_graph.json` holds 5692
+  directed adjacency entries over 712 nodes, i.e. 3952 unique undirected edges.
+  The average degree does round to 8.0; the edge count matches neither
+  convention. The artifacts have been regenerated since, so it may have been
+  true once.
+- "92% of skills resolve to the ontology" — 170 of 175 across the 20 personas
+  resolve through `store.resolve_skill`: 97%.
+`RELEASE_NOTES.md` describes the current release, so it was edited directly: the
+AI Lab line now claims only what that pass actually did; a new section records
+what the overnight pass fixed and why; the adversarial fixture list includes
+`keyword_stuffed`; the test counts are current (113 backend + 24 frontend); the
+still-hardcoded `conversion_rate` of 30.0 is listed under known limitations; the
+unqualified "No fabricated data, no fake metrics" is removed until task 17 makes
+it true; and the verification section now separates the recovery pass's browser
+verification from the overnight pass, which had no Docker daemon.
+Also added a staleness banner to `STATE_OF_TRUTH.md`, which is a dated snapshot
+still quoting 57 tests and still asserting the two panels were clean.
+Files: BUILD_LOG.md, RELEASE_NOTES.md, STATE_OF_TRUTH.md
+Verify: `cd backend && .venv/bin/python -m pytest -q` -> 113 passed in 11.44s.
+The numeric claims were re-derived from the committed artifacts, not taken on
+trust: 712 skills, 82 roles, 20 synthetic personas and 20 rendered PDFs all
+check out; the edge count and the resolution rate did not.
+Commit: c9e4ede
