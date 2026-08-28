@@ -437,3 +437,110 @@ def test_operator_metrics_reports_the_mocked_llm(client, engine):
     # The number is flagged as an estimate and says what it assumes.
     assert body["cost"]["is_estimate"] is True
     assert "no calls are made" in body["cost"]["basis"]
+
+
+def _persisted_pipeline_ms(engine) -> list:
+    """Every analysis row's stored wall-clock duration, with its agent log."""
+    Session = async_sessionmaker(engine, expire_on_commit=False)
+
+    async def _run():
+        from app.models.analysis import AnalysisResult
+
+        async with Session() as session:
+            return list((await session.execute(
+                select(AnalysisResult.pipeline_ms, AnalysisResult.agent_pipeline_log)
+                .order_by(AnalysisResult.created_at)
+            )).all())
+
+    return asyncio.run(_run())
+
+
+def test_pipeline_duration_is_measured_not_reconstructed(client, engine, pdfs):
+    """`avg_pipeline_ms` used to be the sum of the per-agent `execution_ms`
+    divided by the number of runs, rendered as "avg N ms/analysis".
+
+    That is not a duration. Only five of the ten graph nodes record a time at
+    all — `skill_intelligence_agent`, `career_trajectory_agent`,
+    `transparency_agent`, `learning_agent` and `aggregator` build their log
+    entries by hand and carry none — and the career/transparency branches run
+    concurrently, so the sum is neither the wall clock nor the total agent work.
+    Measured on a real run it read 68 ms against an actual 91.4.
+
+    The pipeline had the honest number the whole time: `AgentPipeline.run`
+    brackets the run with perf_counter. It was logged and discarded. Now it is
+    persisted, and this pins that the console reports *that* and not a sum.
+    """
+    email = _unique_email("duration")
+    _register(client, email)
+    _promote_to_admin(engine, email)
+    token = _login(client, email)
+
+    resume_id = _upload(client, token, pdfs["strong_resume"]).json()["id"]
+    run = client.post(
+        "/analysis/run", headers=_auth(token), json={"resume_id": resume_id}
+    )
+    assert run.status_code == 200, run.text
+
+    rows = _persisted_pipeline_ms(engine)
+    assert rows, "no analyses persisted"
+    timed = [ms for ms, _log in rows if ms is not None]
+    assert timed, "the run was not timed at all"
+    assert all(ms > 0 for ms in timed), timed
+
+    health = client.get(
+        "/admin/operator-metrics", headers=_auth(token)
+    ).json()["pipeline_health"]
+
+    # Read from the column, averaged over the rows that have one.
+    assert health["timed_analyses"] == len(timed)
+    assert health["avg_pipeline_ms"] == pytest.approx(
+        round(sum(timed) / len(timed), 1), abs=0.05
+    )
+
+    # Not vacuous: the old formula gives a different, smaller answer, because
+    # half the log entries carry no time. If these ever coincide the assertion
+    # above has stopped distinguishing anything.
+    agent_sum = sum(
+        e["execution_ms"]
+        for _ms, log in rows
+        for e in (log or [])
+        if isinstance(e, dict) and isinstance(e.get("execution_ms"), (int, float))
+    )
+    old_formula = round(agent_sum / len(rows), 1)
+    assert old_formula < health["avg_pipeline_ms"], (old_formula, health)
+
+
+def test_untimed_analyses_are_absent_not_instant(client, engine):
+    """A row written before 003 has `pipeline_ms` NULL. It must not be counted
+    as a 0 ms pipeline: an average that silently folds in untimed runs reports a
+    faster pipeline than the one that ran, and `timed_analyses` is what tells an
+    operator how much of the corpus the average covers."""
+    email = _unique_email("untimed")
+    _register(client, email)
+    _promote_to_admin(engine, email)
+    token = _login(client, email)
+
+    before = client.get(
+        "/admin/operator-metrics", headers=_auth(token)
+    ).json()["pipeline_health"]
+
+    # Blank the durations, as a pre-003 row would have them.
+    Session = async_sessionmaker(engine, expire_on_commit=False)
+
+    async def _blank():
+        from app.models.analysis import AnalysisResult
+
+        async with Session() as session:
+            await session.execute(update(AnalysisResult).values(pipeline_ms=None))
+            await session.commit()
+
+    asyncio.run(_blank())
+
+    after = client.get(
+        "/admin/operator-metrics", headers=_auth(token)
+    ).json()["pipeline_health"]
+
+    assert before["timed_analyses"] > 0, before
+    assert after["timed_analyses"] == 0
+    # None, not 0.0 — "nothing has been timed", not "the pipeline took no time".
+    assert after["avg_pipeline_ms"] is None

@@ -155,7 +155,7 @@ class AdminService:
         )).scalars().all()
 
         agent_stats: dict[str, dict] = {}
-        pipeline_ms_total, pipeline_runs = 0.0, 0
+        pipeline_runs = 0
         for log in rows:
             if not isinstance(log, list):
                 continue
@@ -172,7 +172,6 @@ class AdminService:
                 if isinstance(ms, (int, float)):
                     s["ms_sum"] += ms
                     s["ms_n"] += 1
-                    pipeline_ms_total += ms
 
         agents = [
             {
@@ -188,6 +187,27 @@ class AdminService:
         total_runs = sum(st["runs"] for st in agent_stats.values())
         total_ok = sum(st["ok"] for st in agent_stats.values())
 
+        # Pipeline duration is READ, not reconstructed. It used to be the sum of
+        # the per-agent execution_ms divided by the number of runs, which is not
+        # a duration: only five of the ten graph nodes record a time, and the
+        # career/transparency branches run concurrently, so the sum is neither
+        # the wall clock nor the total agent work. On a real run it read 68 ms
+        # against an actual 91.4. `pipeline_ms` is the perf_counter measurement
+        # the pipeline always took and used to throw away.
+        #
+        # Averaged over the rows that HAVE it, and the count travels with the
+        # number: analyses written before 003 are NULL, and an average over a
+        # subset presented as if it covered everything is the same defect in a
+        # new place.
+        timed = (await self.db.execute(
+            select(
+                func.avg(AnalysisResult.pipeline_ms),
+                func.count(AnalysisResult.pipeline_ms),
+            )
+        )).one()
+        avg_pipeline_ms = round(float(timed[0]), 1) if timed[1] else None
+        timed_analyses = int(timed[1] or 0)
+
         return {
             "llm": {"provider": provider, "model": model,
                     "mode": "mocked (TESTING=1, $0)" if testing else "live"},
@@ -198,7 +218,10 @@ class AdminService:
                      "basis": cost_basis},
             "pipeline_health": {
                 "overall_success_rate": round(total_ok / total_runs * 100, 1) if total_runs else 0,
-                "avg_pipeline_ms": round(pipeline_ms_total / pipeline_runs, 1) if pipeline_runs else 0,
+                # None, not 0, when nothing has been timed — an untimed pipeline
+                # is not an instant one.
+                "avg_pipeline_ms": avg_pipeline_ms,
+                "timed_analyses": timed_analyses,
                 "agents": agents,
             },
         }

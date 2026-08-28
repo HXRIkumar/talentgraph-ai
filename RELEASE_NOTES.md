@@ -11,10 +11,10 @@ An explainable talent-intelligence platform: upload a résumé → grounded skil
 - **Career Trajectory** — interpretable readiness + labelled horizon heuristic.
 - **Per-score explainability** — value, weighted contributors with evidence, method, grounded rationale (LLM guarded against inventing factors), provenance.
 - **Talent Graph** (React Flow, click-to-explain), **Workforce Intelligence** (distribution / gaps / internal-mobility with evidence), **Score Radar**, **Key Impact Map**.
-- **Operator Console** — usage, an honest cost estimate, LLM config, and pipeline health with **real per-agent timings** from the audit log.
+- **Operator Console** — usage, an honest cost estimate, LLM config, and pipeline health with **real per-agent timings** from the audit log (only the agents that record one; the hand-built LangGraph node entries carry no time and are counted as absent, not as zero).
 - **Multi-agent pipeline** (LangGraph) wrapping the original deterministic agents as tools.
 - **LLM provider factory** — openai (gpt-4o-mini) / gemini / anthropic via `LLM_PROVIDER`; deterministic mock under `TESTING=1`.
-- **Operator numbers say what they are.** `conversion_rate` is counted (share of registered users with at least one completed analysis) and ships with its own definition. The LLM cost is flagged `is_estimate`, badged **Estimate** in the console, and states its assumption: a configured per-analysis rate, not measured token usage.
+- **Operator numbers say what they are.** `conversion_rate` is counted (share of registered users with at least one completed analysis) and ships with its own definition. The LLM cost is flagged `is_estimate`, badged **Estimate** in the console, and states its assumption: a configured per-analysis rate, not measured token usage. `avg_pipeline_ms` is the pipeline's own perf_counter measurement, persisted per analysis (`003`), and ships with `timed_analyses` saying how many runs the average covers; it is `null`, never `0`, when nothing has been timed. It used to be the sum of the per-agent times divided by the run count — a figure that read 68 ms against an actual 91.4.
 
 ### Fixed in the recovery pass
 - Resolved the `framer-motion` runtime import failure (all routes render — verified headless).

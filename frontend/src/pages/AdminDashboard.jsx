@@ -170,7 +170,16 @@ export default function AdminDashboard() {
                             <p className="text-2xl font-mono font-bold text-primary-400 mt-1 tabular-nums">
                                 {opMetrics.pipeline_health?.overall_success_rate}%
                             </p>
-                            <p className="text-xs text-dark-400 mt-1">avg {opMetrics.pipeline_health?.avg_pipeline_ms} ms/analysis</p>
+                            {/* avg_pipeline_ms is the measured wall clock and is
+                                null until something has been timed. Rendering
+                                null as a number would claim an instant
+                                pipeline; the count says what the average
+                                covers. */}
+                            <p className="text-xs text-dark-400 mt-1">
+                                {opMetrics.pipeline_health?.avg_pipeline_ms == null
+                                    ? 'no analyses timed yet'
+                                    : `avg ${opMetrics.pipeline_health.avg_pipeline_ms} ms over ${opMetrics.pipeline_health.timed_analyses} timed analyses`}
+                            </p>
                         </div>
                     </div>
                     <div className="overflow-x-auto">

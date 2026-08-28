@@ -77,6 +77,18 @@ class AnalysisResult(Base):
             "every agent ran fine and honestly found nothing."
         ),
     )
+    pipeline_ms: Mapped[float | None] = mapped_column(
+        Float,
+        nullable=True,
+        comment=(
+            "Wall-clock duration of the whole agent pipeline, in milliseconds, "
+            "as measured by perf_counter around the run. NULL for analyses "
+            "written before this column existed — absent, not zero. Do not "
+            "reconstruct this by summing per-agent execution_ms: half the graph "
+            "nodes record no time, and the career/transparency branches overlap, "
+            "so that sum is neither the duration nor the total agent work."
+        ),
+    )
 
     # ─── Category Scores ─────────────────────────────────────────────────
     objectives_score: Mapped[int] = mapped_column(

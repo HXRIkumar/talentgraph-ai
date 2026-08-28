@@ -141,6 +141,12 @@ class AnalysisService:
             improvements=pipeline_result.improvements,
             ai_feedback_text=pipeline_result.ai_feedback_text,
             agent_pipeline_log=pipeline_result.agent_pipeline_log,
+            # The pipeline already measures this with perf_counter around the
+            # whole run; it used only to be logged and dropped. Storing it is
+            # what lets the operator console report a duration instead of
+            # reconstructing one from the per-agent times, which cover half the
+            # graph and overlap where the branches fan out.
+            pipeline_ms=pipeline_result.total_execution_ms,
         )
 
         # Update resume extracted text
