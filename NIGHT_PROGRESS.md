@@ -758,3 +758,76 @@ Stopping the task-19 loop here. Three passes tonight each found something real
 scores); the fourth sweep came back clean, which is the signal to stop rather
 than to keep looking.
 Commit: e8b76f2
+
+## Task 19 — Onwards (pass 6) — DONE
+Pass: 7  Time: 07:31
+What changed: Pass 5 stopped on a clean sweep. Re-probed rather than taking that
+as settled, and the first hypothesis was wrong in a useful way.
+
+Suspected `_get_conversion_rate` was untested — it is not; task 12 covers it
+properly (`test_conversion_rate_is_counted_not_invented` asserts the real ratio,
+the basis string and the 0-100 bound). Checked instead of assuming, which is the
+point.
+
+The real finding was one line down. The operator console's **`avg_pipeline_ms`**
+summed the per-agent `execution_ms` out of `agent_pipeline_log` and divided by
+the number of runs, rendered as "avg N ms/analysis". That is not a duration:
+- Five of the ten graph nodes record no time at all — `skill_intelligence_agent`,
+  `career_trajectory_agent`, `transparency_agent`, `learning_agent` and
+  `aggregator` build their log entries by hand (`graph.py:142,182,190,236`) and
+  carry no `execution_ms`.
+- `career` and `transparency` are both successors of `skill_intelligence` and
+  both predecessors of `learning_path`, so LangGraph runs them in one superstep,
+  concurrently.
+
+So the sum is neither the wall clock nor the total agent work, and the numerator
+covers half the pipeline while the denominator counts whole runs. Measured, not
+assumed: ran the real pipeline over the `strong_resume` fixture and it reported
+68.0 ms against an actual 91.4 — a 26% understatement, in the direction that
+flatters the system.
+
+Same class as pass 3's "AI Confidence": every `execution_ms` in that sum is a
+genuine perf_counter measurement. The source is honest; the label is the claim.
+
+The correct number already existed and was being thrown away — `AgentPipeline.run`
+brackets the whole run with perf_counter into `total_execution_ms`, which was
+logged at `analysis_service.py:159` and never persisted. So the fix reports the
+measurement instead of reconstructing a worse one:
+- New **additive** migration `003_pipeline_duration` — one nullable `pipeline_ms`
+  column on `analysis_results`. 001 and 002 untouched. Pre-003 rows stay NULL
+  deliberately: those analyses were never timed, and NULL says so where 0.0 would
+  claim they were instant.
+- `avg_pipeline_ms` is now `avg()` over that column, and ships `timed_analyses`
+  beside it — an average over a subset presented as covering everything is the
+  same defect in a new place, so the count travels with the number (the
+  `threshold_pct` precedent from pass 2). It is `None`, never `0`, when nothing
+  has been timed; the card renders "no analyses timed yet" rather than a number.
+- Per-agent `avg_ms` was already correct (divides by `ms_n`, the count that
+  reported) and is unchanged.
+
+Verified the guard is not vacuous rather than assuming it, per the standard this
+task set: the test asserts the old formula yields a strictly smaller number than
+the new one on real data, so if the two ever coincide the assertion has stopped
+distinguishing anything. Second test blanks the durations to reproduce a pre-003
+row and pins that untimed runs are excluded, not counted as 0 ms.
+
+Migration proved to execute, not merely parse: ran `upgrade()` through a real
+alembic `MigrationContext` against a throwaway pre-003 SQLite table — column
+arrives nullable, the existing row keeps its data, and its `pipeline_ms` is NULL.
+Docker is not running, so Postgres was tried once and skipped as the rules allow;
+nothing here needs it, and CI runs this same suite against `postgres:15`.
+
+Docs corrected to match, per task 16: RELEASE_NOTES claimed pipeline health had
+"real per-agent timings" without saying half the nodes report none.
+Files: backend/alembic/versions/003_pipeline_duration.py,
+backend/app/models/analysis.py, backend/app/services/analysis_service.py,
+backend/app/services/admin_service.py, backend/tests/test_integration_api.py,
+frontend/src/pages/AdminDashboard.jsx, RELEASE_NOTES.md
+Verify: `cd backend && .venv/bin/python -m pytest -q` -> 142 passed in 25.89s
+(140 + 2); `qa_provenance.py` -> OK, 92 source files, 0 allowlist entries;
+`alembic history` -> 003 is head off 002; `cd frontend && npm test` -> 34 passed
+in 5 files; `npm run build` -> built in 5.31s; `npx eslint src` clean. ruff on the
+touched files reports only the 5 unused imports in `admin_service.py` that were
+there before this change (identical count against `git stash`) — pre-existing,
+left alone.
+Commit: d41fce2
