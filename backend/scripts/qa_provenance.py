@@ -1,4 +1,4 @@
-"""qa_provenance.py — fail the build when the UI renders a number it cannot source.
+"""qa_provenance.py — fail the build on any number a user cannot be shown a source for.
 
 This project's whole claim is that it does not fabricate. Two panels did anyway:
 
@@ -9,22 +9,31 @@ The first invented radar axes by doing arithmetic on unrelated scores and fell
 back to 50/45/40/55/60 when the payload was empty. The second marched a
 fabricated progress bar across five agents that had not reported anything. Both
 passed code review, both passed CI, and both shipped. This check is the
-regression test for the class, not for the two instances: it reads the frontend
+regression test for the class, not for the instances: it reads the frontend
 source and refuses any *displayed numeric value* that cannot be traced to the
-API payload.
+API payload, and it reads the backend source and refuses any *served
+measurement* that nothing measured.
 
     cd backend && .venv/bin/python scripts/qa_provenance.py
-    exit 0 = every displayed number has a source; 1 = at least one is invented.
+    exit 0 = every number has a source; 1 = at least one is invented.
 
 WHAT IT CAN AND CANNOT DO. This is a source-level check, not a type system. It
-reasons about four syntactic shapes that fabrication actually took here; it does
+reasons about the syntactic shapes that fabrication actually took here; it does
 not prove the absence of fabrication in general, and it is not a substitute for
-the grounding harness in tests/test_grounding.py, which checks the other end of
-the pipe (that the API itself invents nothing). Anything it flags that is
+the grounding harness in tests/test_grounding.py, which checks what the pipeline
+concludes from a real document rather than how a number is written down.
+Anything it flags that is
 genuinely sourced belongs in ALLOWLIST below, WITH A REASON — the reason is the
 point, because writing one is where you notice you cannot justify the number.
 
-THE FOUR RULES
+THE RULES
+
+R1-R5 read the frontend: a number on screen with no field behind it. R6 reads
+the backend, because the frontend gate is blind by construction to the other way
+a fabricated number reaches a user — being *served* as one. `conversion_rate:
+30.0` renders through a perfectly honest `{stats.conversion_rate}%`, and R1-R5
+see nothing wrong, because nothing is wrong on that side of the wire.
+
 
   R1 fabricated-arithmetic
       A displayed value adds or subtracts a constant: `score + 5`, `ats - 10`.
@@ -55,11 +64,25 @@ THE FOUR RULES
       R2, made through a prop instead of an object key — the shape the radar
       would have taken if it had been a component from the start. Zero is
       allowed, for the same reason it is allowed in R2.
+
+  R6 served-literal-metric
+      A backend payload carries a bare numeric literal under a measurement name:
+      `conversion_rate=30.0`, `{"success_rate": 95}`, `per_call_usd = 0.0002`.
+      This is task 17's bug, and the two numbers it fixed are the fixtures.
+      A literal in a branch counts (`0.0 if testing else 0.0002` hid one there).
+      Exempt: zero, which says "none"; anything read from a name, call or
+      attribute, which has a source by definition; and policy knobs — a
+      threshold, limit or weight is an input the operator chose, not a
+      measurement claimed about a person. Names are matched by segment, never by
+      substring: `conversion_rate` contains "version", and an early draft of
+      this rule read that as a policy knob and silently exempted the exact bug
+      it was written to catch.
 """
 
 from __future__ import annotations
 
 import argparse
+import ast
 import re
 import sys
 from dataclasses import dataclass
@@ -67,6 +90,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 FRONTEND_SRC = REPO_ROOT / "frontend" / "src"
+BACKEND_SRC = REPO_ROOT / "backend" / "app"
 
 # Object keys whose value a chart or a metric card renders as a number.
 VALUE_KEYS = (
@@ -278,10 +302,120 @@ def _check_timer_progress(rel: str, source: str) -> list[Violation]:
     return out
 
 
+# ─── R6: numeric literals served in backend payloads ─────────────────────────
+
+# A name means a measurement if one of its segments does. Segments, not
+# substrings: "conversion_rate" contains "version", and matching substrings made
+# the first draft of this rule exempt the very number it exists to catch.
+MEASUREMENT_SEGMENTS = frozenset({
+    "rate", "score", "scores", "percent", "percentage", "pct", "confidence",
+    "readiness", "count", "total", "avg", "average", "usd", "ms", "rating",
+})
+# An operator's chosen input, not a claim about a person. A threshold of 0.70 is
+# the policy; the readiness it is compared against is the measurement.
+POLICY_SEGMENTS = frozenset({
+    "threshold", "limit", "max", "min", "timeout", "weight", "default",
+    "version", "page", "size", "retry", "window", "cap", "ttl",
+})
+
+# snake_case and camelCase both split into their parts.
+_NAME_SEGMENTS = re.compile(r"[^A-Za-z0-9]+|(?<=[a-z0-9])(?=[A-Z])")
+
+
+def _segments(name: str) -> set[str]:
+    return {s.lower() for s in _NAME_SEGMENTS.split(name) if s}
+
+
+def _is_measurement(name: str) -> bool:
+    segs = _segments(name)
+    return bool(segs & MEASUREMENT_SEGMENTS) and not segs & POLICY_SEGMENTS
+
+
+def _literal_values(node: ast.expr) -> list[float] | None:
+    """Every number this expression can evaluate to, or None if it is not a pure
+    literal — a name, call or attribute is sourced from somewhere by definition,
+    and this check has nothing to say about it."""
+    if isinstance(node, ast.Constant):
+        if isinstance(node.value, bool) or not isinstance(node.value, (int, float)):
+            return None
+        return [float(node.value)]
+    if isinstance(node, ast.IfExp):
+        # `0.0 if testing else 0.0002` — a literal in a branch is still a
+        # literal, and that is exactly where task 17's cost estimate hid.
+        body, orelse = _literal_values(node.body), _literal_values(node.orelse)
+        if body is None or orelse is None:
+            return None
+        return body + orelse
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+        inner = _literal_values(node.operand)
+        return None if inner is None else [-v for v in inner]
+    return None
+
+
+def _named_values(node: ast.AST) -> list[tuple[str, ast.expr, int]]:
+    """(name, value expression, line) for each way a payload names a number."""
+    if isinstance(node, ast.Assign):
+        return [
+            (t.id, node.value, node.lineno)
+            for t in node.targets if isinstance(t, ast.Name)
+        ]
+    if isinstance(node, ast.Dict):
+        return [
+            (k.value, v, k.lineno)
+            for k, v in zip(node.keys, node.values)
+            if isinstance(k, ast.Constant) and isinstance(k.value, str)
+        ]
+    if isinstance(node, ast.Call):
+        return [(kw.arg, kw.value, kw.value.lineno) for kw in node.keywords if kw.arg]
+    return []
+
+
+def _check_served_literals(rel: str, source: str) -> list[Violation]:
+    """Flag measurement-named numeric literals inside function bodies.
+
+    Module scope is deliberately not scanned: a module-level constant is the
+    project's way of declaring a tuning input, and the convention established
+    elsewhere is to ship it with the payload (`threshold_pct`) rather than to
+    hide it. What this rule is about is a number invented at the point of being
+    served.
+    """
+    out: list[Violation] = []
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return out
+
+    for node in ast.walk(tree):
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        for inner in ast.walk(node):
+            for name, value, lineno in _named_values(inner):
+                if not _is_measurement(name):
+                    continue
+                values = _literal_values(value)
+                if not values:
+                    continue
+                invented = [v for v in values if v != 0]
+                if invented:
+                    shown = invented[0] if len(invented) == 1 else invented
+                    out.append(Violation(
+                        rel, lineno, "R6", "served-literal-metric",
+                        f"{name} = {shown}",
+                    ))
+    return out
+
+
+def _backend_files() -> list[Path]:
+    return sorted(
+        p for p in BACKEND_SRC.rglob("*.py")
+        if "__pycache__" not in p.parts
+    )
+
+
 # ─── Driver ──────────────────────────────────────────────────────────────────
 
 def scan() -> list[Violation]:
-    """Return every unallowlisted violation across the frontend source."""
+    """Return every unallowlisted violation across the frontend and backend."""
     violations: list[Violation] = []
     for path in _source_files():
         rel = _rel(path)
@@ -290,6 +424,10 @@ def scan() -> list[Violation]:
         violations += _check_unit_literals(rel, source)
         violations += _check_timer_progress(rel, source)
         violations += _check_value_props(rel, source)
+    for path in _backend_files():
+        violations += _check_served_literals(
+            _rel(path), path.read_text(encoding="utf-8")
+        )
     return [v for v in violations if not _allowed(v)]
 
 
@@ -306,23 +444,29 @@ def main() -> int:
             print(f"{suffix}  {rule}  {needle!r}\n    {why}")
         return 0
 
-    if not FRONTEND_SRC.is_dir():
-        print(f"PROVENANCE: cannot find {FRONTEND_SRC}", file=sys.stderr)
-        return 2
+    for src in (FRONTEND_SRC, BACKEND_SRC):
+        if not src.is_dir():
+            print(f"PROVENANCE: cannot find {src}", file=sys.stderr)
+            return 2
 
     violations = scan()
-    scanned = len(_source_files())
+    scanned = len(_source_files()) + len(_backend_files())
     if not violations:
-        print(f"PROVENANCE OK — {scanned} source files, every displayed number has a source.")
+        print(
+            f"PROVENANCE OK — {scanned} source files, every number a user can "
+            f"see is either rendered from a payload field or measured into one."
+        )
         return 0
 
-    print(f"PROVENANCE FAILED — {len(violations)} displayed number(s) with no traceable source:\n")
+    print(f"PROVENANCE FAILED — {len(violations)} number(s) with no traceable source:\n")
     for v in violations:
         print(v)
         print()
     print(
-        "Each of these renders a number the API payload does not contain.\n"
-        "Fix it by reading the real field, or render an explicit empty state.\n"
+        "R1-R5: the UI renders a number the API payload does not contain. Fix it\n"
+        "by reading the real field, or render an explicit empty state.\n"
+        "R6: the API serves a number nothing measured. Count it, or label it an\n"
+        "estimate and ship the basis alongside it.\n"
         "If the number really is sourced, add it to ALLOWLIST in "
         "backend/scripts/qa_provenance.py with a reason."
     )

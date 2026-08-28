@@ -1,10 +1,12 @@
 """The provenance check, checked.
 
-`scripts/qa_provenance.py` fails the build when the frontend renders a number it
-cannot source. A check like that is only worth having if it would have caught the
-bugs that motivated it, so the cases below are the *actual* code that shipped —
-copied from `git show 46813c4^` and `git show 5a086e1^` — asserted to be flagged,
-alongside the honest constructs that replaced them, asserted not to be.
+`scripts/qa_provenance.py` fails the build when a user is shown a number nothing
+can account for — rendered without a payload field behind it (R1-R5), or served
+without anything having measured it (R6). A check like that is only worth having
+if it would have caught the bugs that motivated it, so the cases below are the
+*actual* code that shipped — copied from `git show 46813c4^`, `git show 5a086e1^`
+and `git show f982f7f^` — asserted to be flagged, alongside the honest constructs
+that replaced them, asserted not to be.
 """
 
 import sys
@@ -212,3 +214,104 @@ def test_a_unit_literal_in_a_jsx_expression_is_caught():
     """{'35%'} renders exactly like >35%< and used to slip past."""
     assert _rules(prov._check_unit_literals("x.jsx", "<span>{'35%'}</span>")) == {"R3"}
     assert prov._check_unit_literals("x.jsx", "<span>{`${pct}%`}</span>") == []
+
+
+# ─── R6: numbers invented on the way out (task 17) ───────────────────────────
+
+# The literal that shipped, from `git show f982f7f^`. It reached the admin
+# dashboard through `{stats.conversion_rate}%` — a render R1-R5 correctly find
+# nothing wrong with, because nothing is wrong with it. The lie was upstream.
+SHIPPED_CONVERSION = """
+async def get_analytics(self):
+    return AdminAnalyticsResponse(
+        total_users=total_users,
+        conversion_rate=30.0,
+    )
+"""
+
+# The same commit's cost estimate, which hid its invented rate in a branch.
+SHIPPED_COST = """
+def get_operator_metrics(self):
+    per_call_usd = 0.0 if testing else 0.0002
+    return {"est_per_analysis_usd": per_call_usd}
+"""
+
+
+def test_the_backend_serves_no_unmeasured_numbers():
+    """The other half of the gate. R1-R5 watch the screen; this watches the wire."""
+    violations = [v for v in prov.scan() if v.rule == "R6"]
+    assert violations == [], "\n\n".join(str(v) for v in violations)
+
+
+def test_the_backend_is_actually_scanned():
+    names = {p.name for p in prov._backend_files()}
+    assert "admin_service.py" in names
+    assert len(names) > 10
+
+
+def test_the_shipped_conversion_rate_is_caught():
+    found = prov._check_served_literals("admin_service.py", SHIPPED_CONVERSION)
+    assert _rules(found) == {"R6"}
+    assert "conversion_rate" in found[0].snippet
+
+
+def test_a_literal_hiding_in_a_branch_is_caught():
+    """`0.0 if testing else 0.0002` is still an invented rate on one path."""
+    found = prov._check_served_literals("admin_service.py", SHIPPED_COST)
+    assert _rules(found) == {"R6"}
+    assert "0.0002" in found[0].snippet
+
+
+def test_a_counted_metric_passes():
+    """Task 17's fix: the rate is computed, so there is no literal to flag."""
+    src = """
+async def get_analytics(self):
+    conversion_rate = await self._get_conversion_rate(total_users)
+    return AdminAnalyticsResponse(conversion_rate=conversion_rate)
+"""
+    assert prov._check_served_literals("admin_service.py", src) == []
+
+
+def test_zero_says_none_and_is_honest():
+    src = """
+def f(self):
+    if not total_users:
+        return 0.0
+    return {"success_rate": 0, "avg_ms": 0.0}
+"""
+    assert prov._check_served_literals("x.py", src) == []
+
+
+def test_a_policy_knob_is_not_a_measurement():
+    """A threshold is an input the operator chose; readiness is a claim about a
+    person. Flagging the first would train people to allowlist the second."""
+    src = """
+def f(self):
+    threshold_pct = 70.0
+    page_size = 25
+    max_score = 100
+    return {"readiness_score": 87.5}
+"""
+    found = prov._check_served_literals("x.py", src)
+    assert _rules(found) == {"R6"}
+    assert "readiness_score" in found[0].snippet
+
+
+def test_segments_not_substrings():
+    """`conversion_rate` contains "version". An early draft matched policy names
+    by substring and so exempted the exact bug this rule exists to catch."""
+    assert prov._is_measurement("conversion_rate")
+    assert not prov._is_measurement("schema_version")
+    # camelCase splits too.
+    assert prov._is_measurement("conversionRate")
+    assert not prov._is_measurement("pageSize")
+
+
+def test_a_non_measurement_literal_is_not_flagged():
+    """This rule is about invented measurements, not about every number."""
+    src = """
+def f(self):
+    status_code = 413
+    return {"id": 7, "http_status": 200}
+"""
+    assert prov._check_served_literals("x.py", src) == []

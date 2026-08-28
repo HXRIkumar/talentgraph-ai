@@ -6,7 +6,7 @@ An explainable talent-intelligence platform: upload a résumé → grounded skil
 
 ### Highlights
 - **Grounded & honest by design.** Blank / non-résumé / keyword-stuffed uploads return an honest `insufficient_content` state — zero skills, zero scores — instead of fabricating. Every extracted skill is provably present in the résumé text. Verified end-to-end in the browser and via an adversarial harness (blank / not_a_resume / keyword_stuffed / sparse / strong).
-- **The honesty claim is enforced, not asserted.** `backend/scripts/qa_provenance.py` is a required CI job that reads the frontend source and fails the build when a UI surface renders a number with no traceable source in the API payload. It exists because the claim was, for a while, false — see below.
+- **The honesty claim is enforced, not asserted.** `backend/scripts/qa_provenance.py` is a required CI job that fails the build when a UI surface renders a number with no traceable source in the API payload, or when the API serves a measurement nothing measured. It exists because the claim was, for a while, false — see below.
 - **Adjacent Skill Intelligence** — MiniLM cosine skill graph; documented `learn_probability`.
 - **Career Trajectory** — interpretable readiness + labelled horizon heuristic.
 - **Per-score explainability** — value, weighted contributors with evidence, method, grounded rationale (LLM guarded against inventing factors), provenance.

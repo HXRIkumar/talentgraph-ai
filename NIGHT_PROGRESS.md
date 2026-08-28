@@ -564,3 +564,46 @@ ruff error in `tests/` (`test_explain_fairness.py:49` unused `contributors`)
 predates this run and was left alone.
 Stopping here rather than inventing further work, as the queue asks.
 Commit: a69d59c
+
+## Task 19 — Onwards (pass 2) — DONE
+Pass: 3  Time: 07:12
+What changed: Closed a structural hole in the provenance gate. R1-R5 read only
+the frontend, so they are blind by construction to the other way a fabricated
+number reaches a user — being *served* as one. Task 17's `conversion_rate=30.0`
+rendered through `{stats.conversion_rate}%`, a template with nothing wrong with
+it; the gate would have passed that build. Task 17 was fixed by hand and nothing
+prevented its return.
+
+New rule **R6 served-literal-metric**, an AST pass over `backend/app/`: a numeric
+literal bound to a measurement-named key, local or keyword argument inside a
+function body. Literals in branches count — `0.0 if testing else 0.0002` is where
+the cost estimate hid. Exempt: zero (says "none"), anything read from a name,
+call or attribute (sourced by definition), and policy knobs, because a threshold
+is an operator's input, not a claim about a person.
+
+Writing it produced the pass's one real finding, and it was in the rule itself:
+matching policy names by substring made `con*version*_rate` read as a version
+field, so the first draft silently exempted the exact number it was written to
+catch, while reporting a clean scan. Names are now matched by identifier segment
+(snake_case and camelCase), and `test_segments_not_substrings` pins it. This is
+the failure mode a checker has that a test does not — it can be vacuous and look
+green — so R6 was validated in both directions before being wired in: run against
+`git show f982f7f~1`, it flags both numbers task 17 fixed; run against today's
+tree, zero hits and therefore zero allowlist entries.
+
+Scope is all of `backend/app/` rather than just services/routers: the whole tree
+came back clean, so the broader scope costs no exemptions.
+
+Docs corrected to match, per task 16's rule: README, RELEASE_NOTES and the CI job
+comment all described the gate as frontend-only, which this change made false.
+Files: backend/scripts/qa_provenance.py, backend/tests/test_provenance.py,
+.github/workflows/ci.yml, README.md, RELEASE_NOTES.md
+Verify: `cd backend && .venv/bin/python -m pytest -q` -> 131 passed in 8.65s
+(122 + 9 R6 tests); `qa_provenance.py` -> OK, 92 source files (34 frontend + 58
+backend, up from 35); `cd frontend && npm run build` -> built in 2.02s; ruff
+clean on both touched files; `ci.yml` parses under yaml.safe_load.
+Noted, not touched (pre-existing, outside this task): ruff reports 19 unused
+imports/variables in `backend/app`, including `skill_analyzer_agent.py:168`
+`present_in_jd` and `auth.py:51` `user`. Both are dead assignments, not honesty
+bugs — neither reaches a payload.
+Commit: <pending>

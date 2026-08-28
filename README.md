@@ -33,19 +33,25 @@ This is verified by an **adversarial QA harness** (`blank` / `not_a_resume` / `k
 
 ### The provenance gate
 
-The grounding harness guards one end of the pipe — that the API invents nothing.
-[`backend/scripts/qa_provenance.py`](backend/scripts/qa_provenance.py) guards the
-other: it reads the frontend source and **fails the build when a UI surface
-renders a number the API payload does not contain**. It is a required CI job.
+The grounding harness guards what the pipeline concludes from a real document.
+[`backend/scripts/qa_provenance.py`](backend/scripts/qa_provenance.py) guards how
+numbers are written down, on both sides of the wire: it **fails the build when a
+UI surface renders a number the API payload does not contain, or when the API
+serves a measurement nothing measured**. It is a required CI job.
 
 It exists because the claim above was, for a while, not true. The score radar
 computed its axes as arithmetic on two unrelated scores (`resume_score + 5`,
-`ats_score - 5`) and fell back to 50/45/40/55/60 when the payload was empty, and
-the AI Lab marched a `setInterval` across five agents that had not reported
-anything. Both passed review. Both shipped. The gate flags five shapes —
-constant arithmetic on a displayed value, non-zero fallbacks, hardcoded `%`/`ms`
-literals in rendered text, timer-driven progress, and numeric literals passed to
-value-bearing JSX props — and
+`ats_score - 5`) and fell back to 50/45/40/55/60 when the payload was empty; the
+AI Lab marched a `setInterval` across five agents that had not reported anything;
+and the admin dashboard reported a conversion rate of `30.0` that was a literal
+in the service. All three passed review. All three shipped.
+
+The first two are frontend shapes, and the third is why the gate does not stop at
+the frontend: `conversion_rate=30.0` reaches the user through `{stats.conversion_rate}%`,
+a render with nothing wrong with it. The gate flags six shapes — constant
+arithmetic on a displayed value, non-zero fallbacks, hardcoded `%`/`ms` literals
+in rendered text, timer-driven progress, numeric literals passed to value-bearing
+JSX props, and numeric literals served under a measurement name — and
 [`backend/tests/test_provenance.py`](backend/tests/test_provenance.py) pins it
 against the exact code that shipped, so the check is known to catch the bugs
 that motivated it rather than merely claimed to.
