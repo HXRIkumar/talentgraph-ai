@@ -169,3 +169,31 @@ all three storage branches — TESTING, Redis reachable, Redis unreachable. The
 limiter stays disabled under TESTING so the suite is order-independent; the
 tests enable it explicitly and reset its storage around each case.
 Commit: 813989f
+
+## Task 10 — Prod frontend config — DONE
+Pass: 2  Time: 06:40
+What changed: The prod frontend image was built with no build args and
+`frontend/Dockerfile` declared no `ARG`, so Vite inlined `client.js`'s dev
+fallback and every API call from a real host went to `http://localhost:8000`.
+Meanwhile the nginx `/api/` reverse proxy already existed and nothing reached
+it. Added `ARG`/`ENV VITE_API_URL` (default `/api`) and `VITE_GOOGLE_CLIENT_ID`
+to the Dockerfile and passed both as `build.args` from `docker-compose.prod.yml`
+— they have to be build args, not runtime env, because Vite inlines
+`import.meta.env.*` at build time. The SPA is now same-origin, so the proxy is
+the API path and there is no CORS. CSP `connect-src` dropped
+`http://backend:8000` (a compose-internal name no browser can resolve, and mixed
+content under HTTPS) in favour of `'self'` plus the Google OAuth endpoints.
+Also added `--proxy-headers` to the prod uvicorn command: routing everything
+through the proxy would otherwise make `request.client.host` the proxy's
+container IP, collapsing task 9's per-IP limits into one bucket for the whole
+internet. Config only — nothing was deployed.
+Files: frontend/Dockerfile, frontend/nginx.conf, docker-compose.prod.yml,
+DEPLOY.md
+Verify: `cd backend && .venv/bin/python -m pytest -q` -> 83 passed in 2.48s;
+`cd frontend && npm run build` -> built in 5.42s. Verified the mechanism rather
+than assuming it: building with `VITE_API_URL=/api` set (exactly what the
+Dockerfile `ENV` does) produces `baseURL:"/api"` in the emitted bundle.
+Docker is not running on this machine, so `nginx -t` could not be run; the
+compose file was parsed with PyYAML and the CSP line checked for balanced
+quotes and terminator.
+Commit: c4ddf08
