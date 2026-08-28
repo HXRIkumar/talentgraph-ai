@@ -606,4 +606,4 @@ Noted, not touched (pre-existing, outside this task): ruff reports 19 unused
 imports/variables in `backend/app`, including `skill_analyzer_agent.py:168`
 `present_in_jd` and `auth.py:51` `user`. Both are dead assignments, not honesty
 bugs — neither reaches a payload.
-Commit: <pending>
+Commit: 1b46efb
