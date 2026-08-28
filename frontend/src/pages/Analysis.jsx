@@ -2,7 +2,7 @@
  * Analysis detail page — KPI cards, strengths/improvements, radar chart, AI feedback.
  *
  * Features:
- * - 4 KPI cards: Score, AI Confidence, ATS Score, Improvements count
+ * - 4 KPI cards: Score, Pipeline Completed, ATS Score, Improvements count
  * - Strengths section (green checks)
  * - Areas to Improve (amber warnings)
  * - Recent activity feed with colored dots
@@ -49,8 +49,16 @@ export default function Analysis() {
             color: 'primary',
         },
         {
-            label: 'AI Confidence',
-            value: a.ai_confidence ? `${Math.round(a.ai_confidence * 100)}%` : 'N/A',
+            // `ai_confidence` is a 0-1 fraction of the pipeline's agents that
+            // completed without raising — it measures the run, not the résumé.
+            // Labelling it "AI Confidence" made it read as certainty about the
+            // result, so a document the pipeline correctly found nothing in
+            // reported 100%: every agent completed, having honestly extracted
+            // zero. The number was always real; the label was the claim.
+            label: 'Pipeline Completed',
+            // Null means the field is absent. Zero means no agent completed —
+            // a measurement, not missing data, so it must not render as 'N/A'.
+            value: a.ai_confidence == null ? 'N/A' : `${Math.round(a.ai_confidence * 100)}%`,
             icon: Brain,
             color: 'purple',
         },

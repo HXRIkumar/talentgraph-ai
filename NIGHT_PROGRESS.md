@@ -607,3 +607,65 @@ imports/variables in `backend/app`, including `skill_analyzer_agent.py:168`
 `present_in_jd` and `auth.py:51` `user`. Both are dead assignments, not honesty
 bugs — neither reaches a payload.
 Commit: 1b46efb
+
+## Task 19 — Onwards (pass 3) — DONE
+Pass: 4  Time: 07:15
+What changed: The gate's remaining structural hole, and the bug that found.
+
+**Tightened the check.** R6 reads function bodies, so it never saw the *other*
+place task 17's invented number lived. `git show 3287d90` has
+`conversion_rate: float = 30.0` on `AdminAnalyticsResponse` itself: the service
+passed 30.0 and the response model defaulted to it, and deleting either copy
+alone still serves 30.0. Task 17 fixed both by hand; the gate written afterwards
+learned only one, so half that fix stood on trust.
+- New rule **R7 schema-default-metric** — a measurement-named field on a served
+  model with a non-zero numeric default. A default is what a user gets when
+  nothing measured, and an unset field and a field at its default serialise
+  identically. Read however the default is written: `= 30.0`, `Field(30.0)` and
+  `Field(default=30.0)` are one declaration, and this codebase already writes
+  the third, so reading only the bare form would have been one keyword from
+  useless. Exempt: zero; `default_factory` and required fields, which supply no
+  number; the policy-knob names R6 exempts; and settings classes, whose every
+  field is an operator input read from the environment — that is where the
+  openly-labelled `LLM_COST_PER_ANALYSIS_USD` lives.
+- Fixed a real gap in R6: `_named_values` handled `Assign` but not `AnnAssign`,
+  so writing a type on a local (`conversion_rate: float = 30.0`) walked past the
+  rule. One word.
+- Validated in both directions before wiring in, per the pass-2 standard: run
+  against `git show 3287d90` it flags the shipped default; run against f982f7f
+  and today's tree, zero hits and zero allowlist entries.
+
+**Extended the grounding harness, and it found something.** The non-résumé test
+asserted two of the eight numeric fields on `AnalysisResponse`; the other six
+were never checked and a ninth would not have been either. The new test reads
+the field list off the schema, so the contract covers fields nobody remembered
+to write down — the dynamic twin of R7.
+
+It failed on first run. `ai_confidence` is **1.0** for a recipe uploaded as a
+résumé. The number is real — `succeeded_agents / total_agents` — but it shipped
+to the user as a KPI card labelled **"AI Confidence"**, beside zero skills and
+zero scores. Every agent completed, having honestly extracted nothing, and the
+UI read that as the AI being 100% certain. This is the one shape R1-R7 cannot
+catch by construction: the source is genuine, the *label* is the claim. The
+number was left alone and the label corrected to "Pipeline Completed", with the
+unit and the meaning named at the computation and in the column comment so it
+cannot drift back. Also fixed `a.ai_confidence ? … : 'N/A'`, which rendered a
+measured zero — no agent completed — as missing data.
+
+The test excludes `ai_confidence` by name with a written reason rather than by a
+rule, so adding a field cannot quietly widen the exception, and asserts the
+excluded field still is what the exclusion says it is.
+
+Docs corrected to match, per task 16: README claimed "six shapes" and did not
+mention that a labelled number can lie with an honest source.
+Files: backend/scripts/qa_provenance.py, backend/tests/test_provenance.py,
+backend/tests/test_integration_api.py, backend/app/agents/pipeline.py,
+backend/app/models/analysis.py, frontend/src/pages/Analysis.jsx, README.md
+Verify: `cd backend && .venv/bin/python -m pytest -q` -> 140 passed in 13.37s
+(131 + 8 R6/R7 + 1 grounding); `qa_provenance.py` -> OK, 92 source files, 0
+allowlist entries; `cd frontend && npm test` -> 24 passed; `npm run build` ->
+built in 3.06s; `npx eslint src` clean; ruff clean on all touched files;
+`ci.yml` parses under yaml.safe_load.
+No migration touched: the `ai_confidence` column comment is model-level and
+appears in no applied revision (001 declares the column without one).
+Commit: <pending>

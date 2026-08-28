@@ -108,6 +108,11 @@ class AgentPipeline:
 
         logs = result.agent_pipeline_log
         succeeded = [e for e in logs if e.get("success")]
+        # Unit: a 0-1 fraction, converted to a percentage at the render
+        # boundary only. It measures the RUN, not the résumé — the share of
+        # agents that returned without raising. A blank or non-résumé PDF
+        # scores 1.0 here, because every agent completed and correctly
+        # extracted nothing. Do not surface it as certainty about the result.
         result.ai_confidence = round(len(succeeded) / max(len(logs), 1), 2)
         result.total_execution_ms = round((time.perf_counter() - started) * 1000, 2)
 

@@ -30,6 +30,7 @@ from app.config import settings
 from app.database import Base, get_db
 from app.main import app
 from app.models.user import User, UserRole
+from app.schemas.analysis import AnalysisResponse
 from tests.qa_fixtures import make_fixtures
 
 # `app.main` imports every model, so Base.metadata already holds the whole
@@ -266,6 +267,48 @@ def test_analysis_run_on_a_non_resume_invents_nothing(client, pdfs):
     analysis = r.json()
     assert analysis["present_skills"] == []
     assert analysis["resume_score"] == 0 and analysis["ats_score"] == 0
+
+
+def test_a_non_resume_serves_zero_for_every_score_it_has(client, pdfs):
+    """The test above names two of the eight numeric fields on the response.
+
+    The other six were never asserted, and a ninth added tomorrow would not be
+    either — so this reads the field list off the schema instead of repeating
+    it. Every measurement-named number the response can carry has to be zero
+    for a document that is not a résumé, whether or not anyone remembered to
+    write it down here.
+
+    R7 is the static half of this: it proves no field *declares* a non-zero
+    default. This proves the served body agrees, which is the part a default
+    would hide — an unset field and a field set to its default serialise
+    identically.
+    """
+    # `ai_confidence` is the one numeric field that is not a claim about the
+    # résumé: it is the share of pipeline agents that completed without
+    # raising, so a non-résumé legitimately scores 1.0 — every agent ran and
+    # honestly found nothing. It is excluded by name and with a reason rather
+    # than by a rule, so that adding a field cannot quietly widen the exception.
+    NOT_ABOUT_THE_RESUME = {"ai_confidence"}
+    scored = [
+        name for name, f in AnalysisResponse.model_fields.items()
+        if f.annotation in (int, float) and name not in NOT_ABOUT_THE_RESUME
+    ]
+    assert len(scored) >= 7, f"expected the score fields, found {scored}"
+
+    token = _register(client, _unique_email("nonresume-all"))["access_token"]
+    resume_id = _upload(client, token, pdfs["not_a_resume"]).json()["id"]
+
+    r = client.post("/analysis/run", headers=_auth(token), json={"resume_id": resume_id})
+    assert r.status_code == 200, r.text
+    analysis = r.json()
+
+    served = {name: analysis[name] for name in scored}
+    assert served == dict.fromkeys(scored, 0), served
+
+    # And the excluded one must still be what its exclusion claims it is: a
+    # completed run over a document with nothing in it.
+    assert analysis["ai_confidence"] == 1.0
+    assert analysis["present_skills"] == []
 
 
 def test_analysis_run_on_someone_elses_resume_is_refused(client, pdfs):

@@ -70,7 +70,12 @@ class AnalysisResult(Base):
         Float,
         default=0.0,
         nullable=False,
-        comment="AI model confidence (0.0-1.0)",
+        comment=(
+            "Fraction of pipeline agents that completed without raising "
+            "(0.0-1.0). NOT a confidence in the analysis: a document the "
+            "pipeline correctly extracts nothing from scores 1.0, because "
+            "every agent ran fine and honestly found nothing."
+        ),
     )
 
     # ─── Category Scores ─────────────────────────────────────────────────

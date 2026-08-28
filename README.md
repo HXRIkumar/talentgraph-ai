@@ -48,13 +48,23 @@ in the service. All three passed review. All three shipped.
 
 The first two are frontend shapes, and the third is why the gate does not stop at
 the frontend: `conversion_rate=30.0` reaches the user through `{stats.conversion_rate}%`,
-a render with nothing wrong with it. The gate flags six shapes — constant
-arithmetic on a displayed value, non-zero fallbacks, hardcoded `%`/`ms` literals
-in rendered text, timer-driven progress, numeric literals passed to value-bearing
-JSX props, and numeric literals served under a measurement name — and
+a render with nothing wrong with it. That number lived in two places — the
+service passed it and `AdminAnalyticsResponse` declared it as the field's
+default — so removing either copy alone still serves 30.0, and each needs its own
+rule. The gate flags seven shapes — constant arithmetic on a displayed value,
+non-zero fallbacks, hardcoded `%`/`ms` literals in rendered text, timer-driven
+progress, numeric literals passed to value-bearing JSX props, numeric literals
+served under a measurement name, and non-zero numeric defaults declared on a
+served model — and
 [`backend/tests/test_provenance.py`](backend/tests/test_provenance.py) pins it
 against the exact code that shipped, so the check is known to catch the bugs
 that motivated it rather than merely claimed to.
+
+What the gate cannot see is a number whose source is real but whose *label* is
+not. `ai_confidence` is the share of pipeline agents that completed without
+raising; shown as "AI Confidence" it read as certainty about the result, so a
+non-résumé reported 100% next to zero skills and zero scores. Every rule passes
+it, because it genuinely is derived. The card now says what was measured.
 
 Exemptions live in one allowlist and each one requires a written reason. It is
 currently empty.

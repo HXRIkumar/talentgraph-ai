@@ -315,3 +315,121 @@ def f(self):
     return {"id": 7, "http_status": 200}
 """
     assert prov._check_served_literals("x.py", src) == []
+
+
+def test_a_typed_local_is_still_a_literal():
+    """`rate: float = 30.0` is the same statement with a type written on it.
+
+    Reading only the untyped form made an annotation a one-word way past the
+    rule, which is not a bar a fabricated number should have to clear.
+    """
+    src = """
+def get_analytics(self):
+    conversion_rate: float = 30.0
+    return {"conversion_rate": conversion_rate}
+"""
+    found = prov._check_served_literals("admin_service.py", src)
+    assert _rules(found) == {"R6"}
+    assert "conversion_rate" in found[0].snippet
+
+
+# ─── R7: the same number, declared as a default ──────────────────────────────
+
+# `AdminAnalyticsResponse` as it shipped, from `git show 3287d90`. The invented
+# 30.0 lived in two places: the service passed it (R6) and the model defaulted
+# to it. Task 17 deleted both by hand, and the gate written afterwards learned
+# only the first — so the schema half was fixed on trust until R7.
+SHIPPED_SCHEMA = """
+class AdminAnalyticsResponse(BaseModel):
+    total_users: int = 0
+    avg_resume_score: float = 0.0
+    conversion_rate: float = 30.0
+"""
+
+
+def test_the_backend_declares_no_unmeasured_defaults():
+    """The gate. A default is what a user is served when nothing measured."""
+    violations = [v for v in prov.scan() if v.rule == "R7"]
+    assert violations == [], "\n\n".join(str(v) for v in violations)
+
+
+def test_the_shipped_schema_default_is_caught():
+    found = prov._check_schema_defaults("app/schemas/analysis.py", SHIPPED_SCHEMA)
+    assert _rules(found) == {"R7"}
+    assert "conversion_rate" in found[0].snippet
+    assert "30.0" in found[0].snippet
+    # The honest zeros beside it must not be swept up.
+    assert len(found) == 1
+
+
+def test_the_fix_that_replaced_it_passes():
+    """Task 17's remedy: default to 0 and ship the definition beside it."""
+    src = """
+class AdminAnalyticsResponse(BaseModel):
+    conversion_rate: float = Field(
+        default=0.0,
+        description="Percentage of registered users with a completed analysis.",
+    )
+    conversion_rate_basis: str = Field(default="")
+"""
+    assert prov._check_schema_defaults("app/schemas/analysis.py", src) == []
+
+
+def test_a_default_hiding_in_a_field_call_is_caught():
+    """`= 30.0`, `Field(30.0)` and `Field(default=30.0)` declare the same number.
+
+    A rule that read only the bare form would be one keyword away from being
+    evaded, and this codebase already writes the Field form.
+    """
+    src = """
+class Stats(BaseModel):
+    conversion_rate: float = Field(default=30.0)
+    success_rate: float = Field(95.0, description="how often it works")
+"""
+    found = prov._check_schema_defaults("x.py", src)
+    assert _rules(found) == {"R7"}
+    assert {"Stats.conversion_rate", "Stats.success_rate"} == {
+        v.snippet.split(" ")[0] for v in found
+    }
+
+
+def test_a_field_with_no_number_is_not_a_claim():
+    """A required field and a default_factory both supply nothing to flag."""
+    src = """
+class Stats(BaseModel):
+    resume_score: int
+    ats_score: int = 0
+    score_distribution: dict[str, int] = Field(default_factory=dict)
+    scores_over_time: list[int] = Field(default_factory=list)
+"""
+    assert prov._check_schema_defaults("x.py", src) == []
+
+
+def test_settings_fields_are_operator_inputs():
+    """Every field on a settings class is read from the environment, so its
+    default is a knob left at rest — not a measurement claimed about a person.
+    The live example is the cost assumption, which ships openly as an estimate.
+    """
+    src = """
+class Settings(BaseSettings):
+    LLM_COST_PER_ANALYSIS_USD: float = 0.0002
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
+
+
+class Report(BaseModel):
+    readiness_score: float = 0.72
+"""
+    found = prov._check_schema_defaults("config.py", src)
+    assert _rules(found) == {"R7"}
+    assert "Report.readiness_score" in found[0].snippet
+
+
+def test_a_class_constant_is_not_a_declared_field():
+    """A bare class-level assignment is a constant, out of scope for the reason
+    module scope is: naming one is how this project declares a tuning input."""
+    src = """
+class Scorer:
+    PROMOTION_THRESHOLD = 0.70
+    MAX_SCORE = 100
+"""
+    assert prov._check_schema_defaults("x.py", src) == []

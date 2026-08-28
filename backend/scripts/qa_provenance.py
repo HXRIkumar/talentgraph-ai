@@ -28,11 +28,17 @@ point, because writing one is where you notice you cannot justify the number.
 
 THE RULES
 
-R1-R5 read the frontend: a number on screen with no field behind it. R6 reads
+R1-R5 read the frontend: a number on screen with no field behind it. R6-R7 read
 the backend, because the frontend gate is blind by construction to the other way
 a fabricated number reaches a user — being *served* as one. `conversion_rate:
 30.0` renders through a perfectly honest `{stats.conversion_rate}%`, and R1-R5
 see nothing wrong, because nothing is wrong on that side of the wire.
+
+R6 and R7 are the two places that number lived. The service passed `30.0` and
+the response model defaulted to it, and task 17 deleted both by hand — but the
+gate written afterwards learned only the first, so half of that fix was
+guarded and half of it was on trust. Removing either copy alone still serves
+30.0, which is why both need a rule.
 
 
   R1 fabricated-arithmetic
@@ -77,6 +83,17 @@ see nothing wrong, because nothing is wrong on that side of the wire.
       substring: `conversion_rate` contains "version", and an early draft of
       this rule read that as a policy knob and silently exempted the exact bug
       it was written to catch.
+
+  R7 schema-default-metric
+      A response model declares a measurement-named field with a non-zero
+      numeric default: `conversion_rate: float = 30.0`. A default is what the
+      user is served when nothing measured, so this is R6's claim made one level
+      up, where R6 cannot see it — it reads function bodies, and this is a class
+      body. Written however the default is written: `= 30.0`, `Field(30.0)` and
+      `Field(default=30.0)` are the same declaration.
+      Exempt: zero; `default_factory` and required fields, which supply no
+      number; the same policy-knob names R6 exempts; and settings classes, whose
+      every field is an operator input read from the environment.
 """
 
 from __future__ import annotations
@@ -359,6 +376,13 @@ def _named_values(node: ast.AST) -> list[tuple[str, ast.expr, int]]:
             (t.id, node.value, node.lineno)
             for t in node.targets if isinstance(t, ast.Name)
         ]
+    if isinstance(node, ast.AnnAssign):
+        # `rate: float = 30.0`. The same statement as the one above with a type
+        # written on it; reading only the untyped form made an annotation a
+        # one-word way past the rule.
+        if isinstance(node.target, ast.Name) and node.value is not None:
+            return [(node.target.id, node.value, node.lineno)]
+        return []
     if isinstance(node, ast.Dict):
         return [
             (k.value, v, k.lineno)
@@ -405,6 +429,95 @@ def _check_served_literals(rel: str, source: str) -> list[Violation]:
     return out
 
 
+# ─── R7: numeric defaults declared on served models ──────────────────────────
+
+def _base_name(node: ast.expr) -> str | None:
+    """`BaseModel` from either `BaseModel` or `pydantic.BaseModel`."""
+    if isinstance(node, ast.Name):
+        return node.id
+    if isinstance(node, ast.Attribute):
+        return node.attr
+    return None
+
+
+def _is_settings_class(node: ast.ClassDef) -> bool:
+    """A settings class declares operator inputs, not measurements.
+
+    Every field on it is read from the environment, so its default is the
+    value an operator did not bother to override — a knob at rest, not a claim
+    about a person. `LLM_COST_PER_ANALYSIS_USD` is the live example: an openly
+    labelled cost assumption that ships as an estimate with its basis, which is
+    the remedy task 17 chose for exactly this kind of number.
+    """
+    return any(_base_name(b) == "BaseSettings" for b in node.bases)
+
+
+def _field_default(node: ast.expr) -> ast.expr | None:
+    """The number a field declaration carries, however it is written.
+
+    `= 30.0`, `= Field(default=30.0)` and `= Field(30.0)` all declare the same
+    default. A rule that read only the bare form would be one keyword away from
+    being evaded, and this codebase already writes the second form.
+    Returns None for `default_factory=...` and for a required field: neither
+    supplies a number.
+    """
+    if isinstance(node, ast.Call) and _base_name(node.func) == "Field":
+        for kw in node.keywords:
+            if kw.arg == "default":
+                return kw.value
+        return node.args[0] if node.args else None
+    return node
+
+
+def _check_schema_defaults(rel: str, source: str) -> list[Violation]:
+    """Flag measurement-named fields whose declared default is a real number.
+
+    A default is what a user is served when nothing measured. R6 watches the
+    function that builds a payload; this watches the model that shape is poured
+    into, which is the same claim made one level up and out of R6's reach.
+    `conversion_rate: float = 30.0` sat on `AdminAnalyticsResponse` from the
+    first commit until task 17 deleted it along with the service's copy. Both
+    halves were fixed by hand; only the service half got a rule, so until now
+    nothing stopped the schema half coming back.
+
+    Only annotated fields count. A bare class-level assignment is a constant,
+    and constants are out of scope here for the reason module scope is: naming
+    one is how this project declares a tuning input, not how it invents a
+    measurement.
+    """
+    out: list[Violation] = []
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return out
+
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.ClassDef) or _is_settings_class(node):
+            continue
+        for stmt in node.body:
+            if not isinstance(stmt, ast.AnnAssign) or stmt.value is None:
+                continue
+            if not isinstance(stmt.target, ast.Name):
+                continue
+            name = stmt.target.id
+            if not _is_measurement(name):
+                continue
+            default = _field_default(stmt.value)
+            if default is None:
+                continue
+            values = _literal_values(default)
+            if not values:
+                continue
+            invented = [v for v in values if v != 0]
+            if invented:
+                shown = invented[0] if len(invented) == 1 else invented
+                out.append(Violation(
+                    rel, stmt.lineno, "R7", "schema-default-metric",
+                    f"{node.name}.{name} defaults to {shown}",
+                ))
+    return out
+
+
 def _backend_files() -> list[Path]:
     return sorted(
         p for p in BACKEND_SRC.rglob("*.py")
@@ -425,9 +538,10 @@ def scan() -> list[Violation]:
         violations += _check_timer_progress(rel, source)
         violations += _check_value_props(rel, source)
     for path in _backend_files():
-        violations += _check_served_literals(
-            _rel(path), path.read_text(encoding="utf-8")
-        )
+        rel = _rel(path)
+        source = path.read_text(encoding="utf-8")
+        violations += _check_served_literals(rel, source)
+        violations += _check_schema_defaults(rel, source)
     return [v for v in violations if not _allowed(v)]
 
 
@@ -467,6 +581,8 @@ def main() -> int:
         "by reading the real field, or render an explicit empty state.\n"
         "R6: the API serves a number nothing measured. Count it, or label it an\n"
         "estimate and ship the basis alongside it.\n"
+        "R7: a model declares that number as its default, so it is served\n"
+        "whenever nothing measured. Default to 0, or make the field required.\n"
         "If the number really is sourced, add it to ALLOWLIST in "
         "backend/scripts/qa_provenance.py with a reason."
     )
