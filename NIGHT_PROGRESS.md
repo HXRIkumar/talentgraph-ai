@@ -831,3 +831,75 @@ touched files reports only the 5 unused imports in `admin_service.py` that were
 there before this change (identical count against `git stash`) — pre-existing,
 left alone.
 Commit: d41fce2
+
+## Task 19 — Onwards (pass 7) — DONE
+Pass: 8  Time: 07:36
+What changed: Probed the one major surface tonight's passes had not touched —
+the career trajectory engine — and found the sharpest instance of the project's
+own defect yet.
+
+`infer_current_role` scored all 82 roles, sorted by blend, and returned
+`scored[0]` unconditionally. There was no floor. Measured, not assumed:
+
+    next_roles(["Cooking", "Baking"])
+    -> current_role "Backend Engineer", readiness 0.0
+       next: Senior Backend Engineer 0.0, Platform Engineer 0.0,
+             Engineering Manager 0.0
+
+`readiness` is 0.0 exactly when neither `present_core` nor `adjacent_core` has a
+single entry — not one core skill of that role is held, or even graph-adjacent
+to a held skill. So every score tied at 0.0, and Python's stable sort broke the
+tie by catalogue order: "Backend Engineer" is the **first object in roles.json**.
+The UI rendered it under the heading "Best-fit current role", beside "0% match",
+above three role cards each with a `~24 mo` horizon badge and a list of missing
+skills. A baker was told they are a backend engineer because of an array index.
+
+This is a shape none of R1-R7 can catch by construction. Every number in that
+payload is honestly computed and honestly displayed; 0.0 really is the
+readiness. The fabrication is the *role name*, which is a string, and the
+claim is carried by naming it at all. Nearest precedent is pass 3's "AI
+Confidence" — honest source, lying label — except here the label is fine and the
+subject is invented.
+
+`_empty_role()` already existed for exactly this and was wired to only one of
+the two ways to reach it (`held` empty). The fix routes the second way there
+too: candidates are filtered to `readiness > 0.0` before ranking, and
+`_empty_role` takes the reason so the payload says which zero it is. The whole
+trajectory collapses with it — `current_role` "" means `typical_next` is empty,
+so the `or title in typical_next` bypass admits nothing and `READINESS_FLOOR`
+(0.45) excludes the rest.
+
+Filtering rather than gating on `scored[0]` matters because of `recent_title`:
+it contributes `TITLE_WEIGHT` (0.5) of the blend, so an exact title match
+outranks every genuine fit. Checking only the winner's readiness would have let
+a typed string resurrect a zero-readiness role, and would also have wrongly
+blanked a real fit that a title match happened to outrank. A title the user
+typed is not evidence about their skills. Both directions are tested.
+
+Frontend: the fix made an unreachable empty state reachable, and its hardcoded
+copy was the wrong story — "Add some skills above" is addressed to someone who
+just supplied skills, since `load()` returns early without them. Extracted
+`noRoleMessage(data)` (the `buildRadarData` / `confidencePercent` / `buildKpis`
+pattern) to quote `current_readiness.explainability.method`. An empty state has
+no more right to invent its explanation than a chart has to invent its numbers.
+
+Verified the guard is not vacuous rather than assuming it, per the standard this
+task set: reverted `trajectory.py` alone and re-ran — 3 of the 4 new tests fail.
+The fourth is the deliberate vacuity guard: it asserts all 82 roles really do
+score 0.0 for the fixture, so the other two cannot pass by the input being
+rejected somewhere earlier.
+
+Considered and deliberately left alone: `next_roles` still admits a
+0.0-readiness role via `title in typical_next` (`["Excel"]` lists Data Engineer
+at 0%). That one has a source — the catalogue's `typical_next_roles` edge — and
+its readiness is displayed. Changing it is a product decision about what to
+recommend, not an honesty fix, and this queue says prefer stopping over
+inventing work.
+Files: backend/app/talent/trajectory.py, backend/tests/test_trajectory.py,
+frontend/src/pages/CareerTrajectory.jsx,
+frontend/src/pages/CareerTrajectory.test.jsx, README.md
+Verify: `cd backend && .venv/bin/python -m pytest -q` -> 146 passed in 24.01s
+(142 + 4); `qa_provenance.py` -> OK, 92 source files, 0 allowlist entries;
+`cd frontend && npm test` -> 38 passed in 6 files (34 + 4); `npm run build` ->
+built in 5.67s; `npx eslint src` clean; ruff clean on both touched Python files.
+Commit: 306b7bd
