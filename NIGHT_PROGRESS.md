@@ -145,7 +145,7 @@ a tmp directory, so nothing is written into `backend/uploads/`.
 Commit: 7e5c74b
 
 ## Task 9 — Rate limiting — DONE
-Pass: 2  Time: 06:20
+Pass: 2  Time: 06:08
 What changed: Pass 1 had landed the limiter module, the config values and the
 two `/auth/login*` limits but stopped before the rest, and slowapi/redis were
 never added to `requirements.txt` — so a fresh `pip install -r requirements.txt`
@@ -171,7 +171,7 @@ tests enable it explicitly and reset its storage around each case.
 Commit: 813989f
 
 ## Task 10 — Prod frontend config — DONE
-Pass: 2  Time: 06:40
+Pass: 2  Time: 06:11
 What changed: The prod frontend image was built with no build args and
 `frontend/Dockerfile` declared no `ARG`, so Vite inlined `client.js`'s dev
 fallback and every API call from a real host went to `http://localhost:8000`.
@@ -199,7 +199,7 @@ quotes and terminator.
 Commit: c4ddf08
 
 ## Task 11 — Prod migrations — DONE
-Pass: 2  Time: 06:48
+Pass: 2  Time: 06:12
 What changed: `docker-compose.prod.yml` had no migration step, so a fresh
 production database started with zero tables and every request 500'd. The
 backend command is now `sh -c "alembic upgrade head && uvicorn ..."`, the same
@@ -219,7 +219,7 @@ which compose injects.
 Commit: 4d20e00
 
 ## Task 12 — Integration tests against real Postgres — DONE
-Pass: 2  Time: 07:20
+Pass: 2  Time: 06:20
 What changed: Added `backend/tests/test_integration_api.py` — 12 tests that
 drive the real HTTP stack against a real database, overriding nothing but
 `get_db`. Tokens are minted by the real `/auth/login/json` and presented in a
