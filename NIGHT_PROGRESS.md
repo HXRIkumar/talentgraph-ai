@@ -217,3 +217,48 @@ machine, so the migration could not be executed end to end against a real
 container; `alembic/env.py` already sets the URL from `settings.DATABASE_URL`,
 which compose injects.
 Commit: 4d20e00
+
+## Task 12 — Integration tests against real Postgres — DONE
+Pass: 2  Time: 07:20
+What changed: Added `backend/tests/test_integration_api.py` — 12 tests that
+drive the real HTTP stack against a real database, overriding nothing but
+`get_db`. Tokens are minted by the real `/auth/login/json` and presented in a
+real Authorization header, every row is really written, and the files really
+land on disk (in a tmp UPLOAD_DIR — nothing touches `backend/uploads/`).
+Covers: register -> login -> `/auth/me`; wrong password 401; duplicate register
+409; a refresh token rejected end to end; the upload happy path (row + file +
+list + fetch); cross-user isolation on both read and analyse; `/analysis/run`
+persisting grounded results (every asserted skill must be in the résumé, and the
+five component columns must equal the ATS component scores in the same payload —
+task 7's regression, now pinned end to end); a non-résumé producing zeros;
+`/admin/analytics` counts matching the real row counts; admin endpoints closed
+to normal users and to anonymous callers; and operator metrics reporting a $0
+cost estimate because the LLM is mocked.
+
+Two production changes were required, both real defects the tests surfaced:
+- `models/analysis.py`: the four `text[]` columns now carry a SQLite JSON
+  variant, so the legacy schema is creatable in a test database. Postgres DDL
+  and behaviour are unchanged; `with_variant` only applies to the named dialect,
+  and no migration was touched.
+- `dependencies.py`: `get_current_user` compared the JWT `sub` (a str) to a UUID
+  column. That only ever worked because the Postgres driver cast it — on any
+  other backend it raises. It now converts explicitly, and a malformed `sub`
+  falls through to the existing 401.
+CI: the `test-backend` job already had a `postgres:15-alpine` service that the
+suite never used. It now exports `TEST_DATABASE_URL` pointing at it, so this
+file runs against real `text[]`, native uuid and a real `to_char` on every push
+rather than the local SQLite approximation.
+Files: backend/tests/test_integration_api.py (new, 12 tests),
+backend/app/models/analysis.py, backend/app/dependencies.py,
+.github/workflows/ci.yml, README.md
+Verify: `cd backend && .venv/bin/python -m pytest -q` -> 95 passed in 14.80s
+(83 + 12 new); ruff clean on all touched files.
+Caveat, stated plainly: the Postgres path could not be executed here. The Docker
+daemon is not running on this machine (`docker compose up -d postgres` fails with
+`dial unix .../docker.sock: no such file or directory`) and no local Postgres is
+installed, so the 12 tests were verified against SQLite only — which is exactly
+the fallback the task specifies. The SQLite gaps are named in the module
+docstring: `text[]` stored as JSON, and a `to_char` shim registered as a Python
+function that implements only the one format the service uses and raises on
+anything else.
+Commit: 95c9f82
