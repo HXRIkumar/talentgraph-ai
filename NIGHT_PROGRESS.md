@@ -319,3 +319,60 @@ not a proof. It reasons about four shapes and will not catch fabrication that
 takes a fifth. It is a regression test for a class of bug, and it is paired
 with the grounding harness, which guards the other end of the pipe.
 Commit: db8e39c
+
+## Task 14 — Frontend tests — DONE
+Pass: 2  Time: 06:33
+What changed: The CI step was `npx vitest run --passWithNoTests 2>/dev/null ||
+echo "No test files found"` — it swallowed its own failure, and vitest was not
+even a dependency, so it reported success no matter what happened. Installed
+vitest 2, @testing-library/react 16, @testing-library/jest-dom and jsdom as dev
+dependencies, added a `test` block to vite.config.js and a `vitest.setup.js`,
+and replaced the CI step with a plain `npm test` that can actually fail.
+
+To make the two fabricating panels testable, each was extracted into its own
+component with behaviour unchanged: `components/Charts/ScoreRadar.jsx` (with a
+pure `buildRadarData`) and `components/CareerPredictionRow.jsx` (with a pure
+`confidencePercent`). `Analysis.jsx` and `AILab.jsx` now render those.
+
+24 tests in three files:
+- ScoreRadar: every plotted value must be derivable from the props by the
+  documented normalisation; a component absent from the payload is not plotted;
+  a key the ATS evaluator does not score (the old "Education" axis) is ignored;
+  a real 0 is kept because a scored zero is data; and for an analysis carrying
+  only `resume_score`/`ats_score` — the exact shape the old radar fabricated
+  50/45/40/55/60 from — the rendered text contains no digit at all.
+- CareerPredictionRow: 0.62 reads as "62%" with a 62%-wide bar (it used to read
+  "1%" with a 0.62% bar); a missing confidence renders no bar and an em dash;
+  the rank is the only number on such a row; and no percentage is derived from
+  the row index, which is what the old `90 - i * 15` fallback did.
+- ErrorBoundary: children render when nothing throws; the real error message is
+  shown instead of a blank page; "Try again" recovers; the fallback links back
+  to the dashboard; the boundary resets when the route changes; and it logs
+  rather than swallowing.
+
+Also: `qa_provenance.py` now skips `*.test.jsx` / `*.test.js`. Those files paste
+the fabricated code in on purpose as fixtures, so scanning them would make the
+gate fail on its own regression tests. A new provenance test asserts the
+components are still scanned and their tests are not.
+Files: frontend/package.json, frontend/package-lock.json,
+frontend/vite.config.js, frontend/vitest.setup.js (new),
+frontend/src/components/Charts/ScoreRadar.jsx (new),
+frontend/src/components/Charts/ScoreRadar.test.jsx (new),
+frontend/src/components/CareerPredictionRow.jsx (new),
+frontend/src/components/CareerPredictionRow.test.jsx (new),
+frontend/src/components/ErrorBoundary.test.jsx (new),
+frontend/src/pages/Analysis.jsx, frontend/src/pages/AILab.jsx,
+backend/scripts/qa_provenance.py, backend/tests/test_provenance.py,
+.github/workflows/ci.yml, README.md
+Verify: `cd backend && .venv/bin/python -m pytest -q` -> 113 passed in 10.88s;
+`cd frontend && npm test` -> 24 passed (3 files); `npm run build` -> built in
+3.21s; `npx eslint src` clean; `qa_provenance.py` -> OK.
+The two regressions were re-introduced locally to prove the tests catch them
+rather than merely pass: with the old radar logic restored, 8 of 9 ScoreRadar
+tests fail; with the confidence conversion removed, 4 of 8 fail. Both files were
+restored from the copies taken before the experiment.
+One test needed care worth recording: a component that throws only on its first
+render recovers on its own, because React re-attempts a failed render — so that
+test would have passed with the boundary doing nothing. The throwing is now
+controlled by the test instead.
+Commit: 9d4c44f
