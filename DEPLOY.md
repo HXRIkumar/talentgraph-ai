@@ -67,6 +67,14 @@ The overnight agent **did not deploy anything** (account creation, key entry, an
 ---
 
 ## Notes & gotchas
+- **Self-hosted alternative (`docker-compose.prod.yml`)** — a single-origin
+  topology instead of Render + Vercel. nginx serves the SPA and reverse-proxies
+  `/api/` to the backend, so the frontend is built with `VITE_API_URL=/api`
+  (passed as a **build arg**, not a runtime env var — Vite inlines
+  `import.meta.env.*` at build time) and there is no cross-origin call and no
+  CORS to configure. Override the build arg only if you put the API on a
+  different host. The backend runs with `--proxy-headers` so per-IP rate limits
+  see the real client and not the proxy.
 - **First backend build is large** (torch CPU wheel). If the free instance OOMs during build, bump the instance size for the first deploy, then scale down.
 - **Only `GEMINI_API_KEY` is a real secret.** Everything else has safe defaults; without a Gemini key the app still works with grounded deterministic rationales.
 - **Never commit `.env`** — it's git-ignored. Set secrets in the Render/Vercel dashboards only.

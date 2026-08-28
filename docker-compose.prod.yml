@@ -63,6 +63,15 @@ services:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-sra_user}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-smart_resume}
       REDIS_URL: redis://redis:6379/0
       ENVIRONMENT: production
+    # Every request now arrives via the nginx proxy, so without --proxy-headers
+    # uvicorn sees the proxy's container IP as the client and the per-IP rate
+    # limits become one shared bucket for the whole internet. forwarded-allow-ips
+    # is wide because the proxy's IP is assigned by Docker at runtime; this is
+    # safe only because the backend publishes no port — nothing outside the
+    # compose network can reach it to spoof X-Forwarded-For.
+    command: >
+      uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1
+      --proxy-headers --forwarded-allow-ips="*"
     volumes:
       - uploads_data:/app/uploads
     healthcheck:
@@ -82,6 +91,12 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      # Vite inlines these at build time; they are not runtime env vars.
+      # VITE_API_URL=/api keeps the SPA same-origin and routes through this
+      # image's nginx proxy (frontend/nginx.conf → http://backend:8000).
+      args:
+        VITE_API_URL: ${VITE_API_URL:-/api}
+        VITE_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-placeholder}
     container_name: sra-frontend-prod
     restart: always
     depends_on:
