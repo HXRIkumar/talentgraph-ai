@@ -17,14 +17,18 @@ from sqlalchemy import text
 from app.config import settings
 
 # ─── Async Engine ────────────────────────────────────────────────────────────
+# SQLite (tests, the CI container smoke check) has no connection pool to size.
+_pool_sizing = (
+    {}
+    if settings.DATABASE_URL.startswith("sqlite")
+    else {"pool_size": 10, "max_overflow": 20, "pool_timeout": 30}
+)
 engine = create_async_engine(
     settings.DATABASE_URL,
     echo=not settings.is_production,
-    pool_size=10,
-    max_overflow=20,
     pool_pre_ping=True,
     pool_recycle=300,
-    pool_timeout=30,
+    **_pool_sizing,
 )
 
 # ─── Session Factory ─────────────────────────────────────────────────────────
