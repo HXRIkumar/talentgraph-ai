@@ -160,7 +160,8 @@ jobs:
 
       - name: Verify frontend starts
         run: |
-          docker run -d --name talentgraph-frontend-check -p 8080:80 talentgraph-frontend:ci
+          # nginx resolves its /api upstream at start; docker-compose provides "backend", this check does not.
+          docker run -d --name talentgraph-frontend-check --add-host backend:127.0.0.1 -p 8080:80 talentgraph-frontend:ci
           sleep 3
           curl -f http://localhost:8080/ || (docker logs talentgraph-frontend-check && exit 1)
           docker stop talentgraph-frontend-check
