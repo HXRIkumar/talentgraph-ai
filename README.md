@@ -6,6 +6,8 @@ TalentGraph AI reads a résumé (or many), extracts a skill profile **grounded i
 
 `FastAPI · React · sentence-transformers · LangGraph · PostgreSQL · Docker`
 
+**Portfolio case study:** [hxri.dev/work/talentgraph-ai](https://hxri.dev/work/talentgraph-ai)
+
 ---
 
 ## The interesting part: it refuses to fabricate
