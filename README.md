@@ -2,60 +2,93 @@
 
 # TalentGraph AI
 
-**Hiring AI that can show its reasons.**<br>
-It reads a résumé, finds the skills that are really there, and explains every score it gives.
+**Hiring AI that counts only what's in the résumé, and shows the reason for every score.**
 
-[![CI](https://github.com/HXRIkumar/talentgraph-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/HXRIkumar/talentgraph-ai/actions/workflows/ci.yml)
-![FastAPI](https://img.shields.io/badge/backend-FastAPI-009688?logo=fastapi&logoColor=white)
-![React](https://img.shields.io/badge/frontend-React-149ECA?logo=react&logoColor=white)
-![LangGraph](https://img.shields.io/badge/agents-LangGraph-1C3C3C)
+<!-- TOP PICTURE: to change the look, replace docs/images/hero.gif and keep the name. The first frame must work as a still. -->
+<img src="docs/images/hero.gif" width="620" alt="One résumé says Python once, the other says it 40 times. Both score 32 out of 100. Same score: the trick earns nothing.">
 
-[What it does](#what-it-does) · [Why you can trust the scores](#why-you-can-trust-the-scores) · [How it works](#how-it-works) · [Run it](#quick-start) · [Case study](https://hxri.dev/work/talentgraph-ai)
+<sub>Real scores from a test in this repo. The two résumés are made up.</sub>
 
 </div>
 
+Someone writes "Python" forty times to get past the filter. Another tool scores a person 72%, and nobody can say why.
+Either way, the hiring manager is guessing. **TalentGraph counts a skill once, only if it is written in the résumé**, and
+opens every score so you can see what is behind it.
+
+- **Tricks don't work.** The résumé that says "Python" 40 times scores 32. So does the one that says it once.
+- **It doesn't make things up.** Give it a blank page, a pie recipe or a wall of buzzwords, and it finds no skills, scores it zero and says why.
+- **Every score opens up.** For a job, you see which skills pushed it up and which are missing. For the résumé, you see the five parts it adds up from.
+
+<div align="center">
+
+**[▶ Watch the demo](#watch-the-demo)** &nbsp; · &nbsp; **[Try it](#try-it)**
+
+</div>
+
+## Watch the demo
+
+<!-- DEMO VIDEO: put the new video here when it is ready, and point the "Watch the demo" link at it. -->
+
+**The skills a person has, and the ones close to them.** Click one, and the panel on the right gives the reason.
+
 ![The skill graph: the skills a person has, the skills they could learn next, and the reasons behind one score](docs/images/skill-graph.webp)
 
-Click any score and you see what it is made of: which skills pushed it up, which ones are missing, how it was
-calculated and how sure the system is. A recruiter can answer "why this person?" without guessing.
-
-## What it does
-
-| | |
-| --- | --- |
-| **Reads a résumé** | Finds the skills, and keeps only the ones that are written in the résumé. |
-| **Shows what is close** | Maps 712 skills and points to the ones a person could learn next, with the reason. |
-| **Suggests next roles** | Compares the person with 82 roles and shows how ready they are for each one, and what is missing. |
-| **Looks at a whole team** | Takes many résumés and shows the team's strengths, its gaps and who could move into which role. |
-
-| Next roles, with what is missing | A whole team at once |
+| Which job could come next, and what is missing | A whole team at once |
 | --- | --- |
 | ![Career trajectory](docs/images/career-trajectory.webp) | ![Workforce intelligence](docs/images/workforce-intelligence.webp) |
 
-The people in the team view are made up. The skill and role data is illustrative, and the app says so.
+The people in the team view are made up, and the app says so.
 
 ---
 
-## Why you can trust the scores
+# For engineers
 
-A hiring tool must never invent a skill, so TalentGraph AI checks before it speaks:
+[![CI](https://github.com/HXRIkumar/talentgraph-ai/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/HXRIkumar/talentgraph-ai/actions/workflows/ci.yml)
 
-- A blank, unreadable, or non-résumé file returns a clear **`insufficient_content`** result — **zero skills, zero scores, no trajectory** — with a plain-language reason, instead of inventing data.
-- Every extracted skill must be **provably present in the résumé text**; ambiguous single-token matches (`C`, `R`, `Go`) are dropped unless corroborated.
-- Every number shown is either computed by a documented, interpretable function, or **clearly labelled illustrative / synthetic**. Provenance travels with every response.
+[How it works](#how-it-works) · [Try it](#try-it) · [Full results](#full-results) · [What is real and what is illustrative](#what-is-real-and-what-is-illustrative) · [Limits](#limits) · [Case study](https://hxri.dev/work/talentgraph-ai)
 
-This is verified by an **adversarial QA harness** (`blank` / `not_a_resume` / `keyword_stuffed` / `stuffed_resume` / `sparse_resume` / `strong_resume`) that runs the real pipeline end-to-end — see [`backend/tests/test_grounding.py`](backend/tests/test_grounding.py).
+## How it works
 
-| Upload | What it returns |
-|---|---|
-| blank PDF | `insufficient_content` · 0 skills · 0 scores |
-| a recipe (non-résumé) | `insufficient_content` · 0 skills (no `C`/`Go`/`R` false positives) |
-| pure keyword stuffing | `insufficient_content` · 0 skills · 0 scores — a wall of technology names is not a person |
-| a real résumé repeating one skill 40× | the skill **once**, and no higher a score than the same résumé saying it once |
-| a sparse résumé | the real skills it contains (`Python`, `SQL`), scored on those alone |
-| a full résumé | the full grounded skill set + trajectory + adjacency |
+```mermaid
+flowchart TD
+  START(["Resume text"]) --> A1["Resume Intelligence: grounded skills, experience, education"]
+  A1 --> A2["Skill Intelligence: embed skills, build graph, adjacent skills"]
+  A2 --> A3["Career Trajectory: rank roles, transitions, horizon"]
+  A2 --> A4["Transparency: per-score why-decomposition + bias check"]
+  A3 --> A5["Learning: courses, projects, certs to close gaps"]
+  A4 --> A5
+  A5 --> AGG["Aggregator: assemble TalentProfile result"]
+  AGG --> END(["Persist + return"])
+```
 
-### The provenance gate
+- **Resume Intelligence is the gate.** If the text isn't a usable résumé, the graph stops there and returns
+  `insufficient_content` with a reason in plain words. The later steps then have nothing to work with and return nothing.
+- **A skill must be written in the text.** Short names like `C`, `R` and `Go` are dropped unless other skills support them.
+- **Scores are plain sums.** The reasons shown are the parts of the sum itself, not an explanation written afterwards. The
+  résumé score adds up five parts: summary, skills, projects, formatting and experience.
+- **The language model never sets a score.** It writes the advice and words the reasons, and a reason that brings in a new
+  factor is rejected. Without a key, fixed rules and sentences are used.
+- **Job and skill scores use only skills, years of experience and past roles.** The list of allowed inputs is served at
+  `/talent/fairness`.
+
+Every job and skill score comes with its parts:
+
+```json
+{
+  "value": 0.72,
+  "label": "Senior Backend Engineer readiness",
+  "contributors": [
+    {"factor": "Python", "direction": "positive", "weight": 0.14, "evidence": "present in profile"},
+    {"factor": "Apache Kafka", "direction": "negative", "weight": -0.14, "evidence": "not found in profile"}
+  ],
+  "method": "interpretable weighted skill-overlap … | horizon: HEURISTIC bucket",
+  "rationale": "Senior Backend Engineer readiness scores 72%; driven by Python, FastAPI, PostgreSQL; held back by missing Apache Kafka.",
+  "confidence": "medium",
+  "data_provenance": "LLM-curated illustrative role ontology … + MiniLM embeddings"
+}
+```
+
+### No number without a source
 
 The grounding harness guards what the pipeline concludes from a real document.
 [`backend/scripts/qa_provenance.py`](backend/scripts/qa_provenance.py) guards how
@@ -78,56 +111,58 @@ example, is not called "AI confidence".
 Exemptions live in one allowlist and each one requires a written reason. It is
 currently empty.
 
----
+<details>
+<summary><b>Main endpoints</b></summary>
+<br>
 
-## Features
-
-| Capability | What it does | How |
+| Method | Path | Purpose |
 |---|---|---|
-| **Adjacent Skill Intelligence** | Ranks skills you don't have but are well-positioned to learn | Real MiniLM cosine similarity over a skill graph; `learn_probability` is an explicit documented weighted sum |
-| **Career Trajectory** | Current role → ranked next roles with readiness + horizon | Interpretable weighted skill-overlap vs role core skills; horizon is a labelled heuristic |
-| **Per-score Explainability** | Every score carries `value`, the literal weighted `contributors`, `method`, a grounded `rationale`, `confidence`, and `data_provenance` | Scores are explicit weighted sums → contributors are the *literal* decomposition; the LLM only phrases the rationale (and is guarded against introducing factors) |
-| **Responsible-AI gate** | Never invents a skill; scores only on job-related facts | Content-sufficiency gate (above) + scoring depends ONLY on `skills` / `experience_years` / `role_history`, emitting `bias_warnings` for any disallowed proxy |
-| **Workforce Intelligence** | Many résumés → skill coverage, gaps, internal-mobility candidates **with evidence drill-down** | Aggregates the interpretable readiness model; demo set is clearly-labelled synthetic |
-| **Multi-agent orchestration** | A LangGraph `StateGraph` over the engines | The original deterministic agents are kept as the tools each node calls |
+| POST | `/analysis/run` | Analyze an uploaded résumé (or `insufficient_content` when the file is not a usable résumé) |
+| POST | `/talent/adjacency` | Adjacent skills + explainability |
+| POST | `/talent/trajectory` | Current role → ranked next roles |
+| POST | `/talent/skill-graph` | Colour-coded nodes/edges for the graph view |
+| GET  | `/talent/explain/{score_id}` | The full decomposition of any stored score |
+| GET  | `/talent/fairness` | The scoring allowlist + governance statement |
+| POST | `/workforce/demo` · `/workforce/batch` | Org-level aggregate over the synthetic set / uploaded PDFs |
 
----
+</details>
 
-## How it works
+<details>
+<summary><b>Rate limits</b></summary>
+<br>
 
-### Multi-agent graph (LangGraph)
+Two endpoints are limited per client IP: login, because that is where someone would
+guess passwords, and upload, because every accepted file is written to disk and
+run through the whole pipeline.
 
-```mermaid
-flowchart TD
-  START(["Resume text"]) --> A1["Resume Intelligence: grounded skills, experience, education"]
-  A1 --> A2["Skill Intelligence: embed skills, build graph, adjacent skills"]
-  A2 --> A3["Career Trajectory: rank roles, transitions, horizon"]
-  A2 --> A4["Transparency: per-score why-decomposition + bias check"]
-  A3 --> A5["Learning: courses, projects, certs to close gaps"]
-  A4 --> A5
-  A5 --> AGG["Aggregator: assemble TalentProfile result"]
-  AGG --> END(["Persist + return"])
-```
+| Setting | Default | Applies to |
+|---|---|---|
+| `RATE_LIMIT_LOGIN` | `5/minute` | `POST /auth/login`, `POST /auth/login/json` |
+| `RATE_LIMIT_UPLOAD` | `10/minute` | `POST /resume/upload` |
+| `RATE_LIMIT_ENABLED` | `true` | kill switch for the whole limiter |
 
-The content gate sits in **Resume Intelligence**: if the text isn't a usable résumé, the graph short-circuits to a clear empty result and the downstream nodes produce nothing. The original five agents (parser, skill analyzer, ATS, career, feedback) are kept as the **tools** the nodes call, and `/analysis/run` returns adjacency + trajectory + explainability.
+Counters live in Redis (`REDIS_URL`) so a limit means the same thing across
+every worker. If Redis is unreachable the limiter degrades to per-process
+in-memory counters and logs a warning rather than failing requests or blocking
+startup — a weaker limit beats an outage. Limits are disabled under `TESTING=1`
+so the suite stays order-independent. Over-limit requests get `429` with the
+same JSON envelope (`detail` + `request_id`) as every other error.
 
----
+</details>
 
-## Quick start
+Built with FastAPI, SQLAlchemy 2, PostgreSQL, Redis, LangGraph, sentence-transformers, React 18, Vite, Tailwind and
+React Flow. [DEPLOY.md](DEPLOY.md) covers Render for the backend and Vercel for the frontend.
 
-**Requirements:** Docker + Docker Compose. No secret is strictly required — without an LLM key the app still runs with deterministic, grounded rationales.
+## Try it
+
+**Run the app.** You need Docker. No key is needed:
 
 ```bash
+git clone https://github.com/HXRIkumar/talentgraph-ai && cd talentgraph-ai
 cp .env.example .env
-# Optional: set an LLM provider for nicer rationale phrasing (the numbers don't depend on it):
-#   LLM_PROVIDER=openai   + OPENAI_API_KEY=...   (or gemini / anthropic)
-#   leave keys blank + TESTING=1 to run fully offline with grounded fallback rationales
-
-docker compose up --build         # builds + starts the full stack
-make seed                         # build skill graph + synthetic résumés + demo users + a workforce batch
+docker compose up --build      # the first build is large, because it installs PyTorch
+make seed                      # in a second terminal: skill graph, demo users, made-up team
 ```
-
-Then open:
 
 | Service | URL | Notes |
 |---|---|---|
@@ -136,17 +171,23 @@ Then open:
 | Postgres | localhost:**5434** | host port remapped (5432/5433 are commonly taken) |
 | Redis | localhost:**6381** | host port remapped (6379/6380 commonly taken) |
 
-Demo login after `make seed`: **admin@talentgraph.ai** / **Admin123!** (or register a new user).
+The demo login is **admin@talentgraph.ai** / **Admin123!**. To have a model word the reasons, set `LLM_PROVIDER` and its
+key in `.env`. For a run with no model at all, set `TESTING=1`.
 
-> **Notes**
-> - **First build is large/slow:** the backend installs **CPU-only `torch`** (from the PyTorch CPU index — no CUDA/nvidia wheels) for local `sentence-transformers` embeddings. The request path itself only needs `numpy`.
-> - **Embedding cache:** the binary vector cache (`*.npy`) is git-ignored and regenerated by `make seed` / `python scripts/build_skill_graph.py`. The committed `skill_graph.json` keeps the app and tests working without re-embedding.
-> - The stateless talent endpoints (`/talent/adjacency`, `/talent/trajectory`, `/talent/skill-graph`) need **no database**.
-
-### Tests
+**See it refuse the tricks.** With Python 3.11, no Docker, no database and no key:
 
 ```bash
-cd backend && TESTING=1 .venv/bin/python -m pytest -q     # incl. the grounding harness
+cd backend
+python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt
+TESTING=1 .venv/bin/python -m pytest -q tests/test_grounding.py
+```
+
+**Check everything:**
+
+```bash
+(cd backend && TESTING=1 .venv/bin/python -m pytest -q)
+(cd frontend && npm ci && npm test)
+python3 backend/scripts/qa_provenance.py
 ```
 
 `tests/test_integration_api.py` drives the real HTTP stack against a real
@@ -162,71 +203,23 @@ TEST_DATABASE_URL=postgresql+asyncpg://sra_user:sra_password@localhost:5434/smar
 CI sets `TEST_DATABASE_URL` to a `postgres:15` service container, so every push
 runs these against Postgres rather than the SQLite approximation.
 
-Frontend component tests (vitest + Testing Library, jsdom):
+## Full results
 
-```bash
-cd frontend && npm test
-```
+The real pipeline runs on six made-up files in [test_grounding.py](backend/tests/test_grounding.py), and CI runs it on every
+pull request:
 
-They cover the score panels and the boundary that keeps a
-render throw from blanking the page: the score radar (asserting it renders
-nothing that is not derivable from its props), the confidence bar (asserting
-0.62 reads as 62%, not 1%, and that a missing confidence renders an em dash
-rather than a placeholder), and the error boundary.
+| File | What it returns |
+|---|---|
+| Blank PDF | No skills, zero scores |
+| A pie recipe that mentions "Plan C" and "go" | No skills, zero scores |
+| Nothing but technology names | No skills, zero scores. A wall of names is not a person |
+| A résumé that says "Python" 40 times | Python once. 32, the same as saying it once |
+| The same résumé, saying "Python" once | Python and SQL. 32 |
+| A full résumé | Its skills, next roles and nearby skills. 42 |
 
----
+Running the same résumé twice gives the same result. There are 146 backend tests and 38 frontend tests.
 
-## Key endpoints
-
-| Method | Path | Purpose |
-|---|---|---|
-| POST | `/analysis/run` | Analyze an uploaded résumé (or `insufficient_content` when the file is not a usable résumé) |
-| POST | `/talent/adjacency` | Adjacent skills + explainability |
-| POST | `/talent/trajectory` | Current role → ranked next roles |
-| POST | `/talent/skill-graph` | Colour-coded nodes/edges for the graph view |
-| GET  | `/talent/explain/{score_id}` | The full decomposition of any stored score |
-| GET  | `/talent/fairness` | The scoring allowlist + governance statement |
-| POST | `/workforce/demo` · `/workforce/batch` | Org-level aggregate over the synthetic set / uploaded PDFs |
-
-### Rate limiting
-
-Two endpoints are limited per client IP — login, because it is the
-credential-guessing surface, and upload, because every accepted file is written
-to disk and run through the whole agent pipeline.
-
-| Setting | Default | Applies to |
-|---|---|---|
-| `RATE_LIMIT_LOGIN` | `5/minute` | `POST /auth/login`, `POST /auth/login/json` |
-| `RATE_LIMIT_UPLOAD` | `10/minute` | `POST /resume/upload` |
-| `RATE_LIMIT_ENABLED` | `true` | kill switch for the whole limiter |
-
-Counters live in Redis (`REDIS_URL`) so a limit means the same thing across
-every worker. If Redis is unreachable the limiter degrades to per-process
-in-memory counters and logs a warning rather than failing requests or blocking
-startup — a weaker limit beats an outage. Limits are disabled under `TESTING=1`
-so the suite stays order-independent. Over-limit requests get `429` with the
-same JSON envelope (`detail` + `request_id`) as every other error.
-
-Every score carries the explainability contract:
-
-```json
-{
-  "value": 0.72,
-  "label": "Senior Backend Engineer readiness",
-  "contributors": [
-    {"factor": "Python", "direction": "positive", "weight": 0.14, "evidence": "present in profile"},
-    {"factor": "Apache Kafka", "direction": "negative", "weight": -0.14, "evidence": "not found in profile"}
-  ],
-  "method": "interpretable weighted skill-overlap … | horizon: HEURISTIC bucket",
-  "rationale": "Senior Backend Engineer readiness scores 72%; driven by Python, FastAPI, PostgreSQL; held back by missing Apache Kafka.",
-  "confidence": "medium",
-  "data_provenance": "LLM-curated illustrative role ontology … + MiniLM embeddings"
-}
-```
-
----
-
-## Data & Methodology — what's real vs. illustrative
+## What is real and what is illustrative
 
 **Real / computed:**
 - **Embeddings** — `all-MiniLM-L6-v2` (sentence-transformers), local CPU. Real vectors, real cosine similarities.
@@ -240,12 +233,14 @@ Every score carries the explainability contract:
 - **Career adjacencies & the time horizon** — typical industry transitions / a documented bucketed heuristic, not a statistical forecast.
 - **Workforce demo résumés** — 20 synthetic personas, no real personal data.
 
----
+## Limits
 
-## Tech stack
+- **It reads what is written, not whether it is true.** Someone can still claim a skill they don't have.
+- **The scores have not been checked against real hiring decisions.** They are clear sums, not proof that a person will do well.
+- **The list of skills and roles is illustrative.** A model helped write it, and it covers 712 skills and 82 roles.
+- **The test files are made up.** Real résumés are messier.
+- **There is no public link yet.** It runs on your own machine.
 
-FastAPI (async) · SQLAlchemy 2 / PostgreSQL · LangGraph · sentence-transformers (MiniLM, CPU) · Gemini / OpenAI / Anthropic for rationale phrasing (single config switch) · React 18 + Vite + Tailwind + Zustand + Recharts + React Flow + framer-motion · Docker Compose.
+## Licence
 
-## Deployment
-
-[`DEPLOY.md`](DEPLOY.md) covers Render for the backend and Postgres, and Vercel for the frontend.
+I have not chosen a licence yet, so please ask me before you reuse the code.
