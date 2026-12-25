@@ -1,4 +1,4 @@
-"""agents/graph.py — the TalentGraph multi-agent orchestration (build.md §3.2).
+"""agents/graph.py — the TalentGraph multi-agent orchestration.
 
 Refactors the old 5 sequential agents into a LangGraph `StateGraph`. The original
 deterministic agents (parser, skill analyzer, ATS, career, feedback) are kept and
@@ -173,7 +173,7 @@ def node_transparency(state: TalentState) -> dict:
     bundle = {
         "role_readiness": [p for p in role_payloads if p],
         "adjacency": adj_payloads,
-        "contract": "build.md §3.3 — every score carries value/contributors/method/rationale/confidence/provenance",
+        "contract": "every score carries value/contributors/method/rationale/confidence/provenance",
     }
     return {
         "explainability": bundle,

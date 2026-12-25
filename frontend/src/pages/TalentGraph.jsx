@@ -6,7 +6,7 @@
  * Clicking a node opens the grounded "why it's adjacent" panel (WhyPanel).
  *
  * Layout is a deterministic concentric layout (present in the centre ring,
- * adjacent around it) — see DECISIONS.md for why we skipped d3-force/elkjs.
+ * adjacent around it); no d3-force or elkjs needed.
  *
  * @module pages/TalentGraph
  */

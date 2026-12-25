@@ -1,4 +1,4 @@
-"""Workforce-intelligence ORM model (build.md §3.4 WORKFORCE_BATCHES).
+"""Workforce-intelligence ORM model.
 
 Stores org-level aggregates over many résumés. Portable types (String/JSON) so
 it creates on both Postgres and the SQLite test DB.

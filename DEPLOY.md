@@ -1,29 +1,24 @@
 # DEPLOY.md — TalentGraph AI
 
-The overnight agent **did not deploy anything** (account creation, key entry, and clicking "Deploy" are human-only). This is the exact, copy-pasteable guide to ship it yourself: **Render** for the backend + Postgres, **Vercel** for the frontend.
-
-> 🔴 **Human-only steps are marked.** Everything else (code, config, build) is already done.
+How to put TalentGraph AI online: **Render** for the backend and Postgres, **Vercel** for the frontend.
 
 ---
 
 ## 0. Before you start
-- Push the repo to GitHub first (the agent committed locally only):
-  ```bash
-  git push    # 🔴 human: review the commits, then push
-  ```
+- Fork the repository, or push your copy to GitHub.
 - Have a **Gemini API key** ready (free): https://aistudio.google.com → "Get API key". Optional but enables live LLM rationales.
 
 ---
 
-## 1. Backend + Postgres on Render  🔴 (account + deploy are human-only)
+## 1. Backend + Postgres on Render
 
-1. 🔴 Create a Render account → **New +** → **PostgreSQL**. Name it `talentgraph-db`, pick the free tier, create. Copy its **Internal Database URL**.
+1. Create a Render account → **New +** → **PostgreSQL**. Name it `talentgraph-db`, pick the free tier, create. Copy its **Internal Database URL**.
    - Convert it to async: change the scheme `postgresql://` → `postgresql+asyncpg://`.
-2. 🔴 **New +** → **Web Service** → connect your GitHub repo.
+2. **New +** → **Web Service** → connect your GitHub repo.
    - **Root Directory:** `backend`
    - **Runtime:** Docker (uses `backend/Dockerfile`) — or Python: Build `pip install -r requirements.txt`, Start `uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
    - **Instance type:** at least 1 GB RAM (torch/sentence-transformers need headroom for the first build/seed).
-3. 🔴 **Environment** → add variables:
+3. **Environment** → add variables:
    | Key | Value |
    |---|---|
    | `DATABASE_URL` | the `postgresql+asyncpg://…` URL from step 1 |
@@ -36,7 +31,7 @@ The overnight agent **did not deploy anything** (account creation, key entry, an
    | `ANTHROPIC_API_KEY` | your key (only if `LLM_PROVIDER=anthropic`) |
    | `FRONTEND_URL` | your Vercel URL (fill in after step 2 of §2) |
    | `ENVIRONMENT` | `production` |
-4. 🔴 **Create Web Service** (deploys). After it's live, run the migration + seed once from the Render **Shell**:
+4. **Create Web Service** (deploys). After it's live, run the migration + seed once from the Render **Shell**:
    ```bash
    alembic upgrade head
    python scripts/build_skill_graph.py   # (artifacts are committed; this refreshes them)
@@ -46,17 +41,17 @@ The overnight agent **did not deploy anything** (account creation, key entry, an
 
 ---
 
-## 2. Frontend on Vercel  🔴 (account + deploy are human-only)
+## 2. Frontend on Vercel
 
-1. 🔴 Create a Vercel account → **Add New** → **Project** → import the repo.
+1. Create a Vercel account → **Add New** → **Project** → import the repo.
    - **Root Directory:** `frontend`
    - Framework preset: **Vite**. Build: `npm run build`. Output: `dist`.
-2. 🔴 **Environment Variables:**
+2. **Environment Variables:**
    | Key | Value |
    |---|---|
    | `VITE_API_URL` | your Render backend URL from §1.5 |
    | `VITE_GOOGLE_CLIENT_ID` | optional (Google OAuth); leave as `placeholder` to use plain JWT login |
-3. 🔴 **Deploy.** Copy the resulting URL and set it as `FRONTEND_URL` back on Render (§1.3) so CORS allows it; redeploy the backend.
+3. **Deploy.** Copy the resulting URL and set it as `FRONTEND_URL` back on Render (§1.3) so CORS allows it; redeploy the backend.
 
 ---
 

@@ -1,7 +1,6 @@
 """002 — Talent intelligence + workforce tables.
 
-Adds talent_profiles, talent_scores, skills, skill_edges, workforce_batches
-(build.md §3.4). Existing tables are untouched so old flows keep working.
+Adds talent_profiles, talent_scores, skills, skill_edges, workforce_batches. Existing tables are untouched so old flows keep working.
 
 Revision ID: 002_talent_workforce
 Revises: 001_initial_schema

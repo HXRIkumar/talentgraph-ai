@@ -260,7 +260,6 @@ No inflated claims, no fake metrics, no model "trained on millions of careers." 
 
 FastAPI (async) · SQLAlchemy 2 / PostgreSQL · LangGraph · sentence-transformers (MiniLM, CPU) · Gemini / OpenAI / Anthropic for rationale phrasing (single config switch) · React 18 + Vite + Tailwind + Zustand + Recharts + React Flow + framer-motion · Docker Compose.
 
-## Project docs
-[`DECISIONS.md`](DECISIONS.md) — every engineering default & why · [`BUILD_LOG.md`](BUILD_LOG.md) — phase-by-phase log · [`CODEBASE_MAP.md`](CODEBASE_MAP.md) — repo map · [`DEPLOY.md`](DEPLOY.md) — Render + Vercel guide · [`INTERVIEW_KIT.md`](INTERVIEW_KIT.md) — demo script & talking points.
+## Deployment
 
-> Provenance: built on top of an earlier résumé-analyzer scaffold and transformed into TalentGraph AI; see `build.md` for the full plan.
+[`DEPLOY.md`](DEPLOY.md) covers Render for the backend and Postgres, and Vercel for the frontend.

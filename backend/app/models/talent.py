@@ -1,4 +1,4 @@
-"""Talent-intelligence ORM models (build.md §3.4).
+"""Talent-intelligence ORM models.
 
 Portable on purpose: UUIDs are String(36) and structured fields are JSON, so the
 same models create cleanly on Postgres (prod/docker) AND on SQLite (tests). New

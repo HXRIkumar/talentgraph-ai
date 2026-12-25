@@ -1,4 +1,4 @@
-"""talent/explain.py — the uniform explainability contract (build.md §3.3).
+"""talent/explain.py — the uniform explainability contract.
 
 EVERY score the system emits routes through `decompose(...)` so it carries the
 same transparent shape: the literal decomposition of the score into weighted
