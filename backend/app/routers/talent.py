@@ -2,7 +2,7 @@
 
 All require auth. Adjacency / trajectory / skill-graph are stateless over the
 posted skill set (no DB needed) — the explainability contract travels in every
-response. `/explain/{score_id}` (Phase 4) fetches a stored decomposition.
+response. `/explain/{score_id}` fetches a stored decomposition.
 """
 
 from __future__ import annotations
@@ -124,7 +124,7 @@ async def post_skill_graph(
     )
 
 
-# ─── Persistent profile + explain-by-id + fairness (Phase 4) ──────────────────
+# ─── Persistent profile + explain-by-id + fairness ──────────────────
 
 @router.post(
     "/profile",

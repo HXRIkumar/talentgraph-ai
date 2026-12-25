@@ -34,7 +34,7 @@ How to put TalentGraph AI online: **Render** for the backend and Postgres, **Ver
 4. **Create Web Service** (deploys). After it's live, run the migration + seed once from the Render **Shell**:
    ```bash
    alembic upgrade head
-   python scripts/build_skill_graph.py   # (artifacts are committed; this refreshes them)
+   python scripts/build_skill_graph.py   # (the graph is committed; this refreshes it)
    python scripts/seed_data.py
    ```
 5. Note the backend URL, e.g. `https://talentgraph-api.onrender.com`.
@@ -73,4 +73,4 @@ How to put TalentGraph AI online: **Render** for the backend and Postgres, **Ver
 - **First backend build is large** (torch CPU wheel). If the free instance OOMs during build, bump the instance size for the first deploy, then scale down.
 - **Only `GEMINI_API_KEY` is a real secret.** Everything else has safe defaults; without a Gemini key the app still works with grounded deterministic rationales.
 - **Never commit `.env`** — it's git-ignored. Set secrets in the Render/Vercel dashboards only.
-- The embedding artifacts (`backend/app/talent/ontology/*.npy`/`*.json`) are committed, so the app works even if you skip the `build_skill_graph.py` step.
+- The skill graph (`backend/app/talent/ontology/skill_graph.json`) is committed, so the app works even if you skip the `build_skill_graph.py` step.

@@ -1,4 +1,4 @@
-"""Phase 6 acceptance — Workforce Intelligence batch aggregation.
+"""Workforce Intelligence batch aggregation.
 
 Counts must add up and every "ready" candidate must link back to a person with
 the evidence (their missing core skills). Tested via the pure aggregate function,

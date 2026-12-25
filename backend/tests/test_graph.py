@@ -1,4 +1,4 @@
-"""Phase 5 acceptance — the LangGraph TalentGraph runs end-to-end and every run
+"""The LangGraph TalentGraph runs end-to-end and every run
 produces adjacency + trajectory + explainability (the new intelligence)."""
 
 import asyncio

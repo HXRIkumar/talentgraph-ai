@@ -1,4 +1,4 @@
-"""Phase 1 acceptance — the skill graph has sensible, interpretable neighbours.
+"""The skill graph has sensible, interpretable neighbours.
 
 These assert on the *committed* skill_graph.json (real MiniLM cosine neighbours),
 so they run without torch. Build with `python scripts/build_skill_graph.py`.

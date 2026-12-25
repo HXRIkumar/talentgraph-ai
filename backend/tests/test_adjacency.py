@@ -1,4 +1,4 @@
-"""Phase 2 acceptance — Adjacent Skill Intelligence with explainability.
+"""Adjacent Skill Intelligence with explainability.
 
 For a backend-ish skill set, adjacency should surface infra/cloud skills the
 person doesn't have, and EVERY result must carry a non-empty explainability

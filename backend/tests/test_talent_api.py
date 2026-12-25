@@ -1,4 +1,4 @@
-"""Endpoint tests for the talent-intelligence router (Phase 2 + 3).
+"""Endpoint tests for the talent-intelligence router.
 
 Stateless over the posted skills; run against a sync TestClient with auth
 overridden (see conftest). No Postgres required.

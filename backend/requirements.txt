@@ -12,10 +12,10 @@ pdfplumber==0.10.3
 spacy==3.7.1
 scikit-learn==1.4.0
 numpy==1.26.4
-# Talent intelligence: local CPU embeddings for the skill graph (Phase 1).
+# Talent intelligence: local CPU embeddings for the skill graph.
 # Pulls torch (CPU) — first Docker build is large/slow; runtime API needs only numpy.
 sentence-transformers==3.4.1
-# Multi-agent orchestration (Phase 5)
+# Multi-agent orchestration
 langgraph==0.3.34
 langchain-core==0.3.86
 google-generativeai==0.5.4
@@ -25,7 +25,7 @@ python-dotenv==1.0.1
 pytest==8.0.2
 pytest-asyncio==0.23.5
 aiosqlite==0.20.0
-# Synthetic résumé PDF generation for the workforce demo (Phase 6)
+# Synthetic résumé PDF generation for the workforce demo
 fpdf2==2.7.9
 ruff==0.2.2
 bcrypt==4.0.1

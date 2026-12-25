@@ -1,4 +1,4 @@
-"""Phase 3 acceptance — Career Trajectory with grounded explanations.
+"""Career Trajectory with grounded explanations.
 
 A backend-developer-like profile should yield infra/platform/senior next roles,
 each ranked by readiness, with a full explainability payload and the horizon

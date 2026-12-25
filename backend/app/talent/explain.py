@@ -6,7 +6,7 @@ contributors, the method, a grounded one-sentence rationale, a confidence band,
 and honest data provenance.
 
 Because our scorers are explicit weighted sums, `contributors` are computed by
-*literally decomposing the score* — not guessed. The LLM (Phase 4) only phrases
+*literally decomposing the score* — not guessed. The LLM only phrases
 the `rationale`, and a guard rejects any rationale that introduces a factor not
 present in `contributors`. Until/without an LLM, a deterministic grounded
 rationale is used (honest fallback).
@@ -62,7 +62,7 @@ def confidence_from(value: float, n_positive: int, n_total: int) -> Confidence:
 
 def deterministic_rationale(label: str, value: float, contributors: list[Contributor]) -> str:
     """A grounded sentence built ONLY from the contributors — no invented facts.
-    Phase 4 can replace the phrasing with an LLM (same grounding guarantee)."""
+    An LLM can replace the phrasing (same grounding guarantee)."""
     pos = [c.factor for c in contributors if c.direction == "positive"][:3]
     neg = [c.factor for c in contributors if c.direction == "negative"][:3]
     pct = round(value * 100)

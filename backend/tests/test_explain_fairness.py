@@ -1,4 +1,4 @@
-"""Phase 4 acceptance — uniform explainability + fairness allowlist + rationale guard."""
+"""Uniform explainability + fairness allowlist + rationale guard."""
 
 import pytest
 
