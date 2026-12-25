@@ -1,4 +1,4 @@
-"""AgentPipeline — thin adapter over the LangGraph TalentGraph (build.md §3.2).
+"""AgentPipeline — thin adapter over the LangGraph TalentGraph.
 
 Historically this ran 5 agents in a hand-written sequence. It is now a thin
 adapter that invokes the compiled `StateGraph` in `app.agents.graph` and maps the
