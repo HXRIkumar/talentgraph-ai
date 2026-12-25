@@ -243,4 +243,4 @@ Running the same résumé twice gives the same result. There are 146 backend tes
 
 ## Licence
 
-I have not chosen a licence yet, so please ask me before you reuse the code.
+MIT. See [LICENSE](LICENSE).
