@@ -1,24 +1,46 @@
+<div align="center">
+
 # TalentGraph AI
 
-> An explainable talent-intelligence platform: extracts a **grounded** skill profile from a résumé, models skills in an **embedding-based graph**, surfaces **adjacent skills** and **career trajectories**, and **explains every score** — built as a multi-agent pipeline.
+**Hiring AI that can show its reasons.**<br>
+It reads a résumé, finds the skills that are really there, and explains every score it gives.
 
-TalentGraph AI reads a résumé (or many), extracts a skill profile **grounded in the résumé's own text**, places those skills in an embedding-based skill graph, surfaces the adjacent skills a person is positioned to learn, predicts career trajectories (current role → next roles with an interpretable readiness and a rough horizon), and for *every* recommendation returns a transparent decomposition of the score plus a fairness check. A batch mode aggregates many résumés into a **Workforce Intelligence** view. The whole thing runs as an orchestrated **multi-agent graph (LangGraph)**.
+[![CI](https://github.com/HXRIkumar/talentgraph-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/HXRIkumar/talentgraph-ai/actions/workflows/ci.yml)
+![FastAPI](https://img.shields.io/badge/backend-FastAPI-009688?logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/frontend-React-149ECA?logo=react&logoColor=white)
+![LangGraph](https://img.shields.io/badge/agents-LangGraph-1C3C3C)
 
-`FastAPI · React · sentence-transformers · LangGraph · PostgreSQL · Docker`
+[What it does](#what-it-does) · [Why you can trust the scores](#why-you-can-trust-the-scores) · [How it works](#how-it-works) · [Run it](#quick-start) · [Case study](https://hxri.dev/work/talentgraph-ai)
 
-**Portfolio case study:** [hxri.dev/work/talentgraph-ai](https://hxri.dev/work/talentgraph-ai)
+</div>
+
+![The skill graph: the skills a person has, the skills they could learn next, and the reasons behind one score](docs/images/skill-graph.webp)
+
+Click any score and you see what it is made of: which skills pushed it up, which ones are missing, how it was
+calculated and how sure the system is. A recruiter can answer "why this person?" without guessing.
+
+## What it does
+
+| | |
+| --- | --- |
+| **Reads a résumé** | Finds the skills, and keeps only the ones that are written in the résumé. |
+| **Shows what is close** | Maps 712 skills and points to the ones a person could learn next, with the reason. |
+| **Suggests next roles** | Compares the person with 82 roles and shows how ready they are for each one, and what is missing. |
+| **Looks at a whole team** | Takes many résumés and shows the team's strengths, its gaps and who could move into which role. |
+
+| Next roles, with what is missing | A whole team at once |
+| --- | --- |
+| ![Career trajectory](docs/images/career-trajectory.webp) | ![Workforce intelligence](docs/images/workforce-intelligence.webp) |
+
+The people in the team view are made up. The skill and role data is illustrative, and the app says so.
 
 ---
 
-## The interesting part: it refuses to fabricate
+## Why you can trust the scores
 
-The hard engineering here wasn't adding features — it was making the system **honest**.
+A hiring tool must never invent a skill, so TalentGraph AI checks before it speaks:
 
-An early version would happily return *"8 skills present"* with scores for a **blank PDF**, and read *"Plan C"* / *"go to the store"* in a cooking recipe as the skills **C** and **Go**. That's exactly the failure mode a hiring-AI product cannot ship.
-
-So TalentGraph AI has a **content-sufficiency gate** and **evidence-grounded extraction**:
-
-- A blank, unreadable, or non-résumé file returns an honest **`insufficient_content`** state — **zero skills, zero scores, no trajectory** — with a plain-language reason, instead of inventing data.
+- A blank, unreadable, or non-résumé file returns a clear **`insufficient_content`** result — **zero skills, zero scores, no trajectory** — with a plain-language reason, instead of inventing data.
 - Every extracted skill must be **provably present in the résumé text**; ambiguous single-token matches (`C`, `R`, `Go`) are dropped unless corroborated.
 - Every number shown is either computed by a documented, interpretable function, or **clearly labelled illustrative / synthetic**. Provenance travels with every response.
 
@@ -30,7 +52,7 @@ This is verified by an **adversarial QA harness** (`blank` / `not_a_resume` / `k
 | a recipe (non-résumé) | `insufficient_content` · 0 skills (no `C`/`Go`/`R` false positives) |
 | pure keyword stuffing | `insufficient_content` · 0 skills · 0 scores — a wall of technology names is not a person |
 | a real résumé repeating one skill 40× | the skill **once**, and no higher a score than the same résumé saying it once |
-| a sparse résumé | the real skills it contains (`Python`, `SQL`), honest scores |
+| a sparse résumé | the real skills it contains (`Python`, `SQL`), scored on those alone |
 | a full résumé | the full grounded skill set + trajectory + adjacency |
 
 ### The provenance gate
@@ -41,32 +63,17 @@ numbers are written down, on both sides of the wire: it **fails the build when a
 UI surface renders a number the API payload does not contain, or when the API
 serves a measurement nothing measured**. It is a required CI job.
 
-It exists because the claim above was, for a while, not true. The score radar
-computed its axes as arithmetic on two unrelated scores (`resume_score + 5`,
-`ats_score - 5`) and fell back to 50/45/40/55/60 when the payload was empty; the
-AI Lab marched a `setInterval` across five agents that had not reported anything;
-and the admin dashboard reported a conversion rate of `30.0` that was a literal
-in the service. All three passed review. All three shipped.
+It covers both sides because a made-up number can start on either one. The gate
+flags seven shapes: constant arithmetic on a displayed value, non-zero fallbacks,
+hardcoded `%`/`ms` literals in rendered text, timer-driven progress, numeric
+literals passed to value-bearing JSX props, numeric literals served under a
+measurement name, and non-zero numeric defaults declared on a served model.
+[`backend/tests/test_provenance.py`](backend/tests/test_provenance.py) tests it
+against real examples.
 
-The first two are frontend shapes, and the third is why the gate does not stop at
-the frontend: `conversion_rate=30.0` reaches the user through `{stats.conversion_rate}%`,
-a render with nothing wrong with it. That number lived in two places — the
-service passed it and `AdminAnalyticsResponse` declared it as the field's
-default — so removing either copy alone still serves 30.0, and each needs its own
-rule. The gate flags seven shapes — constant arithmetic on a displayed value,
-non-zero fallbacks, hardcoded `%`/`ms` literals in rendered text, timer-driven
-progress, numeric literals passed to value-bearing JSX props, numeric literals
-served under a measurement name, and non-zero numeric defaults declared on a
-served model — and
-[`backend/tests/test_provenance.py`](backend/tests/test_provenance.py) pins it
-against the exact code that shipped, so the check is known to catch the bugs
-that motivated it rather than merely claimed to.
-
-What the gate cannot see is a number whose source is real but whose *label* is
-not. `ai_confidence` is the share of pipeline agents that completed without
-raising; shown as "AI Confidence" it read as certainty about the result, so a
-non-résumé reported 100% next to zero skills and zero scores. Every rule passes
-it, because it genuinely is derived. The card now says what was measured.
+The gate checks where a number comes from. Whether its label is right still takes
+a person, so labels say what was measured: the share of agents that finished, for
+example, is not called "AI confidence".
 
 Exemptions live in one allowlist and each one requires a written reason. It is
 currently empty.
@@ -75,37 +82,18 @@ currently empty.
 
 ## Features
 
-Led by the talent-intelligence capabilities; the ATS résumé score is intentionally secondary.
-
-| Capability | What it does | How (honest) |
+| Capability | What it does | How |
 |---|---|---|
 | **Adjacent Skill Intelligence** | Ranks skills you don't have but are well-positioned to learn | Real MiniLM cosine similarity over a skill graph; `learn_probability` is an explicit documented weighted sum |
 | **Career Trajectory** | Current role → ranked next roles with readiness + horizon | Interpretable weighted skill-overlap vs role core skills; horizon is a labelled heuristic |
 | **Per-score Explainability** | Every score carries `value`, the literal weighted `contributors`, `method`, a grounded `rationale`, `confidence`, and `data_provenance` | Scores are explicit weighted sums → contributors are the *literal* decomposition; the LLM only phrases the rationale (and is guarded against introducing factors) |
-| **Responsible-AI gate** | Refuses to fabricate; fairness allowlist | Content-sufficiency gate (above) + scoring depends ONLY on `skills` / `experience_years` / `role_history`, emitting `bias_warnings` for any disallowed proxy |
+| **Responsible-AI gate** | Never invents a skill; scores only on job-related facts | Content-sufficiency gate (above) + scoring depends ONLY on `skills` / `experience_years` / `role_history`, emitting `bias_warnings` for any disallowed proxy |
 | **Workforce Intelligence** | Many résumés → skill coverage, gaps, internal-mobility candidates **with evidence drill-down** | Aggregates the interpretable readiness model; demo set is clearly-labelled synthetic |
 | **Multi-agent orchestration** | A LangGraph `StateGraph` over the engines | The original deterministic agents are kept as the tools each node calls |
 
 ---
 
-## Architecture
-
-### From keyword tool → talent intelligence
-
-```mermaid
-flowchart LR
-  subgraph CUR["Before (résumé keyword tool)"]
-    R1["Resume PDF"] --> P1["Parse"] --> A1["ATS score"] --> S1["Suggestions"]
-  end
-  subgraph TGT["TalentGraph AI"]
-    R2["Resume PDF"] --> P2["Parse + grounded skill extract"]
-    P2 --> G2["Skill graph + adjacency"]
-    G2 --> C2["Career trajectory"]
-    C2 --> X2["Explainability + fairness"]
-    X2 --> L2["Learning path"]
-    L2 --> D2["Talent / Workforce dashboard"]
-  end
-```
+## How it works
 
 ### Multi-agent graph (LangGraph)
 
@@ -121,7 +109,7 @@ flowchart TD
   AGG --> END(["Persist + return"])
 ```
 
-The content gate sits in **Resume Intelligence**: if the text isn't a usable résumé, the graph short-circuits to the honest empty state and the downstream nodes produce nothing. The original five agents (parser, skill analyzer, ATS, career, feedback) are kept as the **tools** the nodes call — a refactor, not a rewrite — so the legacy `/analysis/run` flow still works and now also returns adjacency + trajectory + explainability.
+The content gate sits in **Resume Intelligence**: if the text isn't a usable résumé, the graph short-circuits to a clear empty result and the downstream nodes produce nothing. The original five agents (parser, skill analyzer, ATS, career, feedback) are kept as the **tools** the nodes call, and `/analysis/run` returns adjacency + trajectory + explainability.
 
 ---
 
@@ -180,7 +168,7 @@ Frontend component tests (vitest + Testing Library, jsdom):
 cd frontend && npm test
 ```
 
-They cover the two panels that fabricated numbers and the boundary that keeps a
+They cover the score panels and the boundary that keeps a
 render throw from blanking the page: the score radar (asserting it renders
 nothing that is not derivable from its props), the confidence bar (asserting
 0.62 reads as 62%, not 1%, and that a missing confidence renders an em dash
@@ -192,7 +180,7 @@ rather than a placeholder), and the error boundary.
 
 | Method | Path | Purpose |
 |---|---|---|
-| POST | `/analysis/run` | Analyze an uploaded résumé (grounded; honest `insufficient_content` when applicable) |
+| POST | `/analysis/run` | Analyze an uploaded résumé (or `insufficient_content` when the file is not a usable résumé) |
 | POST | `/talent/adjacency` | Adjacent skills + explainability |
 | POST | `/talent/trajectory` | Current role → ranked next roles |
 | POST | `/talent/skill-graph` | Colour-coded nodes/edges for the graph view |
@@ -251,8 +239,6 @@ Every score carries the explainability contract:
 - **Skill & role ontology** — 712 skills / 82 roles, *LLM-curated, illustrative* (structure inspired by public ESCO/O*NET taxonomies; not trained on or copied from proprietary data).
 - **Career adjacencies & the time horizon** — typical industry transitions / a documented bucketed heuristic, not a statistical forecast.
 - **Workforce demo résumés** — 20 synthetic personas, no real personal data.
-
-No inflated claims, no fake metrics, no model "trained on millions of careers." The honesty *is* the product.
 
 ---
 
